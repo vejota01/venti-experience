@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="assets/css/game.css">
   <link rel="stylesheet" href="assets/css/menu.css">
   <link rel="stylesheet" href="assets/css/violao.css">
+  <link rel="stylesheet" href="assets/css/microscope.css">
 </head>
 <body>
   <canvas id="game" aria-label="Sala do DataLab em pixel art isométrica"></canvas>
@@ -144,6 +145,24 @@
             <section class="nb__win" id="nbWin"></section>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="microscopePanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="microscopeTitle">
+    <div class="panel__box microscope">
+      <header class="panel__head">
+        <b id="microscopeTitle">Microscópio</b>
+        <button id="microscopeClose" class="btn btn--ghost" type="button">Fechar <kbd>Esc</kbd></button>
+      </header>
+      <div class="microscope__body">
+        <canvas id="microscopeCanvas" width="640" height="480" aria-label="Campo microscópico animado"></canvas>
+        <section class="microscope__info">
+          <strong>Observação da lâmina</strong>
+          <p id="microscopeDescription"></p>
+          <span class="microscope__legend"><i></i> formas ilustrativas em movimento</span>
+          <small>Ilustração educativa original; não representa um diagnóstico.</small>
+        </section>
       </div>
     </div>
   </div>

@@ -375,6 +375,17 @@
       H(-4, -2, 8, 1, b); H(-5, -1, 10, 3, b); H(-5, 2, 10, 2, bD);
       for (let i = 0; i < 5; i++) H(-4 + i * 2, 2, 1, 2, b);
       H(-3, -1, 3, 1, bL);
+    } else if (L.hat === 'headscarf') {
+      const scarf = L.capColor || '#e75480', scarfD = shade(scarf, -0.3), scarfL = shade(scarf, 0.22);
+      H(-5, -2, 10, 2, scarf);
+      H(-4, -2, 4, 1, scarfL);
+      if (dir === 'down') {
+        H(-6, 0, 12, 1, scarfD); H(4, -1, 2, 2, scarfD); H(5, 1, 1, 3, scarf);
+      } else if (dir === 'up') {
+        H(-6, 0, 12, 2, scarfD); H(4, 1, 2, 2, scarfD); H(5, 3, 1, 2, scarf);
+      } else {
+        H(-6, 0, 9, 2, scarfD); H(2, -1, 3, 2, scarfL); H(3, 1, 2, 3, scarf);
+      }
     }
     if (L.glasses) {
       const f = L.glassesColor || '#1c1f26', lens = 'rgba(160,195,236,0.35)';

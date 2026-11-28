@@ -1433,6 +1433,16 @@
     st.runs = st.runs.filter((r) => !(r.face === 'n' && r.r[1] === 21 * T && r.r[0] >= 1 * T + OX && r.r[2] <= 16 * T + OX));
     // (e a borda baixa da parede das 2 portas da coordenação, linha 25: a parede baixa clara fica no lugar)
     st.runs = st.runs.filter((r) => !(r.face === 'n' && r.r[1] === 25 * T && r.r[0] >= 14 * T && r.r[2] <= 19 * T));
+    // remove apenas os segmentos curtos das colunas cinzas; preserva os trechos contínuos da parede
+    st.runs = st.runs.filter((r) => {
+      if (r.H !== DL.ISO.H_BACK) return true;
+      const x = r.r[0], y0 = r.r[1], y1 = r.r[3];
+      const coluna = (r.face === 'p' && y0 === 16 * T - 4 && y1 === 16 * T
+        && [T - 4, 2 * T, 3 * T - 4, 4 * T, 7 * T - 4, 8 * T].includes(x))
+        || (r.face === 's' && y0 === 16 * T - 4 && y1 === 16 * T && [T, 3 * T, 7 * T].includes(x))
+        || (r.face === 'e' && y0 === 16 * T && y1 === 17 * T && [T - 4, 3 * T - 4, 7 * T - 4].includes(x));
+      return !coluna;
+    });
     // a parede do fundo da sala branca (coluna 0, linhas 28 a 36) é laranja; as outras dela continuam brancas
     for (const r of st.runs) if (r.face === 'e' && r.r[2] === T && r.r[1] === 28 * T) r.style = Object.assign({}, r.style, { wallColor: '#e8811f' });
   }
@@ -1901,7 +1911,8 @@
   // abre um corredor para a esquerda (linhas 21-26, colunas 1-3) até a parede da linha 27.
   TILES_FAC = TILES_FAC.map((row, y) => {
     if (y >= 28 && y <= 36) return '#MMM' + row.slice(1);
-    if (y >= 17 && y <= 26) return '#MMM' + row.slice(1);
+    if (y >= 17 && y <= 26) return '#MMMMM' + row.slice(3);
+    if (y === 16) return '#P#P###P' + row.slice(5);
     return '###' + row;
   });
 
@@ -2075,8 +2086,14 @@
   add({ kind: 'mochila', tx: 23.6, ty: 25.3, color: '#2f6a4a', solid: false });
 
   // 6. Corredor das salas (já nas linhas finais). Cada sala que abre é um mapa próprio.
-  const NOME_SALA = { 1: 'Sala de ADS · laboratório de informática', 2: 'Laboratório da área da saúde' };
-  const VOLTA = { 1: [14 + SX, 15], 2: [0 + SX, 17] }; // onde o jogador aparece ao sair da sala
+  const NOME_SALA = {
+    1: 'Sala de ADS · laboratório de informática',
+    2: 'Laboratório da área da saúde',
+    3: 'Laboratório de engenharia · Espaço de Práticas 3',
+    4: 'Laboratório dos Microscópios'
+  };
+  const VOLTA = { 1: [14 + SX, 15], 2: [7, 17], 3: [0 + SX, 17], 4: [1, 17] }; // onde o jogador aparece ao sair da sala
+  const ENTRADA_SALA3 = [8, 7];
   // portas nas paredes dos lados do corredor: lado 'l' = direita de quem sobe (parede baixa, coluna 15),
   // lado 'o' = esquerda (parede alta, coluna 11). Abrem com E (o tile continua sendo parede).
   for (const [n, lado, y] of [[1, 'l', 15], [4, 'l', 11], [6, 'l', 7], [8, 'l', 3], [3, 'o', 11], [5, 'o', 7], [7, 'o', 3]]) {
@@ -2086,14 +2103,24 @@
       //  porta DEPOIS da parede — o mesmo truque que o logo usava)
       isoRect: lado === 'l' ? [rx, y * T, rx + 4, y * T + T] : [rx, y * T, rx + 0.5, 17.2 * T], isoH: 36, to: n === 1 ? 'faculdade-sala1' : null });
   }
-  // Corredor da Sala 2: quadro preto bem largo com assinaturas/desenhos de giz, bebedouro logo depois,
-  // depois a porta da Sala 2 e, no fim, o banheiro e o corredor para a esquerda
-  naParede({ id: 'QUADRO-GIZ', kind: 'quadro-giz', tx: 4, ty: 17, tw: 7, dica: 'Desenhar no quadro de giz', texto: 'Quadro preto cheio de assinaturas, nomes e desenhos feitos com giz.' });
-  add({ id: 'BEBEDOURO', kind: 'bebedouro', tx: 3, ty: 17, solid: true, drawIso: desenharBebedouro, isoRect: [3 * T + 2, 17 * T + 1, 3 * T + 14, 17 * T + 9], isoH: 24, dica: 'Beber água', texto: 'Bebedouro · água gelada.' });
-  // Sala 2: porta na parede do fundo do corredor de baixo, depois do bebedouro (dá para entrar andando)
-  add({ id: 'PORTA-2', kind: 'porta', sala: 2, tx: 0, ty: 16, solid: false, drawIso: desenharPorta, isoRect: [0, 16 * T + 12, 16, 16 * T + 16], isoH: 48, to: 'faculdade-sala2' });
+  // Corredor da Sala 2: o quadro e o bebedouro ficam mais afastados das portas para alongar a passagem.
+  naParede({ id: 'QUADRO-GIZ', kind: 'quadro-giz', tx: 7, ty: 17, tw: 5, dica: 'Desenhar no quadro de giz', texto: 'Quadro preto cheio de assinaturas, nomes e desenhos feitos com giz.' });
+  add({ id: 'BEBEDOURO', kind: 'bebedouro', tx: 6, ty: 17, solid: true, drawIso: desenharBebedouro, isoRect: [6 * T + 2, 17 * T + 1, 6 * T + 14, 17 * T + 9], isoH: 24, dica: 'Beber água', texto: 'Bebedouro · água gelada.' });
+  // A posição da antiga Sala 2 agora recebe o laboratório de engenharia.
+  add({ id: 'PORTA-2', kind: 'porta', sala: 3, tx: 0, ty: 16, solid: false, drawIso: desenharPorta, isoRect: [0, 16 * T + 12, 16, 16 * T + 16], isoH: 48, to: 'faculdade-sala3', toSpawn: ENTRADA_SALA3 });
   // (isoRect só um pouco mais comprido, até a quina da parede ao lado: sem ciclo na ordem de desenho)
-  naParede({ kind: 'placa', variant: '2', tx: 1, ty: 17, text: 'Sala 2 · ' + NOME_SALA[2], isoRect: [1 * T, 17 * T, 2 * T + 14, 17 * T + 0.5] });
+  naParede({ kind: 'placa', variant: '3', tx: 1, ty: 17, text: 'Sala 3 · ' + NOME_SALA[3], isoRect: [1 * T, 17 * T, 2 * T + 14, 17 * T + 0.5] });
+  // A posição da antiga Sala 3 agora recebe o laboratório dos microscópios.
+  add({ id: 'PORTA-3', kind: 'porta', sala: 4, tx: -2, ty: 16, solid: false, drawIso: desenharPorta,
+    isoRect: [-2 * T, 16 * T + 12, -T, 16 * T + 16], isoH: 48,
+    to: 'faculdade-sala4' });
+  naParede({ kind: 'placa', variant: '4', tx: -2, ty: 17, text: 'Sala 4 · ' + NOME_SALA[4],
+    isoRect: [-2 * T, 17 * T, -T + 14, 17 * T + 0.5] });
+  // A posição da antiga Sala 4 agora recebe o laboratório da saúde.
+  add({ id: 'PORTA-4', kind: 'porta', sala: 2, tx: 4, ty: 16, solid: false, drawIso: desenharPorta,
+    isoRect: [4 * T, 16 * T + 12, 5 * T, 16 * T + 16], isoH: 48, to: 'faculdade-sala2' });
+  naParede({ kind: 'placa', variant: '2', tx: 3, ty: 17, text: 'Sala 2 · ' + NOME_SALA[2],
+    isoRect: [3 * T, 17 * T, 4 * T + 14, 17 * T + 0.5] });
 
   // o que fica em cima de uma mesa (globos, cadernos, notebooks, pendentes) usa o mesmo retângulo dela no chão:
   // sempre depois da mesa e na mesma ordem que ela em relação às cadeiras (sem ciclo na ordem de desenho; só
@@ -2186,14 +2213,16 @@
       { x: 16, y: 21, w: 3, h: 1, style: ESTILO },                                            // onde ficava a parede curta atrás da mesa redonda
       // sala do fundo: paredes pintadas de branco, sem ripas (a antiga sala de vidro âmbar virou parede cheia)
       { id: 'SALA-FUNDO', x: 1, y: 28, w: 4 + SX, h: 9, style: { wall: 'pintada', wallColor: '#ffffff', light: 'bright' } }, // (linhas 28 a 36; 7 colunas após o recuo da parede esquerda)
-      { id: 'CORREDOR-ESQ', x: 1, y: 17, w: 3, h: 10, style: ESTILO_CORREDOR }, // extensão do corredor do quadro + corredor à esquerda até a linha 26
+      { id: 'CORREDOR-ESQ', x: 1, y: 17, w: 5, h: 10, style: ESTILO_CORREDOR }, // corredor ampliado junto aos laboratórios
     ],
     spawn: [21.75, 33.6], // logo depois da porta de vidro (1 passo para dentro do meio dela), olhando as mesas
     spawnDir: 'left',
     portals: [
       { tx: 22, ty: 35, to: SAIDA }, { tx: 23, ty: 34, to: SAIDA }, // (os 2 tiles da porta, na diagonal)
       { tx: 22, ty: 36, to: SAIDA }, { tx: 23, ty: 35, to: SAIDA }, // (e os de fora logo atrás dela: o pé do jogador chega neles)
-      { tx: 0, ty: 16, to: 'faculdade-sala2' },
+      { tx: 0, ty: 16, to: 'faculdade-sala3', spawn: ENTRADA_SALA3 },
+      { tx: -2, ty: 16, to: 'faculdade-sala4' },
+      { tx: 4, ty: 16, to: 'faculdade-sala2' },
     ],
     // (tela interna de 480 px de altura: numa tela Full HD cabe ~50% mais sala, com os pixels nítidos;
     //  minS 2: em telas menores nunca fica menor que antes)
@@ -2231,6 +2260,8 @@
       if (pEsq) { pEsq.ix = pEsq.px + 8; pEsq.iy = pEsq.py - 6; }
       if (tx === VOLTA[1][0] && ty === VOLTA[1][1]) game.player.dir = 'left'; // voltou da sala de ADS
       else if (tx === VOLTA[2][0] && ty === VOLTA[2][1]) game.player.dir = 'down'; // voltou da Sala 2
+      else if (tx === VOLTA[3][0] && ty === VOLTA[3][1]) game.player.dir = 'down'; // voltou da Sala 3
+      else if (tx === VOLTA[4][0] && ty === VOLTA[4][1]) game.player.dir = 'down'; // voltou da Sala 4
       else game.toast('Faculdade Serra Dourada · em frente, as mesas; à direita, o logo, a coordenação e o corredor das salas');
       alunos.iniciar(game, 'faculdade');
     },
@@ -2278,7 +2309,7 @@
   DL.registerMap(mapa);
 
   /* ------------------------------------------------------------------ */
-  /* As 2 salas (Sala 1 = ADS, Sala 2 = saúde) ficam em faculdade-salas.js, */
+  /* As salas 1 a 4 (ADS, saúde, engenharia e o novo laboratório) ficam em faculdade-salas.js, */
   /* que usa estas peças                                                  */
   /* ------------------------------------------------------------------ */
   DL.FacKit = {

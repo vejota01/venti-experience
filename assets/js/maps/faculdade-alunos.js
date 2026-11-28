@@ -10,7 +10,7 @@
    está sentado já traz o assento (a cadeira/poltrona do mapa sai da lista de desenho e é desenhada junto
    com o aluno), assim os dois nunca brigam na ordem de desenho.
 
-   faculdade.js chama:  DL.FacAlunos.iniciar(game, cena)   no enter() de cada mapa ('faculdade', 'sala1', 'sala2')
+   faculdade.js chama:  DL.FacAlunos.iniciar(game, cena)   no enter() de cada mapa ('faculdade', 'sala1', 'sala2', 'sala4')
                         DL.FacAlunos.atualizar(game, dt)    no update()
                         DL.FacAlunos.desenharFalas(g, sc)   no overlay()
                         DL.FacAlunos.perto()                quem pode abrir uma porta (para animarPortas) */
@@ -39,13 +39,13 @@
     VISUAIS.set(i, v);
     return v;
   }
-  // os funcionários da faculdade: camisa rosa (a mesma do professor da sala de ADS), crachá e sem mochila;
-  // o diretor usa camisa listrada. (cargo = como aparece na dica da tecla E; fala = a lista em FALAS)
+  // Funcionários e professores: cargo/fala aparecem na interação e fala usa uma chave de FALAS.
   const ROSA = '#e75480';
   const FUNCIONARIOS = {
     90: { cargo: 'a coordenadora', fala: 'coordena', skin: '#f2c8a0', hair: '#e3b552', hairStyle: 'long', shirt: ROSA, pants: '#232a36', shoes: '#1d1f24', body: 'f', glasses: true, earrings: true, badge: '#1f7f96', lanyard: '#1f7f96' },
     91: { cargo: 'o coordenador', fala: 'coordena', skin: '#e0ac7e', hair: '#2a1c16', hairStyle: 'curly', shirt: ROSA, pants: '#3b3f47', shoes: '#1d1f24', body: 'm', glasses: true, badge: '#1f7f96', lanyard: '#1f7f96' },
     93: { cargo: 'o diretor', fala: 'diretor', skin: '#6a4128', hair: '#1a100b', hairStyle: 'careca', shirt: '#eef3f8', listras: '#4f7fb5', pants: '#232a36', shoes: '#1d1f24', body: 'm', glasses: true, glassesColor: '#a7b0ba', gordinho: true },
+    94: { cargo: 'a professora', fala: 'professor', skin: '#a86b42', hair: '#211613', hairStyle: 'curly', hat: 'headscarf', capColor: '#e75480', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'f' },
   };
   function fazVisual(i) {
     if (FUNCIONARIOS[i]) return FUNCIONARIOS[i];
@@ -124,9 +124,8 @@
       this.mochila = o.mochila !== false;
       this.assento = o.assento || null; // { kind, rot, color, variant, z }
       this.pose = null;                 // pose avulsa quando parado ('talk', 'sitA', ...)
-      // os quadros prontos (com mochila, sentado...) ficam guardados por aluno n + assento, e não por objeto:
-      // os alunos que entram e saem são criados de novo o tempo todo, e refazer os desenhos pesava a cada quadro
-      const chave = i + '|' + this.mochila + '|' + (this.assento ? [this.assento.kind, this.assento.rot, this.assento.color, this.assento.variant, this.assento.z, this.assento.face].join(',') : '');
+      // Alunos podem reutilizar o mesmo ID com aparências diferentes em outras salas.
+      const chave = i + '|' + JSON.stringify(this.look) + '|' + this.mochila + '|' + (this.assento ? [this.assento.kind, this.assento.rot, this.assento.color, this.assento.variant, this.assento.z, this.assento.face].join(',') : '');
       if (!QUADROS.has(chave)) QUADROS.set(chave, new Map());
       this.quadros = QUADROS.get(chave);
       if (this.assento) { this.z = this.assento.z; this.noShadow = true; }
@@ -431,6 +430,48 @@
       estudar(game, 55, 14, 3, 'up', 0.35);
       grupo(game, 52, [[10.2, 7.4, 'right'], [11.6, 7.4, 'left']]);
       andante(game, 54, { pts: [[8.5, 9.3], [8.5, 7.6], [2.6, 7.6], [2.6, 3.0]], a: 'porta', b: 'parar', olhar: 'left', espera0: 4 });
+    },
+    sala3(game) {
+      const jaleco = (i, body, skin, hair) => Object.assign({}, visual(i), {
+        body, skin, hair, hairStyle: 'short', cap: null,
+        shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3',
+        glasses: false, earrings: false,
+      });
+      estudar(game, 60, 3, 2, 'up', 0.4, { mochila: false, visual: jaleco(60, 'm', '#d79b6a', '#2a1c16') });
+      estudar(game, 61, 6, 3, 'up', 0.34, { mochila: false, visual: jaleco(61, 'f', '#f0c7a2', '#8a5a32') });
+      estudar(game, 62, 11, 2, 'up', 0.42, { mochila: false, visual: jaleco(62, 'm', '#70462f', '#15120f') });
+      estudar(game, 63, 14, 4, 'up', 0.3, { mochila: false, visual: jaleco(63, 'f', '#b97750', '#241713') });
+      andante(game, 94, {
+        pts: [[2.2, 7.5], [2.2, 6.6], [15.3, 6.6], [15.3, 7.5], [2.2, 7.5]],
+        a: 'parar', b: 'parar', olhar: 'left', espera0: 1,
+        look: {
+          body: 'f', skin: '#8f5438', hair: '#1b100b', hairStyle: 'afro',
+          hat: 'headscarf', capColor: ROSA, shirt: '#f5f6f2',
+          pants: '#515b64', shoes: '#eceff3', glasses: false, earrings: false,
+        },
+      });
+    },
+    sala4(game) {
+      const jaleco = (i, body, skin, hair) => Object.assign({}, visual(i), {
+        body, skin, hair, hairStyle: body === 'f' ? 'curly' : 'short', cap: null,
+        shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3',
+        glasses: false, earrings: false,
+      });
+      estudar(game, 64, 3, 2, 'up', 0.34, { mochila: false, visual: jaleco(64, 'f', '#b97750', '#241713') });
+      estudar(game, 65, 3, 5, 'up', 0.3, { mochila: false, visual: jaleco(65, 'm', '#d79b6a', '#2a1c16') });
+      estudar(game, 66, 6, 2, 'up', 0.4, { mochila: false, visual: jaleco(66, 'm', '#70462f', '#15120f') });
+      estudar(game, 67, 6, 7, 'up', 0.28, { mochila: false, visual: jaleco(67, 'f', '#f0c7a2', '#8a5a32') });
+      estudar(game, 68, 11, 5, 'up', 0.36, { mochila: false, visual: jaleco(68, 'f', '#a86b42', '#211613') });
+      estudar(game, 69, 14, 5, 'up', 0.32, { mochila: false, visual: jaleco(69, 'm', '#c68a5c', '#4a2f1d') });
+      andante(game, 94, {
+        pts: [[3, 1.4], [7, 5.4], [3, 1.4]],
+        a: 'parar', b: 'parar', olhar: 'left', espera0: 1,
+        look: {
+          body: 'f', skin: '#f4dece', hair: '#d6b25e', hairStyle: 'afro',
+          shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3',
+          glasses: false, earrings: false, hat: 'headscarf', capColor: '#e75480', cap: null,
+        },
+      });
     },
   };
 

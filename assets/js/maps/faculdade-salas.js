@@ -1,4 +1,4 @@
-/* Venti Experience — Parte 2: as 2 salas da faculdade que abrem (mapas 'faculdade-sala1' e 'faculdade-sala2').
+/* Venti Experience — salas da faculdade que abrem em mapas separados.
    Referências: pasta "foto sala".
      Sala 1 (sala de ADS)       paredes cinza, piso de porcelanato bege, 5 fileiras de mesas pretas encostadas na
                                 parede da direita, cadeiras pretas dos dois lados, notebooks com o fundo de tela
@@ -7,6 +7,7 @@
      Sala 2 (lab. da saúde)     parede azul-petróleo com os ícones (em cima) e azulejo branco (embaixo); na parede
                                 amarela, a bancada com pias e os 2 ares; 4 bancadas altas de granito com banquetas,
                                 os modelos de anatomia, os armários cinza e a mesa do professor.
+     Sala 4 (laboratório de microscópios) bancadas compridas, microscópios, banquetas e paredes amarelas.
    A visão é a das fotos: a parede do fundo da foto é a parede do fundo do mapa.
    Usa as peças de faculdade.js (DL.FacKit); por isso vem depois dele no index.html. */
 (function () {
@@ -16,7 +17,7 @@
   const ALT = 44; // altura das paredes do fundo (a mesma do motor)
 
   /* ------------------------------------------------------------------ */
-  /* Pisos: '1' porcelanato bege (Sala 1) · '2' porcelanato cinza (Sala 2) */
+  /* Pisos: '1' bege (Sala 1) · '2' cinza (Sala 2) · '3' e '4' nos novos laboratórios */
   /* ------------------------------------------------------------------ */
   // placas de 2 × 2 tiles, manchinhas leves e a junta fina
   const porcelanato = (base, junta) => (g, px, py, x, y) => {
@@ -31,6 +32,8 @@
   };
   DL.FLOORS['1'] = porcelanato('#c3bbab', '#aaa293');
   DL.FLOORS['2'] = porcelanato('#a5a39c', '#bcb59e');
+  DL.FLOORS['3'] = porcelanato('#b5b2aa', '#85857f');
+  DL.FLOORS['4'] = porcelanato('#d7d9d4', '#bfc2bd');
 
   /* ------------------------------------------------------------------ */
   /* Paredes: a face inteira é uma imagem pintada uma vez                 */
@@ -540,12 +543,448 @@
     return out;
   }
 
+  /* ================================================================== */
+  /* Sala 3 · Laboratório de engenharia                                  */
+  /* ================================================================== */
+  const S3 = { W: 18, H: 10, porta: 8 };
+  function pintarFundo3(g, W) {
+    R(g, 0, 0, W, ALT, '#bb7655');
+    for (let x = 0; x < W; x += 4) {
+      R(g, x, 4, 1, ALT - 18, '#98583e');
+      R(g, x + 1, 4, 1, ALT - 18, '#cf8c68');
+    }
+    R(g, 0, ALT - 13, W, 13, '#ececea');
+    R(g, 0, ALT - 14, W, 1, '#d4d3cf');
+    g.save();
+    const selos = [
+      ['#08788c', 4.2, 0], ['#086b83', 4.5, 2], ['#73377f', 4.9, 3],
+      ['#9d3e25', 5.1, 3], ['#08788c', 5.3, 0], ['#086b83', 5.5, 1],
+      ['#73377f', 5.8, 3], ['#9d3e25', 6, 1], ['#08788c', 6.2, 2],
+      ['#086b83', 6.4, 0], ['#08788c', 6.6, 2],
+    ];
+    for (let i = 0; i < selos.length; i++) {
+      const [cor, r, icone] = selos[i], x = 12 + i * 26.4, y = 18;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fillStyle = cor;
+      g.fill();
+      g.strokeStyle = 'rgba(238,242,238,0.78)';
+      g.lineWidth = 0.55;
+      g.stroke();
+      g.strokeStyle = 'rgba(238,242,238,0.92)';
+      g.fillStyle = 'rgba(238,242,238,0.92)';
+      g.lineWidth = 0.75;
+      if (icone === 0) {
+        g.beginPath();
+        g.moveTo(x - r * 0.22, y - r * 0.58); g.lineTo(x + r * 0.22, y - r * 0.58);
+        g.lineTo(x + r * 0.22, y - r * 0.16); g.lineTo(x + r * 0.48, y + r * 0.45);
+        g.lineTo(x - r * 0.48, y + r * 0.45); g.lineTo(x - r * 0.22, y - r * 0.16);
+        g.closePath(); g.stroke();
+        g.beginPath(); g.moveTo(x - r * 0.3, y + r * 0.12); g.lineTo(x + r * 0.3, y + r * 0.12); g.stroke();
+      } else if (icone === 1) {
+        g.beginPath();
+        g.moveTo(x - r * 0.5, y + r * 0.4); g.lineTo(x + r * 0.45, y + r * 0.4);
+        g.lineTo(x + r * 0.45, y + r * 0.1); g.lineTo(x - r * 0.18, y + r * 0.1);
+        g.lineTo(x - r * 0.18, y - r * 0.12); g.lineTo(x + r * 0.24, y - r * 0.55);
+        g.stroke();
+        g.beginPath(); g.arc(x + r * 0.24, y - r * 0.55, r * 0.14, 0, Math.PI * 2); g.fill();
+      } else {
+        const n = icone === 3 ? 6 : 3;
+        const nodes = Array.from({ length: n }, (_, j) => {
+          const a = -Math.PI / 2 + j * Math.PI * 2 / n, d = r * 0.42;
+          return [Math.cos(a) * d, Math.sin(a) * d];
+        });
+        g.beginPath();
+        nodes.forEach(([dx, dy], j) => {
+          if (j === 0) g.moveTo(x + dx, y + dy);
+          else g.lineTo(x + dx, y + dy);
+        });
+        g.closePath(); g.stroke();
+        nodes.forEach(([dx, dy]) => {
+          g.beginPath(); g.arc(x + dx, y + dy, r * 0.09, 0, Math.PI * 2); g.fill();
+        });
+      }
+    }
+    g.restore();
+    forro(g, W);
+  }
+  function pintarLado3(g, W) {
+    R(g, 0, 0, W, ALT, '#d57a22');
+    for (let x = 8; x < W; x += 32) R(g, x, 8, 1, ALT - 24, '#bc681d');
+    R(g, 0, ALT - 13, W, 13, '#ececea');
+    arSplit(g, 7, 6, 30);
+    arSplit(g, W - 37, 6, 30);
+    g.save();
+    g.fillStyle = 'rgba(248,238,224,0.92)';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = 'bold 7px Arial, sans-serif';
+    g.fillText('Espaço de', W / 2, 18);
+    g.font = 'bold 8px Arial, sans-serif';
+    g.fillText('Práticas 3', W / 2, 28);
+    g.restore();
+    forro(g, W);
+  }
+  function pintarFundo4(g, W) {
+    const rodape = ALT - 14;
+    R(g, 0, 0, W, ALT, '#d2cf9d');
+    for (let x = 4; x < W; x += 6) {
+      g.strokeStyle = x % 3 ? 'rgba(126,119,72,0.2)' : 'rgba(255,255,220,0.28)';
+      g.lineWidth = 0.6;
+      g.beginPath();
+      g.moveTo(x, 4);
+      g.bezierCurveTo(x + 2, 10, x - 1, 18, x + 1, rodape);
+      g.stroke();
+    }
+    R(g, 0, rodape, W, ALT - rodape, '#f4f4f1');
+    R(g, 0, rodape, W, 1, '#d0d1cb');
+    for (let x = 0; x < W; x += 16) R(g, x, rodape + 1, 1, ALT - rodape - 1, '#e1e2de');
+    for (let y = rodape + 7; y < ALT; y += 7) R(g, 0, y, W, 1, '#e1e2de');
+    const cores = ['#08788c', '#2051b4', '#9d7829', '#b64d32', '#184f77', '#996d1e'];
+    for (let i = 0; i < 11; i++) {
+      const x = 12 + i * (W - 24) / 10, y = 14, r = 4.2;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2);
+      g.fillStyle = cores[i % cores.length]; g.fill();
+      g.strokeStyle = 'rgba(250,248,232,0.9)'; g.lineWidth = 0.7; g.stroke();
+      g.strokeStyle = 'rgba(250,248,232,0.95)'; g.lineWidth = 0.65;
+      if (i % 3 === 0) {
+        g.beginPath(); g.ellipse(x, y, 2.5, 1.1, -0.5, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.ellipse(x, y, 1.1, 2.5, 0.5, 0, Math.PI * 2); g.stroke();
+      } else if (i % 3 === 1) {
+        g.beginPath(); g.moveTo(x - 2, y + 2); g.lineTo(x + 1, y - 2); g.lineTo(x + 3, y - 2); g.stroke();
+        g.beginPath(); g.arc(x + 1, y - 2, 0.8, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.moveTo(x - 2, y + 2); g.lineTo(x + 2, y + 2); g.stroke();
+      } else {
+        g.beginPath(); g.moveTo(x - 2, y - 1); g.lineTo(x, y - 2); g.lineTo(x + 2, y - 1);
+        g.lineTo(x + 2, y + 1); g.lineTo(x, y + 2); g.lineTo(x - 2, y + 1); g.closePath(); g.stroke();
+        g.beginPath(); g.arc(x, y, 0.6, 0, Math.PI * 2); g.fillStyle = '#fff9e8'; g.fill();
+      }
+    }
+    forro(g, W);
+  }
+  function pintarLado4(g, W) {
+    const rodape = ALT - 14;
+    R(g, 0, 0, W, ALT, '#b69525');
+    for (let x = 7; x < W; x += 14) R(g, x, 5, 1, rodape - 5, 'rgba(116,88,18,0.22)');
+    R(g, 0, rodape, W, ALT - rodape, '#f4f4f1');
+    R(g, 0, rodape, W, 1, '#d0d1cb');
+    for (let y = rodape + 7; y < ALT; y += 7) R(g, 0, y, W, 1, '#e1e2de');
+    for (let x = 0; x < W; x += 16) R(g, x, rodape + 1, 1, ALT - rodape - 1, '#e1e2de');
+    g.save();
+    g.fillStyle = '#f1e8c1';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = 'bold 6px Arial, sans-serif';
+    g.fillText('Espaço de', 40, 19);
+    g.font = 'bold 7px Arial, sans-serif';
+    g.fillText('Práticas 4', 40, 27);
+    g.restore();
+    arSplit(g, W - 39, 6, 32);
+    forro(g, W);
+  }
+  function desenharEquipamento3(g, sc, e) {
+    const K = DL.isoKit, x = e.px + 8, y = e.py + 8, Z = DL.isoSurfaceTop(e.host);
+    const branco = { s: '#c4c9cc', e: '#a5aaad', t: '#edf0f1' };
+    K.isoT(g, sc);
+    if (e.variant === 'centrifuga') {
+      K.box(g, x - 7, y - 5, x + 7, y + 5, Z, Z + 8, branco);
+      K.box(g, x - 7, y - 5, x + 7, y + 5, Z + 8, Z + 10, { s: '#542574', e: '#39184f', t: '#7d42a0' });
+      K.box(g, x - 5, y - 4, x + 5, y + 4, Z + 10, Z + 12, { s: '#603080', e: '#49205f', t: '#8b54a9' });
+      K.poly(g, [[x - 4, y + 5, Z + 2], [x + 3, y + 5, Z + 2], [x + 3, y + 5, Z + 6], [x - 4, y + 5, Z + 6]], '#342b37', false);
+      K.line(g, [x - 2, y + 5.2, Z + 4], [x + 1, y + 5.2, Z + 4], '#d6c6df');
+      return caixaTela(x - 8, y - 6, x + 8, y + 7, Z, Z + 12);
+    }
+    if (e.variant === 'autoclave') {
+      K.box(g, x - 7, y - 7, x + 7, y + 7, Z, Z + 15, branco);
+      K.box(g, x - 5, y - 7.5, x + 4, y - 6.5, Z + 3, Z + 12, { s: '#d7dcde', e: '#b5bcc0', t: '#f5f6f5' });
+      K.box(g, x + 4, y - 6, x + 6, y - 3, Z + 7, Z + 12, { s: '#353b40', e: '#252a2e', t: '#5d666b' });
+      K.poly(g, [[x - 3, y - 7.6, Z + 4], [x + 2, y - 7.6, Z + 4], [x + 2, y - 7.6, Z + 6], [x - 3, y - 7.6, Z + 6]], '#1887a0', false);
+      K.line(g, [x - 3, y - 7.7, Z + 10], [x + 2, y - 7.7, Z + 10], '#9ba4a7');
+      return caixaTela(x - 8, y - 8, x + 8, y + 8, Z, Z + 15);
+    }
+    if (e.variant === 'proveta') {
+      const alturas = [8, 12, 17];
+      alturas.forEach((h, i) => {
+        const cx = x - 5 + i * 5;
+        K.box(g, cx - 2, y - 1, cx + 2, y + 2, Z, Z + 2, { s: '#075eaa', e: '#064b90', t: '#1685d0' });
+        K.box(g, cx - 1, y, cx + 1, y + 1, Z + 2, Z + h, { s: '#9ab7bf', e: '#76949d', t: 'rgba(223,241,245,0.78)' });
+        K.line(g, [cx - 0.5, y + 1.1, Z + h - 2], [cx + 0.5, y + 1.1, Z + h - 2], '#e8f4f5');
+        for (let mark = 4; mark < h - 1; mark += 3) K.line(g, [cx - 0.8, y + 1.1, Z + mark], [cx + 0.5, y + 1.1, Z + mark], '#d9e8e9');
+      });
+      return caixaTela(x - 9, y - 2, x + 9, y + 3, Z, Z + 18);
+    }
+    if (e.variant === 'pipeta') {
+      for (let i = 0; i < 3; i++) {
+        const yy = y - 3 + i * 3, z = Z + 2 + i * 0.5;
+        K.box(g, x - 7, yy - 0.7, x - 3, yy + 0.7, z, z + 1.8, { s: '#087f77', e: '#06665f', t: '#29b7a4' });
+        K.box(g, x - 3, yy - 0.5, x + 5, yy + 0.5, z, z + 1.2, { s: '#c8cdd0', e: '#aeb4b8', t: '#f4f5f4' });
+        K.box(g, x + 5, yy - 0.25, x + 8, yy + 0.25, z + 0.4, z + 1, { s: '#abb3b8', e: '#8c969c', t: '#e5e9e9' });
+      }
+      K.box(g, x - 6, y - 4, x - 5, y + 4, Z, Z + 2, { s: '#33383c', e: '#25292c', t: '#555b5e' });
+      K.box(g, x + 6, y - 4, x + 7, y + 4, Z, Z + 2, { s: '#33383c', e: '#25292c', t: '#555b5e' });
+      return caixaTela(x - 9, y - 5, x + 9, y + 5, Z, Z + 5);
+    }
+    if (e.variant === 'balanca') {
+      K.box(g, x - 7, y - 5, x + 7, y + 5, Z, Z + 4, branco);
+      K.box(g, x - 5, y - 4, x + 5, y + 3, Z + 4, Z + 5, { s: '#b4b8bb', e: '#92999d', t: '#e5e7e7' });
+      K.box(g, x - 4, y + 3.5, x + 4, y + 4.5, Z + 1, Z + 3, { s: '#42494e', e: '#30363a', t: '#566168' });
+      K.poly(g, [[x - 2, y + 4.6, Z + 1.5], [x + 2, y + 4.6, Z + 1.5], [x + 2, y + 4.6, Z + 2.5], [x - 2, y + 4.6, Z + 2.5]], '#7fd4d9', false);
+      return caixaTela(x - 8, y - 6, x + 8, y + 6, Z, Z + 5);
+    }
+    if (e.variant === 'rack') {
+      K.box(g, x - 7, y - 4, x + 7, y + 4, Z, Z + 2, { s: '#07539a', e: '#06447f', t: '#147ac4' });
+      for (let i = -5; i <= 5; i += 2) {
+        K.box(g, x + i - 0.5, y - 3, x + i + 0.5, y + 3, Z + 2, Z + 6, { s: '#b5dce2', e: '#87b8c2', t: '#e2f2f3' });
+        K.line(g, [x + i, y - 2.8, Z + 6], [x + i, y + 2.8, Z + 6], '#e8f3f4');
+      }
+      return caixaTela(x - 8, y - 5, x + 8, y + 5, Z, Z + 6);
+    }
+    K.box(g, x - 6, y - 4, x + 6, y + 4, Z, Z + 10, branco);
+    K.box(g, x - 5, y - 5, x + 5, y - 4, Z + 10, Z + 13, { s: '#92999d', e: '#7b8286', t: '#d8dfe2' });
+    K.poly(g, [[x - 3, y - 4.5, Z + 11], [x + 3, y - 4.5, Z + 11], [x + 3, y - 4.5, Z + 12.5], [x - 3, y - 4.5, Z + 12.5]], '#087d96', false);
+    K.line(g, [x - 4, y + 2, Z + 10.1], [x + 4, y + 2, Z + 10.1], '#f8f8f6');
+    return caixaTela(x - 6, y - 5, x + 6, y + 4, Z, Z + 13);
+  }
+  function desenharBancadaMicro(g, sc, e) {
+    const K = DL.isoKit, x0 = e.px + 1, x1 = e.px + (e.tw || 1) * T - 1;
+    const y0 = e.py + 1, y1 = e.py + (e.th || 1) * T - 1, Z = DL.isoSurfaceTop(e);
+    const metal = { s: '#4d555b', e: '#343b40', t: '#68727a' };
+    K.isoT(g, sc);
+    if (e.axis === 'y') {
+      for (let y = y0 + 4; y < y1 - 2; y += 3 * T) {
+        K.box(g, x0 + 1, y, x0 + 3, y + 2, 0, Z - 2, metal);
+        K.box(g, x1 - 3, y, x1 - 1, y + 2, 0, Z - 2, metal);
+        K.box(g, x0 + 3, y + 0.5, x1 - 3, y + 1.5, 4, 5, metal);
+      }
+      K.box(g, x0 + 1, y0 + 1, x0 + 3, y0 + 3, 0, Z - 2, metal);
+      K.box(g, x1 - 3, y0 + 1, x1 - 1, y0 + 3, 0, Z - 2, metal);
+      K.box(g, x0 + 1, y1 - 3, x0 + 3, y1 - 1, 0, Z - 2, metal);
+      K.box(g, x1 - 3, y1 - 3, x1 - 1, y1 - 1, 0, Z - 2, metal);
+    } else {
+      for (let x = x0 + 4; x < x1 - 2; x += 3 * T) {
+        K.box(g, x, y0 + 1, x + 2, y0 + 3, 0, Z - 2, metal);
+        K.box(g, x, y1 - 3, x + 2, y1 - 1, 0, Z - 2, metal);
+        K.box(g, x + 1, y0 + 2, x + 2, y1 - 2, 4, 5, metal);
+      }
+    }
+    K.box(g, x0 + 2, y0 + 2, x1 - 2, y1 - 2, Z - 4, Z - 2, metal);
+    granitoEm(g, sc, x0, y0, x1, y1, Z - 2, Z);
+    return caixaTela(x0, y0, x1, y1, 0, Z);
+  }
+  function desenharMicroscopio(g, sc, e) {
+    const K = DL.isoKit, x = e.px + 8, y = e.py + 8, Z = DL.isoSurfaceTop(e.host);
+    const branco = { s: '#c7ccd0', e: '#9fa6aa', t: '#f5f6f5' };
+    const preto = { s: '#22262a', e: '#111417', t: '#41474c' };
+    K.isoT(g, sc);
+    K.box(g, x - 5, y + 3, x + 5, y + 6, Z, Z + 1.5, preto);
+    K.box(g, x - 3, y - 2, x + 4, y + 1, Z + 5, Z + 6, preto);
+    K.poly(g, [[x - 3, y + 4, Z + 1], [x - 1, y - 3, Z + 9], [x + 1, y - 4, Z + 10], [x + 3, y - 2, Z + 8], [x + 1, y + 4, Z + 2]], '#e6e9e9', false);
+    K.box(g, x - 2, y - 5, x + 3, y - 3, Z + 8, Z + 11, branco);
+    K.box(g, x - 4, y - 7, x - 1, y - 5, Z + 10, Z + 12, preto);
+    K.box(g, x + 1, y - 7, x + 4, y - 5, Z + 10, Z + 12, preto);
+    K.box(g, x - 3, y - 2, x - 1, y, Z + 4, Z + 7, preto);
+    K.box(g, x + 2, y - 3, x + 4, y - 1, Z + 4, Z + 7, { s: '#30353a', e: '#202428', t: '#596168' });
+    K.box(g, x + 3, y - 2, x + 5, y + 1, Z + 6, Z + 8, preto);
+    K.box(g, x - 4, y - 1, x - 2, y + 1, Z + 6, Z + 7, { s: '#444a4f', e: '#30353a', t: '#686f74' });
+    if (e.covered) {
+      K.poly(g, [[x - 7, y - 7, Z + 1], [x - 4, y - 9, Z + 14], [x + 3, y - 9, Z + 14], [x + 7, y - 6, Z + 1]], 'rgba(244,247,247,0.5)', false);
+      K.poly(g, [[x - 7, y - 7, Z + 1], [x + 7, y - 6, Z + 1], [x + 6, y + 6, Z + 1], [x - 6, y + 6, Z + 1]], 'rgba(238,244,246,0.38)', false);
+      K.line(g, [x - 4, y - 9, Z + 13], [x - 5, y + 4, Z + 1], 'rgba(255,255,255,0.8)');
+      K.line(g, [x + 3, y - 9, Z + 13], [x + 5, y + 3, Z + 1], 'rgba(255,255,255,0.75)');
+    }
+    return caixaTela(x - 8, y - 9, x + 8, y + 7, Z, Z + 15);
+  }
+  const LAMINAS = [
+    { nome: 'Cocos em colônia', tipo: 'cocos', fundo: '#f0eafa', borda: '#b3a3d8', cores: ['#6b3ca8', '#8e56c0', '#4f378b'], quantidade: 105,
+      descricao: 'Campo ilustrativo com pequenos cocos agrupados. As formas oscilam suavemente para representar movimento.' },
+    { nome: 'Bacilos', tipo: 'bacilos', fundo: '#eaf5f2', borda: '#9ac6bd', cores: ['#237d79', '#46a18e', '#225d70'], quantidade: 72,
+      descricao: 'Bacilos esquemáticos em diferentes orientações, com deslocamento e rotação contínuos.' },
+    { nome: 'Espirilos', tipo: 'espirilos', fundo: '#f5f0e7', borda: '#d3b98d', cores: ['#a65d28', '#c07a39', '#75502f'], quantidade: 48,
+      descricao: 'Formas espiraladas abstratas atravessam o campo em trajetórias curtas e animadas.' },
+    { nome: 'Amostra mista', tipo: 'mista', fundo: '#eaf0f6', borda: '#9bb7cb', cores: ['#6844a2', '#27858d', '#a85b42'], quantidade: 88,
+      descricao: 'Composição original de formas arredondadas, alongadas e espiraladas em movimento.' },
+  ];
+  let quadroMicroscopio = 0;
+  function gerarLamina(id) {
+    const perfil = LAMINAS[(id - 1) % LAMINAS.length];
+    let estado = Math.imul(id + 1, 0x45d9f3b) >>> 0;
+    const aleatorio = () => { estado = (Math.imul(estado, 1664525) + 1013904223) >>> 0; return estado / 4294967296; };
+    const celulas = [];
+    for (let i = 0; i < perfil.quantidade; i++) {
+      const angulo = aleatorio() * Math.PI * 2, distancia = Math.sqrt(aleatorio()) * 0.9;
+      const tipo = perfil.tipo === 'mista' ? ['cocos', 'bacilos', 'espirilos'][Math.floor(aleatorio() * 3)] : perfil.tipo;
+      celulas.push({
+        x: Math.cos(angulo) * distancia, y: Math.sin(angulo) * distancia,
+        fase: aleatorio() * Math.PI * 2, angulo: aleatorio() * Math.PI * 2,
+        velocidade: 0.45 + aleatorio() * 1.2, deriva: 1.5 + aleatorio() * 3.5,
+        tamanho: 1.8 + aleatorio() * 2.8, tipo, cor: perfil.cores[i % perfil.cores.length],
+        grupo: 3 + Math.floor(aleatorio() * 4),
+      });
+    }
+    return { perfil, celulas, id };
+  }
+  function desenharLamina(canvas, lamina, tempo) {
+    const g = canvas.getContext('2d'), w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2, raio = Math.min(w, h) * 0.455;
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#05070c'; g.fillRect(0, 0, w, h);
+    g.save();
+    g.beginPath(); g.arc(cx, cy, raio, 0, Math.PI * 2); g.clip();
+    const fundo = g.createRadialGradient(cx, cy, raio * 0.12, cx, cy, raio);
+    fundo.addColorStop(0, '#ffffff'); fundo.addColorStop(1, lamina.perfil.fundo);
+    g.fillStyle = fundo; g.fillRect(cx - raio, cy - raio, raio * 2, raio * 2);
+    g.globalAlpha = 0.16; g.fillStyle = lamina.perfil.borda;
+    for (let i = 0; i < 80; i++) {
+      const x = ((i * 73 + lamina.id * 31) % 997) / 997, y = ((i * 191 + lamina.id * 53) % 991) / 991;
+      g.beginPath(); g.arc(cx + (x * 2 - 1) * raio, cy + (y * 2 - 1) * raio, 1 + (i % 3), 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 0.95;
+    for (const c of lamina.celulas) {
+      const x = cx + c.x * raio + Math.sin(tempo * c.velocidade + c.fase) * c.deriva;
+      const y = cy + c.y * raio + Math.cos(tempo * c.velocidade * 0.83 + c.fase) * c.deriva;
+      const rot = c.angulo + Math.sin(tempo * c.velocidade + c.fase) * 0.22, r = c.tamanho;
+      g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = c.cor; g.strokeStyle = lamina.perfil.borda;
+      if (c.tipo === 'cocos') {
+        for (let j = 0; j < c.grupo; j++) {
+          const a = j * Math.PI * 2 / c.grupo + c.fase + tempo * 0.22, d = r * 0.9;
+          const ox = Math.cos(a) * d, oy = Math.sin(a) * d;
+          g.beginPath(); g.arc(ox, oy, r * 0.55, 0, Math.PI * 2); g.fill();
+          g.fillStyle = 'rgba(255,255,255,0.42)';
+          g.beginPath(); g.arc(ox - r * 0.15, oy - r * 0.18, r * 0.14, 0, Math.PI * 2); g.fill();
+          g.fillStyle = c.cor;
+        }
+      } else if (c.tipo === 'bacilos') {
+        g.beginPath(); g.ellipse(0, 0, r * 1.8, r * 0.64, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,0.48)'; g.lineWidth = Math.max(0.7, r * 0.18);
+        g.beginPath(); g.moveTo(-r, 0); g.lineTo(r, 0); g.stroke();
+        g.strokeStyle = c.cor; g.lineWidth = 0.8; g.beginPath(); g.moveTo(r * 1.7, 0);
+        for (let j = 1; j <= 8; j++) g.lineTo(r * (1.7 + j * 0.42), Math.sin(tempo * 3 + c.fase + j * 0.8) * r * 0.5);
+        g.stroke();
+      } else {
+        g.strokeStyle = c.cor; g.lineWidth = Math.max(1.2, r * 0.65); g.lineCap = 'round'; g.beginPath();
+        for (let j = 0; j <= 16; j++) {
+          const t = j / 16, px = (t - 0.5) * r * 5, py = Math.sin(t * Math.PI * 5 + tempo * 1.4 + c.fase) * r * 0.72;
+          if (j === 0) g.moveTo(px, py); else g.lineTo(px, py);
+        }
+        g.stroke();
+      }
+      g.restore();
+    }
+    g.restore();
+    g.beginPath(); g.arc(cx, cy, raio, 0, Math.PI * 2); g.strokeStyle = '#397db5'; g.lineWidth = 5; g.stroke();
+    g.beginPath(); g.arc(cx, cy, raio - 4, 0, Math.PI * 2); g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 1; g.stroke();
+  }
+  function fecharMicroscopio(game) {
+    const panel = document.getElementById('microscopePanel');
+    if (quadroMicroscopio) cancelAnimationFrame(quadroMicroscopio);
+    quadroMicroscopio = 0;
+    if (panel) panel.classList.remove('is-open');
+    if (game) game.locked = false;
+  }
+  function abrirMicroscopio(game, item) {
+    const panel = document.getElementById('microscopePanel'), canvas = document.getElementById('microscopeCanvas');
+    const title = document.getElementById('microscopeTitle'), description = document.getElementById('microscopeDescription');
+    const close = document.getElementById('microscopeClose');
+    if (!panel || !canvas || !title || !description || !close) throw new Error('Painel do microscópio incompleto.');
+    if (quadroMicroscopio) cancelAnimationFrame(quadroMicroscopio);
+    const lamina = gerarLamina(item.sampleId || 1), inicio = performance.now();
+    title.textContent = 'Microscópio · Lâmina ' + String(lamina.id).padStart(2, '0') + ' · ' + lamina.perfil.nome;
+    description.textContent = lamina.perfil.descricao;
+    close.onclick = () => fecharMicroscopio(game);
+    game.locked = true;
+    panel.classList.add('is-open');
+    const movimentoReduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const desenhar = (agora) => {
+      if (!panel.classList.contains('is-open')) { quadroMicroscopio = 0; return; }
+      desenharLamina(canvas, lamina, (agora - inicio) / 1000);
+      if (!movimentoReduzido) quadroMicroscopio = requestAnimationFrame(desenhar);
+    };
+    if (movimentoReduzido) desenhar(inicio);
+    else quadroMicroscopio = requestAnimationFrame(desenhar);
+  }
+  function itens3() {
+    const out = [];
+    out.push(painel('n', T, T, 17 * T, pintarFundo3));
+    out.push(painel('o', T, T, 9 * T, pintarLado3));
+    const bancadas = [4, 7, 10, 13];
+    bancadas.forEach((x, k) => {
+      const host = 'ENG-BANCADA-' + k;
+      out.push({ id: host, kind: 'table', variant: 'standing', tx: x, ty: 1, th: 5, drawIso: desenharBancada, isoH: 24 });
+      for (let y = 2; y <= 5; y++) {
+        out.push(banco(x - 1, y, 'L'));
+        out.push(banco(x + 1, y, 'O'));
+      }
+    });
+    const aparelhos = [
+      [0, 2, 'centrifuga', 'Usar a centrífuga', 'Centrífuga de bancada com tampa roxa.'],
+      [0, 4, 'proveta', 'Ver as provetas', 'Provetas graduadas com bases azuis.'],
+      [1, 2, 'pipeta', 'Ver as micropipetas', 'Micropipetas de volume variável no suporte.'],
+      [1, 4, 'analisador', 'Usar o analisador', 'Analisador de bancada com painel digital.'],
+      [2, 2, 'autoclave', 'Ver a autoclave', 'Autoclave de bancada para esterilização de materiais.'],
+      [2, 4, 'balanca', 'Usar a balança', 'Balança de precisão para pesagem de amostras.'],
+      [3, 2, 'rack', 'Ver o suporte de tubos', 'Suporte azul com tubos de ensaio.'],
+      [3, 4, 'pipeta', 'Ver as micropipetas', 'Micropipetas separadas para as atividades práticas.'],
+    ];
+    aparelhos.forEach(([mesa, y, variant, dica, texto]) => {
+      const x = bancadas[mesa], host = 'ENG-BANCADA-' + mesa;
+      out.push(Object.assign(sobre(host, 'equipamento-engenharia', x, y, {
+        variant, drawIso: desenharEquipamento3, isoH: 20,
+      }), ver(dica, texto), ponto(x * T + 8, y * T + 8)));
+    });
+    out.push({ id: 'ENG-ARMARIO', kind: 'table', variant: 'standing', tx: 16, ty: 1, th: 5,
+      drawIso: desenharArmario, isoRect: [16 * T, T, 17 * T, 6 * T], isoH: 24,
+      dica: 'Ver o armário', texto: 'Armário de equipamentos do laboratório de engenharia.' });
+    out.push({ id: 'PORTA', kind: 'porta', front: true, sala: 3, tx: S3.porta, ty: 9, solid: false,
+      drawIso: F.desenharPorta, isoRect: [S3.porta * T, 9 * T, S3.porta * T + T, 9 * T + 4], isoH: 36,
+      to: 'faculdade', toSpawn: F.VOLTA[3], ponto: [S3.porta * T + 8, 9 * T - 6] });
+    return out;
+  }
+
+  /* ================================================================== */
+  /* Sala 4 · Laboratório dos Microscópios                               */
+  /* ================================================================== */
+  const S4 = { W: 18, H: 10, porta: 8 };
+  function itens4() {
+    const out = [
+      painel('n', T, T, 17 * T, pintarFundo4),
+      painel('o', T, T, 9 * T, pintarLado4),
+    ];
+    let amostraId = 1;
+    const bancadas = [
+      { id: 'A', tx: 2, face: 'O', assentoX: 3, assentos: [2, 5, 7], trechos: [{ ty: 1, th: 7, microscopios: [2, 5, 7] }] },
+      { id: 'B', tx: 5, face: 'O', assentoX: 6, assentos: [2, 7], trechos: [{ ty: 1, th: 2, microscopios: [2] }, { ty: 6, th: 2, microscopios: [7] }] },
+      { id: 'C', tx: 12, face: 'L', assentoX: 11, assentos: [2, 5, 7], trechos: [{ ty: 1, th: 7, microscopios: [2, 5, 7] }] },
+      { id: 'D', tx: 15, face: 'L', assentoX: 14, assentos: [2, 5, 7], trechos: [{ ty: 1, th: 7, microscopios: [2, 5, 7] }] },
+    ];
+    bancadas.forEach((b) => {
+      b.trechos.forEach((trecho, j) => {
+        const host = 'MICRO-BANCADA-' + b.id + '-' + j;
+        out.push({ id: host, kind: 'table', variant: 'standing', tx: b.tx, ty: trecho.ty, th: trecho.th, axis: 'y',
+          drawIso: desenharBancadaMicro, isoH: 24 });
+        trecho.microscopios.forEach((y, i) => {
+          out.push(Object.assign(sobre(host, 'microscopio', b.tx, y, {
+            covered: (b.id === 'A' && i === 2) || (b.id === 'D' && i === 1),
+            drawIso: desenharMicroscopio, isoH: 18, sampleId: amostraId++,
+          }), ver('Observar a lâmina', 'Observar a amostra no microscópio.'), ponto(b.tx * T + 8, y * T + 8)));
+        });
+      });
+      for (const y of b.assentos) out.push(banco(b.assentoX, y, b.face));
+    });
+    out.push({
+      id: 'PORTA', kind: 'porta', front: true, sala: 4, tx: S4.porta, ty: 9, solid: false,
+      drawIso: F.desenharPorta, isoRect: [S4.porta * T, 9 * T, S4.porta * T + T, 9 * T + 4], isoH: 36,
+      to: 'faculdade', toSpawn: F.VOLTA[4], ponto: [S4.porta * T + 8, 9 * T - 6],
+    });
+    return out;
+  }
+
   /* ------------------------------------------------------------------ */
-  /* Os 2 mapas                                                          */
+  /* Os mapas                                                            */
   /* ------------------------------------------------------------------ */
   const rep = (c, n) => c.repeat(n);
   const tiles1 = [rep('#', S1.W), '##1' + rep('#', S1.W - 3), ...Array(S1.y1 - S1.y0).fill('#' + rep('1', S1.W - 2) + '#'), rep('#', S1.W)];
   const tiles2 = [rep('#', S2.W), ...Array(8).fill('#' + rep('2', S2.W - 2) + '#'), rep('#', S2.porta) + 'o' + rep('#', S2.W - S2.porta - 1)];
+  const tiles3 = [rep('#', S3.W), ...Array(8).fill('#' + rep('3', S3.W - 2) + '#'), rep('#', S3.porta) + 'o' + rep('#', S3.W - S3.porta - 1)];
+  const tiles4 = [rep('#', S4.W), ...Array(8).fill('#' + rep('4', S4.W - 2) + '#'), rep('#', S4.porta) + 'o' + rep('#', S4.W - S4.porta - 1)];
 
   // Uma vez, depois que o motor monta as paredes: as bordas baixas da frente ficam na cor da sala (o motor usa um
   // azul padrão) e em pedaços de 1 tile (a borda inteira, de tão comprida, fazia o motor achar que todo mundo
@@ -593,11 +1032,17 @@
       },
       leave(game) {
         F.esconderMissao(false);
+        fecharMicroscopio(game);
         const np = document.getElementById('notebookPanel');
         if (np) np.classList.remove('is-open');
         if (game) game.locked = false;
       },
       key(game, ev) {
+        const mp = document.getElementById('microscopePanel');
+        if (mp && mp.classList.contains('is-open')) {
+          if (ev.key === 'Escape') { fecharMicroscopio(game); ev.preventDefault(); }
+          return true;
+        }
         const np = document.getElementById('notebookPanel');
         if (np && np.classList.contains('is-open')) {
           if (ev.key === 'Escape') { np.classList.remove('is-open'); game.locked = false; ev.preventDefault(); }
@@ -612,9 +1057,14 @@
       },
       overlay(g, sc) { DL.FacAlunos.desenharFalas(g, sc); },
       useLabel: (game, e) => (e.id === 'PORTA' ? 'Voltar ao corredor' : F.useLabel(game, e)),
-      use: F.use,
+      use(game, e) {
+        if (e.kind === 'microscopio') return abrirMicroscopio(game, e);
+        return F.use(game, e);
+      },
     });
   }
   sala(1, { tiles: tiles1, itens: itens1, cor: S1.cor, area: { x: 1, y: 1, w: 7, h: 18 }, spawn: [S1.porta, 3], dir: 'down', porta: [S1.porta, 1], fundo: 2 * T - 4 });
   sala(2, { tiles: tiles2, itens: itens2, cor: '#d9dbde', area: { x: 1, y: 1, w: 16, h: 8 }, spawn: [S2.porta, 7], dir: 'up', porta: [S2.porta, 9] });
+  sala(3, { tiles: tiles3, itens: itens3, cor: '#bb7655', area: { x: 1, y: 1, w: 16, h: 8 }, spawn: [S3.porta, 7], dir: 'up', porta: [S3.porta, 9] });
+  sala(4, { tiles: tiles4, itens: itens4, cor: '#cdd2ce', area: { x: 1, y: 1, w: 16, h: 8 }, spawn: [S4.porta, 7], dir: 'up', porta: [S4.porta, 9] });
 })();
