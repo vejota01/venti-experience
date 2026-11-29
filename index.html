@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="assets/css/menu.css">
   <link rel="stylesheet" href="assets/css/violao.css">
   <link rel="stylesheet" href="assets/css/microscope.css">
+  <link rel="stylesheet" href="assets/css/atividade.css">
 </head>
 <body>
   <canvas id="game" aria-label="Sala do DataLab em pixel art isométrica"></canvas>
@@ -149,6 +150,28 @@
     </div>
   </div>
 
+  <div id="coordComputerPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="coordComputerTitle">
+    <section class="panel__box coord-computer">
+      <header class="panel__head">
+        <div>
+          <strong id="coordComputerTitle">NAV Aluno</strong>
+          <span class="coord-computer__subtitle">Clique no campo para digitar; se não funcionar, abra o portal em nova aba.</span>
+        </div>
+        <button id="coordComputerClose" class="btn btn--ghost" type="button">Fechar</button>
+      </header>
+      <div class="coord-computer__browserbar">
+        <span class="coord-computer__secure">HTTPS seguro</span>
+        <span class="coord-computer__url">aluno.triventoeducacao.com.br/login</span>
+        <a class="btn btn--ghost" href="https://aluno.triventoeducacao.com.br/login"
+          target="_blank" rel="noopener noreferrer">Abrir portal em nova aba</a>
+      </div>
+      <div class="coord-computer__screen">
+        <iframe id="coordComputerFrame" src="about:blank" title="Portal NAV Aluno"
+          referrerpolicy="no-referrer" loading="lazy"></iframe>
+      </div>
+    </section>
+  </div>
+
   <div id="microscopePanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="microscopeTitle">
     <div class="panel__box microscope">
       <header class="panel__head">
@@ -158,6 +181,7 @@
       <div class="microscope__body">
         <canvas id="microscopeCanvas" width="640" height="480" aria-label="Campo microscópico animado"></canvas>
         <section class="microscope__info">
+          <canvas id="microscopeDeviceCanvas" class="microscope__device" width="240" height="160" role="img"></canvas>
           <strong>Observação da lâmina</strong>
           <p id="microscopeDescription"></p>
           <span class="microscope__legend"><i></i> formas ilustrativas em movimento</span>
@@ -165,6 +189,64 @@
         </section>
       </div>
     </div>
+  </div>
+
+  <div id="engEquipmentPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="engEquipmentTitle" aria-describedby="engEquipmentInfo">
+    <section class="panel__box eng-equipment">
+      <header class="panel__head">
+        <b id="engEquipmentTitle">Equipamento de engenharia</b>
+        <button id="engEquipmentClose" class="btn btn--ghost" type="button">Fechar <kbd>Esc</kbd></button>
+      </header>
+      <div class="eng-equipment__body">
+        <canvas id="engEquipmentPreview" class="eng-equipment__preview" width="240" height="160" role="img"></canvas>
+        <div class="eng-equipment__copy">
+          <p id="engEquipmentInfo"></p>
+          <p id="engEquipmentFeedback" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <footer class="panel__foot">
+        <button id="engEquipmentAction" class="btn" type="button"></button>
+      </footer>
+    </section>
+  </div>
+
+  <div id="atividadePanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="atividadeTitle" aria-describedby="atividadeQuestion">
+    <section class="panel__box atividade">
+      <header class="panel__head atividade__head">
+        <div>
+          <span id="atividadeMateria" class="atividade__materia"></span>
+          <h2 id="atividadeTitle"></h2>
+        </div>
+        <button id="atividadeClose" class="btn btn--ghost" type="button">Fechar <kbd>Esc</kbd></button>
+      </header>
+      <div class="atividade__body">
+        <span class="atividade__nivel">Desafio · nível universitário</span>
+        <div class="atividade__prompt">
+          <p id="atividadeQuestion" class="atividade__question"></p>
+          <div class="atividade__auto">
+            <small>Se precisar de ajuda:</small>
+            <button id="atividadeSolve" class="btn" type="button">Calcular automaticamente</button>
+          </div>
+        </div>
+        <div class="atividade__rascunho">
+          <label for="atividadeRascunho">Faça seus cálculos aqui</label>
+          <textarea id="atividadeRascunho" rows="3" placeholder="Anote os passos da sua resolução..."></textarea>
+        </div>
+        <div class="atividade__conferencia">
+          <label for="atividadeRespostaManual">Sua resposta final</label>
+          <div class="atividade__conferenciaLinha">
+            <input id="atividadeRespostaManual" type="text" autocomplete="off" placeholder="">
+            <button id="atividadeConferir" class="btn btn--ghost" type="button">Conferir resposta</button>
+          </div>
+          <p id="atividadeFeedback" class="atividade__feedback" role="status" aria-live="polite" hidden></p>
+        </div>
+        <section id="atividadeResultado" class="atividade__resultado" aria-live="polite" hidden>
+          <h3>Cálculo automático · resolução passo a passo</h3>
+          <ol id="atividadePassos"></ol>
+          <p class="atividade__resposta"><strong>Resposta</strong><span id="atividadeResposta"></span></p>
+        </section>
+      </div>
+    </section>
   </div>
 
   <!-- barraca de lanche na porta da faculdade -->

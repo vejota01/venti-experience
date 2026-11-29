@@ -10,7 +10,7 @@
    está sentado já traz o assento (a cadeira/poltrona do mapa sai da lista de desenho e é desenhada junto
    com o aluno), assim os dois nunca brigam na ordem de desenho.
 
-   faculdade.js chama:  DL.FacAlunos.iniciar(game, cena)   no enter() de cada mapa ('faculdade', 'sala1', 'sala2', 'sala4')
+   faculdade.js chama:  DL.FacAlunos.iniciar(game, cena)   no enter() de cada mapa ('faculdade', 'sala1', 'sala2', 'sala4', 'sala7', 'sala9')
                         DL.FacAlunos.atualizar(game, dt)    no update()
                         DL.FacAlunos.desenharFalas(g, sc)   no overlay()
                         DL.FacAlunos.perto()                quem pode abrir uma porta (para animarPortas) */
@@ -46,6 +46,8 @@
     91: { cargo: 'o coordenador', fala: 'coordena', skin: '#e0ac7e', hair: '#2a1c16', hairStyle: 'curly', shirt: ROSA, pants: '#3b3f47', shoes: '#1d1f24', body: 'm', glasses: true, badge: '#1f7f96', lanyard: '#1f7f96' },
     93: { cargo: 'o diretor', fala: 'diretor', skin: '#6a4128', hair: '#1a100b', hairStyle: 'careca', shirt: '#eef3f8', listras: '#4f7fb5', pants: '#232a36', shoes: '#1d1f24', body: 'm', glasses: true, glassesColor: '#a7b0ba', gordinho: true },
     94: { cargo: 'a professora', fala: 'professor', skin: '#a86b42', hair: '#211613', hairStyle: 'curly', hat: 'headscarf', capColor: '#e75480', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'f' },
+    95: { cargo: 'o professor', fala: 'professor', skin: '#b97750', hair: '#29221d', hairStyle: 'short', shirt: '#285a80', pants: '#41434a', shoes: '#202328', body: 'm', glasses: true, glassesColor: '#dce7ef', badge: '#1f7f96', lanyard: '#1f7f96' },
+    96: { cargo: 'a funcionária', fala: 'coordena', skin: '#f5d3b3', hair: '#121014', hairStyle: 'long', shirt: '#858b90', pants: '#1d1f24', shoes: '#1d1f24', body: 'f', glasses: true, glassesColor: '#30343a' },
   };
   function fazVisual(i) {
     if (FUNCIONARIOS[i]) return FUNCIONARIOS[i];
@@ -102,9 +104,9 @@
   /* O aluno                                                             */
   /* ------------------------------------------------------------------ */
   // altura do assento (px): onde fica o quadril de quem senta
-  const ASSENTOS = { cadeira: 7, 'poltrona-vermelha': 10, 'poltrona-madeira': 8, puff: 11, 'banco-pedra': 8, 'cadeira-preta': 10, banqueta: 13 }; // (banco-pedra agora é a cadeira de escritório)
+  const ASSENTOS = { cadeira: 7, 'poltrona-vermelha': 10, 'poltrona-madeira': 8, puff: 11, 'banco-pedra': 8, 'cadeira-preta': 10, 'cadeira-aula': 10, banqueta: 13 }; // (banco-pedra agora é a cadeira de escritório)
   // assentos em 3/4 com direção (face, ver pecas3d em faculdade.js): outra altura de assento
-  const ASSENTOS_3D = { cadeira: 8, 'poltrona-vermelha': 9, 'poltrona-madeira': 9.5, 'poltrona-cinza': 9, 'banco-pedra': 10, 'cadeira-preta': 10, banqueta: 13 };
+  const ASSENTOS_3D = { cadeira: 8, 'poltrona-vermelha': 9, 'poltrona-madeira': 9.5, 'poltrona-cinza': 9, 'banco-pedra': 10, 'cadeira-preta': 10, 'cadeira-aula': 10, banqueta: 13 };
   const FACE = { L: 0, S: 90, O: 180, N: 270 };
   const radDaFace = (face) => ((typeof face === 'number' ? face : FACE[face]) * Math.PI) / 180;
   // para onde o aluno sentado olha na tela: o mesmo lado da cadeira (de frente, de costas ou de lado)
@@ -234,12 +236,13 @@
     return a;
   }
 
-  function professor(game, x, y, dir) {
-    const look = Object.assign({}, visual(70), {
+  function professor(game, x, y, dir, i) {
+    i = i == null ? 70 : i;
+    const look = Object.assign({
       body: 'm', skin: '#e0ac7e', hair: '#1d1612', shirt: ROSA, pants: '#6b4a2f', shoes: '#292929',
       hairStyle: 'short', glasses: true, glassesColor: '#ffffff', earrings: false,
-    });
-    const a = novo(game.scene, 70, x, y, dir || 'down', { mochila: false, visual: look });
+    }, FUNCIONARIOS[i]);
+    const a = novo(game.scene, i, x, y, dir || 'down', { mochila: false, visual: look });
     a.acao = 'professor';
     a.localFixo = { x: a.x, y: a.y };
     a.e = fala(game.world, 'Falar com o professor', 'professor', a.x, a.y);
@@ -471,6 +474,27 @@
           shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3',
           glasses: false, earrings: false, hat: 'headscarf', capColor: '#e75480', cap: null,
         },
+      });
+    },
+    sala7(game) {
+      professor(game, 13.4, 4.5, 'left', 95);
+      estudar(game, 100, 3, 2, 'right', 0.3);
+      estudar(game, 101, 4, 4, 'up', 0.24);
+      estudar(game, 102, 10, 2, 'right', 0.32);
+      estudar(game, 103, 11, 4, 'up', 0.28);
+      estudar(game, 104, 3, 6, 'right', 0.26);
+      estudar(game, 105, 4, 8, 'up', 0.3);
+      estudar(game, 106, 10, 6, 'right', 0.34);
+      estudar(game, 107, 11, 8, 'up', 0.25);
+    },
+    sala9(game) {
+      andante(game, 93, {
+        pts: [[3.5, 3.3], [12.5, 3.3], [12.5, 4.1], [3.5, 4.1]],
+        a: 'parar', b: 'parar', olhar: 'down', espera0: 1,
+      });
+      andante(game, 96, {
+        pts: [[3.5, 5.2], [12.5, 5.2], [12.5, 6], [3.5, 6]],
+        a: 'parar', b: 'parar', olhar: 'up', espera0: 1,
       });
     },
   };

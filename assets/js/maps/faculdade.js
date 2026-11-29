@@ -19,7 +19,8 @@
      5. No fim do saguão: a parede verde com a frase; atrás dela fica a sala de ADS
      6. Corredor das salas: 4 salas de cada lado, cada porta logo depois da parede que separa as salas.
         Sala 1 = sala de ADS (1ª à direita); Sala 2 = 1ª à esquerda, com a porta no corredor de baixo;
-        Salas 3 a 8 = portas fechadas. As salas que abrem são mapas próprios (PROVISÓRIOS), porque, na
+        Salas 3 e 4 = laboratórios; Sala 7 = sala de aula na porta em frente à Sala 8; Salas 5, 6 e 8
+        continuam fechadas. As salas que abrem são mapas próprios (PROVISÓRIOS), porque, na
         visão isométrica, a parede alta do fundo esconderia quem estivesse atrás dela.
 
    Alunos (bots): faculdade-alunos.js — estudando, conversando, entrando e saindo das salas, com mochila.
@@ -1761,7 +1762,7 @@
   /* ------------------------------------------------------------------ */
   /* O que dá para fazer com E                                           */
   /* ------------------------------------------------------------------ */
-  const ASSENTOS_OK = { 'cadeira-preta': 1, cadeira: 1, 'banco-pedra': 1, banqueta: 1, 'poltrona-vermelha': 1, 'poltrona-cinza': 1, 'poltrona-madeira': 1, puff: 1 };
+  const ASSENTOS_OK = { 'cadeira-preta': 1, 'cadeira-aula': 1, 'cadeira-coord': 1, cadeira: 1, 'banco-pedra': 1, banqueta: 1, 'poltrona-vermelha': 1, 'poltrona-cinza': 1, 'poltrona-madeira': 1, puff: 1 };
 
   function useLabel(game, e) {
     if (e.id === 'ALUNO-PROXIMO') return e.aluno ? DL.FacAlunos.rotulo(e.aluno) : null;
@@ -1806,7 +1807,7 @@
       e.rattle = 0.35;
       return game.toast(e.texto || ('Sala ' + e.sala + ' · fechada'));
     }
-    if (e.dica) { if (DL.sfx) DL.sfx.blip(); return game.toast(e.texto); }
+    if (e.dica && e.kind !== 'porta') { if (DL.sfx) DL.sfx.blip(); return game.toast(e.texto); }
     if (e.kind === 'placa') { if (DL.sfx) DL.sfx.blip(); return game.toast(e.text); }
     if (e.id === 'LOGO') { if (DL.sfx) DL.sfx.blip(); return game.toast('Faculdade Serra Dourada · Canaã dos Carajás'); }
     if (e.id === 'FRASE') { if (DL.sfx) DL.sfx.blip(); return game.toast('“Estudar aqui é dar um passo a mais rumo aos seus sonhos!”'); }
@@ -1864,9 +1865,9 @@
                    e, no fim, a parede verde com a frase (atrás dela fica a sala de ADS)
        corredor    passa atrás da coordenação e cruza com o corredor das salas (colunas 12 a 14, linhas
                    1 a 16), que sobe à direita: 4 salas de cada lado, cada porta logo depois da parede
-                   que separa as salas. A 1ª do lado direito é a sala de ADS (Sala 1). O corredor de
-                   baixo continua um pouco para a esquerda; ali fica a porta da 1ª sala do outro lado
-                   (Sala 2). As outras 6 portas (Salas 3 a 8) estão fechadas: ainda não têm sala. */
+                   que separa as salas. A 1ª do lado direito é a sala de ADS (Sala 1); a sala de aula
+                   fica na porta mais alta do lado esquerdo (Sala 7). O corredor de baixo continua um pouco para a esquerda; ali fica
+                   a porta da 1ª sala do outro lado (Sala 2). */
   TILES_FAC = [
     // 'M' madeira · 'G' faixa tátil · 'P' porta de sala · 'o' porta de vidro · 'x' lado de fora · '#' parede
     '##########################',
@@ -2090,9 +2091,11 @@
     1: 'Sala de ADS · laboratório de informática',
     2: 'Laboratório da área da saúde',
     3: 'Laboratório de engenharia · Espaço de Práticas 3',
-    4: 'Laboratório dos Microscópios'
+    4: 'Laboratório dos Microscópios',
+    7: 'Sala de aula',
+    9: 'Coordenação'
   };
-  const VOLTA = { 1: [14 + SX, 15], 2: [7, 17], 3: [0 + SX, 17], 4: [1, 17] }; // onde o jogador aparece ao sair da sala
+  const VOLTA = { 1: [14 + SX, 15], 2: [7, 17], 3: [0 + SX, 17], 4: [1, 17], 7: [15, 3], 9: [14, 23] }; // onde o jogador aparece ao sair da sala
   const ENTRADA_SALA3 = [8, 7];
   // portas nas paredes dos lados do corredor: lado 'l' = direita de quem sobe (parede baixa, coluna 15),
   // lado 'o' = esquerda (parede alta, coluna 11). Abrem com E (o tile continua sendo parede).
@@ -2101,7 +2104,9 @@
     add({ id: 'PORTA-' + n, kind: 'porta', lado, sala: n, tx: x, ty: y, solid: false, drawIso: desenharPortaLado,
       // (lado 'o': retângulo fino e comprido até passar o fim da parede, para o motor sempre desenhar a
       //  porta DEPOIS da parede — o mesmo truque que o logo usava)
-      isoRect: lado === 'l' ? [rx, y * T, rx + 4, y * T + T] : [rx, y * T, rx + 0.5, 17.2 * T], isoH: 36, to: n === 1 ? 'faculdade-sala1' : null });
+      isoRect: lado === 'l' ? [rx, y * T, rx + 4, y * T + T] : [rx, y * T, rx + 0.5, 17.2 * T],
+      isoH: 36, to: n === 1 ? 'faculdade-sala1' : n === 7 ? 'faculdade-sala7' : null,
+      toSpawn: n === 7 ? [2, 3] : undefined });
   }
   // Corredor da Sala 2: o quadro e o bebedouro ficam mais afastados das portas para alongar a passagem.
   naParede({ id: 'QUADRO-GIZ', kind: 'quadro-giz', tx: 7, ty: 17, tw: 5, dica: 'Desenhar no quadro de giz', texto: 'Quadro preto cheio de assinaturas, nomes e desenhos feitos com giz.' });
@@ -2188,7 +2193,7 @@
   // no fundo, a parede laranja: as raízes pintadas e a porta com o visor de vidro comprido e a placa azul
   add({ kind: 'raizes', tx: 14, ty: 21, solid: false, drawIso: desenharRaizes, isoRect: [14 * T, 21 * T + 5, 14 * T + 0.5, 22.9 * T], isoH: 46 });
   add({ id: 'PORTA-COORD', kind: 'porta', lado: 'o', visor: true, tx: 13, ty: 23, solid: false, drawIso: desenharPortaLado, isoRect: [14 * T, 23 * T, 14 * T + 0.5, 24.9 * T], isoH: 36,
-    dica: 'Porta da coordenação', texto: 'Coordenação · sala só dos coordenadores.' });
+    to: 'faculdade-coordenacao', toSpawn: [2, 4], dica: 'Entrar na sala da coordenação', texto: 'Sala da coordenação.' });
   // do lado do logo, a parede das 2 portas de madeira (fechadas), cada uma com a sua placa azul
   const XP = [14 * T + 7, 16 * T + 4], YP = 25 * T;
   XP.forEach((x, k) => add({ id: 'PORTA-COORD-' + (k + 2), kind: 'porta', front: true, travada: true, tx: x / T, ty: 25, solid: false, drawIso: desenharPorta,
@@ -2309,11 +2314,11 @@
   DL.registerMap(mapa);
 
   /* ------------------------------------------------------------------ */
-  /* As salas 1 a 4 (ADS, saúde, engenharia e o novo laboratório) ficam em faculdade-salas.js, */
+  /* As salas 1 a 4 (laboratórios) e 7 (sala de aula) ficam em faculdade-salas.js, */
   /* que usa estas peças                                                  */
   /* ------------------------------------------------------------------ */
   DL.FacKit = {
     pecas3d, sombra3d, caixa, roda, chao, caixaTela, desenharPorta, prepararSalas, esconderMissao, afastarCamera,
-    animarPortas, useLabel, use, VOLTA, NOME_SALA,
+    animarPortas, useLabel, use, VOLTA, NOME_SALA, desenharPortaLado,
   };
 })();

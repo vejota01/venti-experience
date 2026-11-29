@@ -8,6 +8,8 @@
                                 amarela, a bancada com pias e os 2 ares; 4 bancadas altas de granito com banquetas,
                                 os modelos de anatomia, os armários cinza e a mesa do professor.
      Sala 4 (laboratório de microscópios) bancadas compridas, microscópios, banquetas e paredes amarelas.
+     Sala 7 (sala de aula)        mesas redondas brancas, cadeiras cinzas com assento laranja, quatro atividades acadêmicas,
+                                  mesa do professor, aparelhos de ar-condicionado e painéis coloridos da faculdade.
    A visão é a das fotos: a parede do fundo da foto é a parede do fundo do mapa.
    Usa as peças de faculdade.js (DL.FacKit); por isso vem depois dele no index.html. */
 (function () {
@@ -17,7 +19,7 @@
   const ALT = 44; // altura das paredes do fundo (a mesma do motor)
 
   /* ------------------------------------------------------------------ */
-  /* Pisos: '1' bege (Sala 1) · '2' cinza (Sala 2) · '3' e '4' nos novos laboratórios */
+  /* Pisos: '1' bege (Sala 1) · '2' cinza (Sala 2) · '3' e '4' nos laboratórios · '5' na Sala 7 · '6' na coordenação */
   /* ------------------------------------------------------------------ */
   // placas de 2 × 2 tiles, manchinhas leves e a junta fina
   const porcelanato = (base, junta) => (g, px, py, x, y) => {
@@ -34,6 +36,16 @@
   DL.FLOORS['2'] = porcelanato('#a5a39c', '#bcb59e');
   DL.FLOORS['3'] = porcelanato('#b5b2aa', '#85857f');
   DL.FLOORS['4'] = porcelanato('#d7d9d4', '#bfc2bd');
+  DL.FLOORS['5'] = porcelanato('#e5e7e4', '#d2d5d2');
+  DL.FLOORS['6'] = (g, px, py, x, y) => {
+    const base = shade('#d7c49f', (hash(x * 31 + y * 57) - 0.5) * 0.045);
+    R(g, px, py, T, T, base);
+    for (let row = 4; row < T; row += 4) {
+      R(g, px, py + row, T, 1, 'rgba(111,83,48,0.2)');
+      const start = (y + row / 4) % 2 ? 0 : 8;
+      for (let col = start; col < T; col += 16) R(g, px + col, py + row - 3, 1, 4, 'rgba(111,83,48,0.17)');
+    }
+  };
 
   /* ------------------------------------------------------------------ */
   /* Paredes: a face inteira é uma imagem pintada uma vez                 */
@@ -134,7 +146,7 @@
   // notebook em cima da mesa. e.costas: aberto para quem senta atrás da mesa (aparece a tampa);
   // e.tela: cor do fundo de tela (com o escudo da faculdade) ou nada = tela apagada
   function desenharNotebook(g, sc, e) {
-    const K = DL.isoKit, c = e.px + 8, Z = DL.isoSurfaceTop(e.host), yd = e.py + 8, w = 5;
+    const K = DL.isoKit, c = e.px + 8, Z = e.surfaceZ == null ? DL.isoSurfaceTop(e.host) : e.surfaceZ, yd = e.py + 8, w = 5;
     K.isoT(g, sc);
     const base = { s: '#17181b', e: '#101113', t: '#4a4d53' };
     if (e.costas) {
@@ -156,6 +168,28 @@
       K.poly(g, [[c - 1.5, yd + 4, Z + 0.8], [c + 1.5, yd + 4, Z + 0.8], [c + 1.5, yd + 5.4, Z + 0.8], [c - 1.5, yd + 5.4, Z + 0.8]], '#3b3e44', false);
     }
     return caixaTela(c - w, yd - 6, c + w, yd + 6, Z, Z + 8);
+  }
+  function desenharDesktopCoordenacao(g, sc, e) {
+    const K = DL.isoKit, x = e.px + 8, y = e.py + 8, Z = 16;
+    const preto = { s: '#202429', e: '#121519', t: '#353b41' };
+    K.isoT(g, sc);
+    K.box(g, x - 8, y - 4, x - 4, y + 4, Z, Z + 9,
+      { s: '#252a2e', e: '#171b1e', t: '#3b4247' });
+    K.box(g, x - 3.8, y - 2, x - 3.4, y + 2, Z + 2, Z + 7, { s: '#111519', e: '#111519', t: '#111519' });
+    K.line(g, [x - 3.3, y - 1, Z + 7], [x - 3.3, y - 1, Z + 7.8], '#7ec8dc');
+    K.box(g, x - 2, y - 1.5, x + 2, y + 1.5, Z, Z + 2, preto);
+    K.box(g, x - 1.5, y - 5, x + 1.5, y + 5, Z + 2, Z + 12, preto);
+    K.poly(g, [[x + 1.6, y - 4, Z + 4], [x + 1.6, y + 4, Z + 4],
+      [x + 1.6, y + 4, Z + 10], [x + 1.6, y - 4, Z + 10]], '#153f54', false);
+    K.poly(g, [[x + 1.7, y - 3.2, Z + 4.8], [x + 1.7, y + 3.2, Z + 4.8],
+      [x + 1.7, y + 3.2, Z + 8.8], [x + 1.7, y - 3.2, Z + 8.8]], '#63b6cf', false);
+    K.line(g, [x + 1.8, y - 2.5, Z + 8], [x + 1.8, y + 1.5, Z + 8], '#d4f1f5');
+    K.box(g, x + 3, y - 4, x + 9, y + 3, Z, Z + 0.8,
+      { s: '#252a2e', e: '#171b1e', t: '#555e64' });
+    for (let k = 0; k < 4; k++) K.line(g, [x + 3.5, y - 3 + k * 1.3, Z + 0.9], [x + 8.5, y - 3 + k * 1.3, Z + 0.9], '#92999d');
+    K.box(g, x + 4, y + 4, x + 6, y + 6, Z, Z + 1,
+      { s: '#343a3e', e: '#24292d', t: '#626b70' });
+    return caixaTela(x - 10, y - 8, x + 11, y + 8, 0, Z + 14);
   }
 
   // Sala 2: granito claro com pintinhas (pintado uma vez por tamanho)
@@ -300,7 +334,18 @@
       R(g, c + 6, r - 1, 2, 2, '#2f55c8');                                          // o mouse azul
     },
   };
-  const ARTE = Object.assign({ 'cadeira-preta': cadeiraPreta, banqueta }, MODELOS);
+  function cadeiraAulaAvatar(g, e) {
+    const x = e.px + 8, b = e.py + 13;
+    R(g, x - 4, b - 21, 8, 13, '#626c72');
+    R(g, x - 3, b - 20, 6, 11, 'rgba(177,185,188,0.82)');
+    for (let y = b - 18; y < b - 9; y += 2) R(g, x - 3, y, 6, 1, '#788287');
+    R(g, x - 5, b - 9, 10, 3, '#ed6428');
+    R(g, x - 4, b - 8, 8, 1, '#ff8751');
+    R(g, x - 1, b - 6, 2, 5, '#777f83');
+    R(g, x - 5, b - 2, 10, 1, '#626a6f');
+    for (const dx of [-5, 4]) R(g, x + dx, b - 1, 2, 2, '#282d31');
+  }
+  const ARTE = Object.assign({ 'cadeira-preta': cadeiraPreta, 'cadeira-aula': cadeiraAulaAvatar, banqueta }, MODELOS);
   const desenhoAntes = DL.drawItem;
   DL.drawItem = function (g, e, t) {
     const f = ARTE[e.kind];
@@ -794,6 +839,31 @@
     }
     return caixaTela(x - 8, y - 9, x + 8, y + 7, Z, Z + 15);
   }
+  function desenharPreviaEquipamento(canvas, item, nome) {
+    const g = canvas.getContext('2d');
+    if (!g || typeof item.drawIso !== 'function') throw new Error('Ilustração do equipamento indisponível.');
+    const w = canvas.width, h = canvas.height, S = item.kind === 'microscopio' ? 6 : 4;
+    const preview = Object.assign({}, item, { px: 32, py: 32 });
+    const Z = DL.isoSurfaceTop(item.host);
+    const altura = item.kind === 'microscopio' ? 15 : ({
+      centrifuga: 12, autoclave: 15, proveta: 18, pipeta: 5, balanca: 5, rack: 6, analisador: 13,
+    }[item.variant] || 18);
+    const x = preview.px + 8, y = preview.py + 8;
+    const centerX = x - y, centerY = (x + y) / 2 - Z - altura / 2;
+    const sc = { S, ox: S * centerX - w / 2, oy: S * centerY - h / 2 };
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#080d13';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(0,0,0,0.28)';
+    g.beginPath();
+    g.ellipse(w / 2, h * 0.79, 45, 7, 0, 0, Math.PI * 2);
+    g.fill();
+    g.save();
+    item.drawIso(g, sc, preview);
+    g.restore();
+    canvas.setAttribute('aria-label', 'Ilustração do equipamento: ' + nome);
+  }
   const LAMINAS = [
     { nome: 'Cocos em colônia', tipo: 'cocos', fundo: '#f0eafa', borda: '#b3a3d8', cores: ['#6b3ca8', '#8e56c0', '#4f378b'], quantidade: 105,
       descricao: 'Campo ilustrativo com pequenos cocos agrupados. As formas oscilam suavemente para representar movimento.' },
@@ -882,13 +952,15 @@
   }
   function abrirMicroscopio(game, item) {
     const panel = document.getElementById('microscopePanel'), canvas = document.getElementById('microscopeCanvas');
+    const deviceCanvas = document.getElementById('microscopeDeviceCanvas');
     const title = document.getElementById('microscopeTitle'), description = document.getElementById('microscopeDescription');
     const close = document.getElementById('microscopeClose');
-    if (!panel || !canvas || !title || !description || !close) throw new Error('Painel do microscópio incompleto.');
+    if (!panel || !canvas || !deviceCanvas || !title || !description || !close) throw new Error('Painel do microscópio incompleto.');
     if (quadroMicroscopio) cancelAnimationFrame(quadroMicroscopio);
     const lamina = gerarLamina(item.sampleId || 1), inicio = performance.now();
     title.textContent = 'Microscópio · Lâmina ' + String(lamina.id).padStart(2, '0') + ' · ' + lamina.perfil.nome;
     description.textContent = lamina.perfil.descricao;
+    desenharPreviaEquipamento(deviceCanvas, item, 'Microscópio');
     close.onclick = () => fecharMicroscopio(game);
     game.locked = true;
     panel.classList.add('is-open');
@@ -900,6 +972,129 @@
     };
     if (movimentoReduzido) desenhar(inicio);
     else quadroMicroscopio = requestAnimationFrame(desenhar);
+  }
+  const INTERACOES_ENGENHARIA = {
+    centrifuga: {
+      titulo: 'Centrífuga',
+      label: 'Simular centrifugação',
+      info: 'A centrífuga separa componentes de uma amostra pela rotação. Antes de um ciclo real, os tubos precisam estar balanceados e a tampa fechada.',
+      botao: (item) => item.cicloDemonstrado ? 'Repetir demonstração' : 'Simular ciclo',
+      estado: (item) => item.cicloDemonstrado ? 'A demonstração do ciclo já foi concluída.' : '',
+      executar(item) {
+        item.cicloDemonstrado = true;
+        return 'Demonstração concluída: balanceamento e tampa fechada são etapas essenciais. Nenhum ciclo real foi executado.';
+      },
+    },
+    proveta: {
+      titulo: 'Provetas graduadas',
+      label: 'Ler o volume',
+      info: 'A proveta mede o volume de líquidos. Para líquidos transparentes, alinhe os olhos ao menisco e leia sua parte inferior; a leitura mostrada é simulada.',
+      botao: () => 'Registrar leitura simulada',
+      estado: (item) => item.leituraSimulada ? 'Leitura didática anterior: 25 mL.' : '',
+      executar(item) {
+        item.leituraSimulada = true;
+        return 'Leitura simulada: 25 mL. Observe o fundo do menisco na altura dos olhos; o valor não vem de uma amostra real.';
+      },
+    },
+    pipeta: {
+      titulo: 'Micropipetas',
+      label: 'Praticar pipetagem',
+      info: 'Micropipetas transferem pequenos volumes ajustáveis e usam ponteira compatível. Nesta prática, 100 µL é apenas um valor ilustrativo; a faixa correta depende do modelo.',
+      botao: (item) => item.etapaPipeta ? 'Transferir amostra fictícia' : 'Ajustar volume didático',
+      estado: (item) => item.etapaPipeta ? 'Volume didático selecionado: 100 µL.' : item.pipetagemFeita ? 'Uma transferência simulada já foi concluída.' : '',
+      executar(item) {
+        if (!item.etapaPipeta) {
+          item.etapaPipeta = true;
+          return 'Volume didático ajustado para 100 µL. Confirme a faixa do modelo real antes de qualquer uso.';
+        }
+        item.etapaPipeta = false;
+        item.pipetagemFeita = true;
+        return 'Transferência simulada concluída. Use uma ponteira limpa para cada amostra e opere o êmbolo sem forçar.';
+      },
+    },
+    analisador: {
+      titulo: 'Analisador de bancada',
+      label: 'Simular análise',
+      info: 'Um analisador processa amostras conforme o método, os reagentes e a calibração do modelo. O valor exibido aqui é fictício e não representa diagnóstico ou medição.',
+      botao: (item) => item.analiseSimulada ? 'Repetir análise simulada' : 'Executar análise simulada',
+      estado: (item) => item.analiseSimulada ? 'Último resultado didático: 0,42 u.a. (simulado).' : '',
+      executar(item) {
+        item.analiseSimulada = true;
+        return 'Resultado fictício: 0,42 u.a. A unidade e a interpretação reais dependem do equipamento e do método.';
+      },
+    },
+    autoclave: {
+      titulo: 'Autoclave',
+      label: 'Conhecer a autoclave',
+      info: 'A autoclave esteriliza materiais compatíveis com vapor sob pressão. O ciclo real exige protocolo validado; nunca abra o equipamento enquanto houver pressão ou calor.',
+      botao: (item) => item.precaucaoAutoclave ? 'Rever precauções' : 'Ver demonstração segura',
+      estado: (item) => item.precaucaoAutoclave ? 'Demonstração educativa concluída; nenhum ciclo real foi iniciado.' : '',
+      executar(item) {
+        item.precaucaoAutoclave = true;
+        return 'Demonstração: aguarde o ciclo terminar e confirme a despressurização antes de abrir. Esta interação não esteriliza materiais.';
+      },
+    },
+    balanca: {
+      titulo: 'Balança de precisão',
+      label: 'Tarar e pesar',
+      info: 'Para uma pesagem, coloque um recipiente adequado na balança e use a tara antes da amostra. Evite correntes de ar e aguarde a leitura estabilizar.',
+      botao: (item) => item.etapaPesagem === 1 ? 'Pesar amostra fictícia' : item.etapaPesagem === 2 ? 'Reiniciar demonstração' : 'Tarar recipiente vazio',
+      estado: (item) => item.etapaPesagem === 1 ? 'Recipiente vazio tarado; falta a pesagem simulada.' : item.etapaPesagem === 2 ? 'Massa didática anterior: 2,50 g.' : '',
+      executar(item) {
+        item.etapaPesagem = (item.etapaPesagem || 0) + 1;
+        if (item.etapaPesagem === 1) return 'Tara registrada na simulação. Agora pese a amostra fictícia.';
+        if (item.etapaPesagem === 2) return 'Massa simulada: 2,50 g. Esse resultado não vem de uma medição real.';
+        item.etapaPesagem = 0;
+        return 'Demonstração reiniciada. Coloque um recipiente vazio antes de tarar.';
+      },
+    },
+    rack: {
+      titulo: 'Suporte para tubos',
+      label: 'Organizar tubos',
+      info: 'O suporte mantém os tubos na vertical e ajuda a organizar as amostras. Identifique cada tubo e preserve a correspondência entre rótulo e registro.',
+      botao: (item) => item.tubosOrganizados ? 'Desfazer organização' : 'Organizar tubos',
+      estado: (item) => item.tubosOrganizados ? 'Tubos organizados por identificação.' : '',
+      executar(item) {
+        item.tubosOrganizados = !item.tubosOrganizados;
+        return item.tubosOrganizados
+          ? 'Tubos organizados: mantenha cada amostra identificada e rastreável.'
+          : 'Organização desfeita. Sem identificação, não é possível rastrear as amostras com segurança.';
+      },
+    },
+  };
+  function fecharEquipamentoEngenharia(game) {
+    const panel = document.getElementById('engEquipmentPanel');
+    if (panel) panel.classList.remove('is-open');
+    if (game) game.locked = false;
+  }
+  function abrirEquipamentoEngenharia(game, item) {
+    const config = INTERACOES_ENGENHARIA[item.variant];
+    const panel = document.getElementById('engEquipmentPanel');
+    const title = document.getElementById('engEquipmentTitle');
+    const info = document.getElementById('engEquipmentInfo');
+    const feedback = document.getElementById('engEquipmentFeedback');
+    const preview = document.getElementById('engEquipmentPreview');
+    const close = document.getElementById('engEquipmentClose');
+    const action = document.getElementById('engEquipmentAction');
+    if (!config || !panel || !title || !info || !feedback || !preview || !close || !action)
+      throw new Error('Interação do equipamento de engenharia incompleta.');
+    title.textContent = config.titulo;
+    info.textContent = config.info;
+    feedback.textContent = config.estado(item);
+    action.textContent = config.botao(item);
+    desenharPreviaEquipamento(preview, item, config.titulo);
+    close.onclick = () => fecharEquipamentoEngenharia(game);
+    action.onclick = () => {
+      feedback.textContent = config.executar(item);
+      action.textContent = config.botao(item);
+      if (DL.sfx) DL.sfx.blip();
+    };
+    panel.onclick = (ev) => {
+      if (ev.target === panel) fecharEquipamentoEngenharia(game);
+    };
+    game.locked = true;
+    panel.classList.add('is-open');
+    action.focus();
   }
   function itens3() {
     const out = [];
@@ -977,6 +1172,569 @@
     return out;
   }
 
+  /* ================================================================== */
+  /* Sala 7 · Sala de aula                                               */
+  /* ================================================================== */
+  const S7 = { W: 18, H: 10, porta: 3 };
+  const S9 = { W: 17, H: 12, porta: 4 };
+  const numeroPt = (valor, casas) => valor.toFixed(casas).replace('.', ',');
+  function lerNumeroResposta(texto) {
+    const match = String(texto).trim().match(/^([-+]?(?:\d+(?:[.,]\d+)?|[.,]\d+))\s*(%|m)?$/i);
+    if (!match) return null;
+    const numero = Number(match[1].replace(',', '.'));
+    return Number.isFinite(numero) ? { numero, unidade: (match[2] || '').toLowerCase() } : null;
+  }
+  function lerListaNumerica(texto) {
+    return (String(texto).match(/[-+]?(?:\d+(?:[.,]\d+)?|[.,]\d+)/g) || [])
+      .map((valor) => Number(valor.replace(',', '.')));
+  }
+  const ATIVIDADES_AULA = {
+    integral: {
+      materia: 'Cálculo I',
+      titulo: 'Integral por substituição',
+      pergunta: 'Calcule ∫₀¹ x · e^(x²) dx.',
+      placeholder: 'Ex.: 0,8591',
+      cor: '#d94d3d',
+      validar(texto) {
+        const entrada = lerNumeroResposta(texto);
+        return !!entrada && !entrada.unidade && Math.abs(entrada.numero - (Math.E - 1) / 2) <= 0.0002;
+      },
+      resolver() {
+        const resposta = (Math.E - 1) / 2;
+        return {
+          passos: [
+            'Use u = x²; então du = 2x dx e x dx = du/2.',
+            'Com os novos limites, x = 0 → u = 0 e x = 1 → u = 1.',
+            'A integral fica (1/2)∫₀¹ eᵘ du = (1/2)[eᵘ]₀¹ = (e − 1)/2.',
+          ],
+          resposta: `(e − 1)/2 ≈ ${numeroPt(resposta, 4)}`,
+        };
+      },
+    },
+    algebra: {
+      materia: 'Álgebra Linear',
+      titulo: 'Sistema linear por eliminação',
+      pergunta: 'Resolva o sistema:\n2x + y − z = 5\nx + 3y + 2z = 5\n3x − y + z = 0.',
+      placeholder: 'Ex.: 1; 2; -1 (x; y; z)',
+      cor: '#367bb8',
+      validar(texto) {
+        const valores = lerListaNumerica(texto);
+        return valores.length === 3 && [1, 2, -1].every((valor, i) => Math.abs(valores[i] - valor) <= 0.000001);
+      },
+      resolver() {
+        const matriz = [[2, 1, -1, 5], [1, 3, 2, 5], [3, -1, 1, 0]];
+        for (let j = 0; j < 4; j++) {
+          matriz[1][j] -= 0.5 * matriz[0][j];
+          matriz[2][j] -= 1.5 * matriz[0][j];
+        }
+        for (let j = 0; j < 4; j++) matriz[2][j] += matriz[1][j];
+        const z = matriz[2][3] / matriz[2][2];
+        const y = (matriz[1][3] - matriz[1][2] * z) / matriz[1][1];
+        const x = (matriz[0][3] - matriz[0][1] * y - matriz[0][2] * z) / matriz[0][0];
+        const fmt = (n) => Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2))).replace('.', ',');
+        const linhas = matriz.map((linha) => `[${linha.map(fmt).join(', ')}]`).join('  ');
+        return {
+          passos: [
+            'Na matriz aumentada, aplique R₂ ← R₂ − (1/2)R₁ e R₃ ← R₃ − (3/2)R₁.',
+            'Depois, aplique R₃ ← R₃ + R₂. Matriz triangular resultante: ' + linhas + '.',
+            `Retro-substituindo: z = ${fmt(z)}; 2,5y + 2,5z = 2,5, então y = ${fmt(y)}; 2x + y − z = 5, então x = ${fmt(x)}.`,
+          ],
+          resposta: `x = ${fmt(x)}, y = ${fmt(y)}, z = ${fmt(z)}`,
+        };
+      },
+    },
+    probabilidade: {
+      materia: 'Probabilidade e Estatística',
+      titulo: 'Teorema de Bayes',
+      pergunta: 'Uma condição afeta 2% da população. Um teste tem sensibilidade de 95% e especificidade de 90%. Dado um resultado positivo, qual é a probabilidade de a pessoa realmente ter a condição?',
+      placeholder: 'Ex.: 16,24% ou 0,1624',
+      cor: '#8a62b5',
+      validar(texto) {
+        const entrada = lerNumeroResposta(texto);
+        if (!entrada || entrada.unidade === 'm') return false;
+        const probabilidade = entrada.unidade === '%' || entrada.numero > 1 ? entrada.numero / 100 : entrada.numero;
+        return Math.abs(probabilidade - 0.1623931623931624) <= 0.00015;
+      },
+      resolver() {
+        const prevalencia = 0.02, sensibilidade = 0.95, falsoPositivo = 1 - 0.9;
+        const positivosVerdadeiros = prevalencia * sensibilidade;
+        const positivosFalsos = (1 - prevalencia) * falsoPositivo;
+        const resposta = positivosVerdadeiros / (positivosVerdadeiros + positivosFalsos);
+        return {
+          passos: [
+            `P(condição e positivo) = 0,02 × 0,95 = ${numeroPt(positivosVerdadeiros, 4)}.`,
+            `P(positivo sem condição) = 0,98 × 0,10 = ${numeroPt(positivosFalsos, 4)}.`,
+            `Por Bayes, P(condição | positivo) = ${numeroPt(positivosVerdadeiros, 4)} ÷ (${numeroPt(positivosVerdadeiros, 4)} + ${numeroPt(positivosFalsos, 4)}).`,
+          ],
+          resposta: `${numeroPt(resposta * 100, 2)}%`,
+        };
+      },
+    },
+    oscilador: {
+      materia: 'Física II · Oscilações',
+      titulo: 'Oscilador massa-mola',
+      pergunta: 'Uma massa de 2 kg está presa a uma mola de constante k = 18 N/m. No instante inicial, x₀ = 0,10 m e v₀ = 0,60 m/s. Determine x(t) e a amplitude do movimento. Para conferir, informe apenas a amplitude final em metros.',
+      placeholder: 'Ex.: 0,2236 m',
+      cor: '#32826a',
+      validar(texto) {
+        const entrada = lerNumeroResposta(texto);
+        return !!entrada && entrada.unidade !== '%' &&
+          Math.abs(entrada.numero - Math.hypot(0.1, 0.6 / Math.sqrt(18 / 2))) <= 0.0001;
+      },
+      resolver() {
+        const massa = 2, k = 18, x0 = 0.1, v0 = 0.6;
+        const omega = Math.sqrt(k / massa), coeficienteSeno = v0 / omega;
+        const amplitude = Math.hypot(x0, coeficienteSeno);
+        return {
+          passos: [
+            `A frequência angular é ω = √(k/m) = √(18/2) = ${numeroPt(omega, 2)} rad/s.`,
+            `A solução geral é x(t) = x₀ cos(ωt) + (v₀/ω) sen(ωt). Substituindo os dados: x(t) = ${numeroPt(x0, 2)} cos(${numeroPt(omega, 2)}t) + ${numeroPt(coeficienteSeno, 2)} sen(${numeroPt(omega, 2)}t) m.`,
+            `A amplitude é A = √(x₀² + (v₀/ω)²) = ${numeroPt(amplitude, 4)} m.`,
+          ],
+          resposta: `x(t) = ${numeroPt(x0, 2)} cos(${numeroPt(omega, 0)}t) + ${numeroPt(coeficienteSeno, 2)} sen(${numeroPt(omega, 0)}t) m; amplitude A ≈ ${numeroPt(amplitude, 4)} m.`,
+        };
+      },
+    },
+  };
+  function fecharAtividade(game) {
+    const panel = document.getElementById('atividadePanel');
+    if (panel) panel.classList.remove('is-open');
+    if (game) game.locked = false;
+  }
+  const NAV_ALUNO_URL = 'https://aluno.triventoeducacao.com.br/login';
+  function fecharComputadorCoordenacao(game) {
+    const panel = document.getElementById('coordComputerPanel');
+    const frame = document.getElementById('coordComputerFrame');
+    if (!panel || !frame) throw new Error('Painel do computador da coordenação não encontrado.');
+    panel.classList.remove('is-open');
+    frame.src = 'about:blank';
+    if (game) game.locked = false;
+  }
+  function abrirComputadorCoordenacao(game) {
+    const panel = document.getElementById('coordComputerPanel');
+    const frame = document.getElementById('coordComputerFrame');
+    const close = document.getElementById('coordComputerClose');
+    if (!panel || !frame || !close) throw new Error('Painel do computador da coordenação não encontrado.');
+    frame.src = NAV_ALUNO_URL;
+    close.onclick = () => fecharComputadorCoordenacao(game);
+    panel.onclick = (event) => {
+      if (event.target === panel) fecharComputadorCoordenacao(game);
+    };
+    game.locked = true;
+    panel.classList.add('is-open');
+    close.focus();
+  }
+  function abrirAtividade(game, item) {
+    const panel = document.getElementById('atividadePanel');
+    const materia = document.getElementById('atividadeMateria');
+    const titulo = document.getElementById('atividadeTitle');
+    const pergunta = document.getElementById('atividadeQuestion');
+    const resolver = document.getElementById('atividadeSolve');
+    const rascunho = document.getElementById('atividadeRascunho');
+    const entrada = document.getElementById('atividadeRespostaManual');
+    const conferir = document.getElementById('atividadeConferir');
+    const feedback = document.getElementById('atividadeFeedback');
+    const fechar = document.getElementById('atividadeClose');
+    const resultado = document.getElementById('atividadeResultado');
+    const passos = document.getElementById('atividadePassos');
+    const resposta = document.getElementById('atividadeResposta');
+    const atividade = ATIVIDADES_AULA[item.atividadeId];
+    if (!panel || !materia || !titulo || !pergunta || !resolver || !rascunho || !entrada || !conferir || !feedback ||
+        !fechar || !resultado || !passos || !resposta) {
+      throw new Error('Painel de atividades incompleto.');
+    }
+    if (!atividade) throw new Error('Atividade da Sala 7 não encontrada: ' + item.atividadeId);
+    materia.textContent = atividade.materia;
+    titulo.textContent = atividade.titulo;
+    pergunta.textContent = atividade.pergunta;
+    rascunho.value = '';
+    entrada.value = '';
+    entrada.placeholder = atividade.placeholder;
+    feedback.textContent = '';
+    feedback.className = 'atividade__feedback';
+    feedback.hidden = true;
+    passos.replaceChildren();
+    resposta.textContent = '';
+    resultado.hidden = true;
+    conferir.onclick = () => {
+      const texto = entrada.value.trim();
+      const correta = texto && atividade.validar(texto);
+      feedback.className = 'atividade__feedback ' + (correta ? 'is-correct' : 'is-try');
+      feedback.textContent = correta
+        ? 'Resposta correta! Se quiser, confira o desenvolvimento no cálculo automático.'
+        : texto ? 'Ainda não bate. Revise seus passos ou use o cálculo automático quando precisar.'
+          : 'Digite uma resposta final para conferir.';
+      feedback.hidden = false;
+    };
+    resolver.onclick = () => {
+      const solucao = atividade.resolver();
+      passos.replaceChildren(...solucao.passos.map((texto) => {
+        const passo = document.createElement('li');
+        passo.textContent = texto;
+        return passo;
+      }));
+      resposta.textContent = solucao.resposta;
+      feedback.hidden = true;
+      resultado.hidden = false;
+    };
+    fechar.onclick = () => fecharAtividade(game);
+    panel.onclick = (event) => {
+      if (event.target === panel) fecharAtividade(game);
+    };
+    game.locked = true;
+    panel.classList.add('is-open');
+    rascunho.focus();
+  }
+  function pintarFaixaTeto(g, W) {
+    R(g, 0, 0, W, 9, '#f2f3f1');
+    for (let x = 0; x < W; x += 16) R(g, x, 0, 1, 9, '#d9dcda');
+    for (let y = 0; y < 9; y += 8) R(g, 0, y, W, 1, '#d9dcda');
+  }
+  function pintarBanner(g, x, y, w, h, fundo, detalhe, titulo, chamada) {
+    R(g, x, y, w, h, fundo);
+    R(g, x, y, w, 2, detalhe);
+    R(g, x + 3, y + 4, 9, h - 8, detalhe);
+    R(g, x + 5, y + 6, 5, h - 12, '#f3f0e5');
+    g.fillStyle = '#f5f4ed';
+    g.textBaseline = 'top';
+    g.font = 'bold 4px Arial, sans-serif';
+    g.fillText(titulo, x + 15, y + 5, w - 18);
+    g.font = '3px Arial, sans-serif';
+    g.fillText(chamada, x + 15, y + 12, w - 18);
+    g.fillText('SERRA DOURADA', x + 15, y + 19, w - 18);
+  }
+  function pintarFundo7(g, W) {
+    R(g, 0, 0, W, ALT, '#f3f4f2');
+    pintarFaixaTeto(g, W);
+    sombraParede(g, W, 0.13);
+    R(g, 0, ALT - 5, W, 5, '#eceeeb');
+    R(g, 0, ALT - 1, W, 1, '#c6cac7');
+    forro(g, W);
+    arSplit(g, 22, 12, 38);
+    arSplit(g, 91, 12, 38);
+    pintarBanner(g, W - 65, 12, 60, 29, '#087348', '#ec572d', 'INOVAR', 'Ideias que transformam');
+  }
+  function pintarLado7(g, W) {
+    R(g, 0, 0, W, ALT, '#f0f1ef');
+    pintarFaixaTeto(g, W);
+    sombraParede(g, W, 0.16);
+    R(g, 0, ALT - 5, W, 5, '#e7e9e7');
+    R(g, 0, ALT - 1, W, 1, '#c2c6c3');
+    forro(g, W);
+    arSplit(g, 16, 12, 38);
+    pintarBanner(g, W - 74, 12, 68, 29, '#f0d95e', '#743456', 'APRENDER', 'Desafios em soluções');
+  }
+  function pintarTetoCoord(g, W) {
+    R(g, 0, 0, W, 14, '#f7f8f6');
+    for (let x = 0; x < W; x += 16) R(g, x, 0, 1, 14, '#d8dcd9');
+    for (let y = 0; y <= 14; y += 7) R(g, 0, y, W, 1, '#d8dcd9');
+    for (const x of [36, 112, 188, 236]) {
+      R(g, x, 3, 34, 3, '#ffffff');
+      R(g, x + 2, 6, 30, 1, 'rgba(183,194,188,0.6)');
+    }
+  }
+  function pintarParedeCoord(g, W) {
+    R(g, 0, 0, W, ALT, '#e8eeea');
+    pintarTetoCoord(g, W);
+    sombraParede(g, W, 0.1);
+    R(g, 0, ALT - 5, W, 5, '#d8dfdb');
+    R(g, 0, ALT - 2, W, 1, '#c6cfca');
+    for (const x of [28, 94, 160, 226]) {
+      R(g, x, 24, 3, 5, '#f7f8f6');
+      R(g, x + 1, 25, 1, 2, '#c4ccc7');
+    }
+    for (const x of [54, 166]) {
+      R(g, x, 32, 24, 1, 'rgba(255,255,255,0.38)');
+      R(g, x + 5, 33, 14, 1, 'rgba(145,160,151,0.14)');
+    }
+  }
+  function discoMesa(g, K, cx, cy, z, raio, cor) {
+    const pontos = Array.from({ length: 24 }, (_, i) => {
+      const a = i * Math.PI * 2 / 24;
+      return [cx + Math.cos(a) * raio, cy + Math.sin(a) * raio, z];
+    });
+    K.poly(g, pontos, cor, false);
+  }
+  function desenharMesaAula(g, sc, e) {
+    const K = DL.isoKit, cx = e.px + T, cy = e.py + T, z = 15;
+    K.isoT(g, sc);
+    discoMesa(g, K, cx, cy, 0, 15, 'rgba(25,31,34,0.12)');
+    discoMesa(g, K, cx, cy, 1, 4, '#aeb3b4');
+    K.box(g, cx - 1.5, cy - 1.5, cx + 1.5, cy + 1.5, 1, z - 2,
+      { s: '#92999b', e: '#777e80', t: '#c4c9c9' });
+    discoMesa(g, K, cx, cy, z - 2, 15, '#c9cdcc');
+    discoMesa(g, K, cx, cy, z, 15, '#fbfbf9');
+    K.line(g, [cx - 9, cy - 6, z + 0.3], [cx + 8, cy - 6, z + 0.3], 'rgba(255,255,255,0.9)');
+    return caixaTela(e.px, e.py, e.px + 2 * T, e.py + 2 * T, 0, z + 2);
+  }
+  function desenharCadeiraAula(g, sc, e) {
+    const K = DL.isoKit, direcao = { N: [0, -1], S: [0, 1], L: [1, 0], O: [-1, 0] };
+    const [fx, fy] = direcao[e.face] || [0, 1], px = e.px + 8 + fx * (e.tuck || 0), py = e.py + 8 + fy * (e.tuck || 0);
+    const bx = px - fx * 4, by = py - fy * 4, lx = -fy, ly = fx;
+    K.isoT(g, sc);
+    K.poly(g, Array.from({ length: 12 }, (_, i) => {
+      const a = i * Math.PI * 2 / 12;
+      return [px + Math.cos(a) * 6, py + Math.sin(a) * 6, 0];
+    }), 'rgba(25,31,34,0.14)', false);
+    for (let i = 0; i < 5; i++) {
+      const a = i * Math.PI * 2 / 5;
+      const wx = px + Math.cos(a) * 5, wy = py + Math.sin(a) * 5;
+      K.line(g, [px, py, 2], [wx, wy, 1], '#656b70');
+      K.box(g, wx - 1, wy - 1, wx + 1, wy + 1, 0, 1.5,
+        { s: '#292e33', e: '#1d2226', t: '#454b50' });
+    }
+    K.box(g, px - 1.2, py - 1.2, px + 1.2, py + 1.2, 1, 7,
+      { s: '#777e82', e: '#565d61', t: '#9aa1a4' });
+    K.box(g, px - 5, py - 4, px + 5, py + 4, 7, 9,
+      { s: '#d94d20', e: '#bd3b17', t: '#fa7132' });
+    const a = [bx - lx * 5, by - ly * 5], b = [bx + lx * 5, by + ly * 5];
+    K.poly(g, [[a[0], a[1], 10], [b[0], b[1], 10], [b[0], b[1], 21], [a[0], a[1], 21]],
+      'rgba(103,111,116,0.78)', false);
+    for (let z = 12; z < 21; z += 2) K.line(g, [a[0], a[1], z], [b[0], b[1], z], 'rgba(215,220,220,0.58)');
+    K.line(g, [a[0], a[1], 10], [a[0], a[1], 21], '#747b80');
+    K.line(g, [b[0], b[1], 10], [b[0], b[1], 21], '#747b80');
+    return caixaTela(e.px, e.py, e.px + T, e.py + T, 0, 22);
+  }
+  function desenharMesaProfessor(g, sc, e) {
+    const K = DL.isoKit, x0 = e.px + 2, x1 = e.px + e.tw * T - 2;
+    const y0 = e.py + 2, y1 = e.py + e.th * T - 2, z = 20;
+    K.isoT(g, sc);
+    K.box(g, x0 + 2, y0 + 2, x1 - 2, y1 - 2, 0, z - 2,
+      { s: '#e1e3e3', e: '#c5c9ca', t: '#f1f2f1' });
+    K.box(g, x0, y0, x1, y1, z - 2, z,
+      { s: '#d4d7d7', e: '#b8bdbd', t: '#ffffff' });
+    K.box(g, x0 + 8, y0 + 5, x0 + 17, y0 + 9, z, z + 1,
+      { s: '#9ca4a7', e: '#777f83', t: '#d8dcdd' });
+    return caixaTela(x0, y0, x1, y1, 0, z + 2);
+  }
+  function desenharFolhaAtividade(g, sc, e) {
+    const K = DL.isoKit, cx = e.px + 8, cy = e.py + 8, z = 17;
+    const atividade = ATIVIDADES_AULA[e.atividadeId];
+    K.isoT(g, sc);
+    K.box(g, cx - 6, cy - 4, cx + 6, cy + 4, z, z + 1,
+      { s: '#d8d6cf', e: '#bab9b4', t: '#fffef9' });
+    K.line(g, [cx - 4, cy - 2, z + 1.1], [cx + 4, cy - 2, z + 1.1], atividade.cor);
+    K.line(g, [cx - 4, cy, z + 1.1], [cx + 2, cy, z + 1.1], '#8f9699');
+    K.line(g, [cx - 4, cy + 2, z + 1.1], [cx + 3, cy + 2, z + 1.1], '#8f9699');
+    return caixaTela(cx - 6, cy - 4, cx + 6, cy + 4, 0, z + 2);
+  }
+  function desenharMesaCoordenacao(g, sc, e) {
+    const K = DL.isoKit, x0 = e.px + 2, x1 = e.px + e.tw * T - 2;
+    const y0 = e.py + 2, y1 = e.py + e.th * T - 2, z = 15;
+    K.isoT(g, sc);
+    K.box(g, x0 + 2, y0 + 3, x0 + 7, y1 - 2, 0, z - 1,
+      { s: '#9e8058', e: '#7d6548', t: '#b89a70' });
+    K.box(g, x1 - 6, y0 + 2, x1 - 2, y0 + 5, 0, z - 1,
+      { s: '#9e8058', e: '#7d6548', t: '#b89a70' });
+    K.box(g, x1 - 6, y1 - 5, x1 - 2, y1 - 2, 0, z - 1,
+      { s: '#9e8058', e: '#7d6548', t: '#b89a70' });
+    K.box(g, x0, y0, x1, y1, z - 1, z + 1,
+      { s: '#bc9d70', e: '#a38259', t: '#dfc59c' });
+    K.line(g, [x0 + 1, y1 - 1, z + 1], [x1 - 1, y1 - 1, z + 1], 'rgba(255,255,255,0.5)');
+    K.box(g, x0 + 9, y0 + 13, x0 + 11, y1 - 5, z + 1, z + 6,
+      { s: '#a9b0ad', e: '#909995', t: '#d8ddda' });
+    K.box(g, x0 + 17, y0 + 5, x0 + 19, y1 - 13, z + 1, z + 6,
+      { s: '#a9b0ad', e: '#909995', t: '#d8ddda' });
+    return caixaTela(x0, y0, x1, y1, 0, z + 12);
+  }
+  function desenharCadeiraCoordenacao(g, sc, e) {
+    const K = DL.isoKit, cx = e.px + 8, cy = e.py + 8, face = e.face === 'S' ? [0, 1] : e.face === 'L' ? [1, 0] : e.face === 'O' ? [-1, 0] : [0, -1];
+    const [fx, fy] = face, lx = -fy, ly = fx;
+    K.isoT(g, sc);
+    K.poly(g, Array.from({ length: 12 }, (_, i) => {
+      const a = i * Math.PI * 2 / 12;
+      return [cx + Math.cos(a) * 7, cy + Math.sin(a) * 5, 0];
+    }), 'rgba(45,53,49,0.14)', false);
+    for (let i = 0; i < 5; i++) {
+      const a = i * Math.PI * 2 / 5, wx = cx + Math.cos(a) * 6, wy = cy + Math.sin(a) * 5;
+      K.line(g, [cx, cy, 2], [wx, wy, 1], '#b6bfbb');
+      K.box(g, wx - 1, wy - 1, wx + 1, wy + 1, 0, 1.5,
+        { s: '#555e59', e: '#414944', t: '#858e88' });
+    }
+    K.box(g, cx - 1.2, cy - 1.2, cx + 1.2, cy + 1.2, 1, 7,
+      { s: '#c4cbc7', e: '#9ca5a0', t: '#e8ece9' });
+    K.box(g, cx - 5, cy - 4, cx + 5, cy + 4, 7, 9,
+      { s: '#dce2de', e: '#aeb8b2', t: '#f6f8f6' });
+    const bx = cx - fx * 4, by = cy - fy * 4;
+    const a = [bx - lx * 4, by - ly * 4], b = [bx + lx * 4, by + ly * 4];
+    K.poly(g, [[a[0], a[1], 9], [b[0], b[1], 9], [b[0], b[1], 18], [a[0], a[1], 18]], '#e6ebe8');
+    K.line(g, [a[0], a[1], 9], [a[0], a[1], 18], '#aab4ae');
+    K.line(g, [b[0], b[1], 9], [b[0], b[1], 18], '#aab4ae');
+    for (let z = 11; z < 18; z += 2) K.line(g, [a[0], a[1], z], [b[0], b[1], z], 'rgba(120,134,126,0.58)');
+    for (const side of [-1, 1]) {
+      const ax = cx + lx * side * 4, ay = cy + ly * side * 4;
+      K.line(g, [ax, ay, 8], [ax, ay, 11], '#c3cbc6');
+      K.line(g, [ax, ay, 11], [ax - fx * 3, ay - fy * 3, 11], '#c3cbc6');
+    }
+    return caixaTela(cx - 8, cy - 8, cx + 8, cy + 8, 0, 20);
+  }
+  function desenharTelevisaoCoordenacao(g, sc, e) {
+    const K = DL.isoKit, z0 = 25, z1 = 41;
+    K.isoT(g, sc);
+    if (e.parede === 'n') {
+      const x0 = e.px + 1, x1 = e.px + 31, y = e.py + 0.5;
+      K.poly(g, [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], '#171b20');
+      K.poly(g, [[x0 + 2, y - 0.2, z0 + 2], [x1 - 2, y - 0.2, z0 + 2],
+        [x1 - 2, y - 0.2, z1 - 2], [x0 + 2, y - 0.2, z1 - 2]], '#173d50', false);
+      K.line(g, [x0 + 5, y - 0.3, z0 + 6], [x1 - 5, y - 0.3, z0 + 6], '#70b5c5');
+      K.line(g, [x0 + 5, y - 0.3, z0 + 9], [x0 + 15, y - 0.3, z0 + 9], '#d7e9e9');
+      K.line(g, [x0 + 5, y - 0.3, z0 + 12], [x0 + 23, y - 0.3, z0 + 12], '#799aa4');
+      return caixaTela(x0, y - 1, x1, y + 1, 0, z1 + 1);
+    }
+    const x = e.px + 0.5, y0 = e.py + 1, y1 = e.py + 31;
+    K.poly(g, [[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]], '#171b20');
+    K.poly(g, [[x + 0.2, y0 + 2, z0 + 2], [x + 0.2, y1 - 2, z0 + 2],
+      [x + 0.2, y1 - 2, z1 - 2], [x + 0.2, y0 + 2, z1 - 2]], '#173d50', false);
+    K.line(g, [x + 0.3, y0 + 5, z0 + 6], [x + 0.3, y1 - 5, z0 + 6], '#70b5c5');
+    K.line(g, [x + 0.3, y0 + 5, z0 + 9], [x + 0.3, y0 + 15, z0 + 9], '#d7e9e9');
+    K.line(g, [x + 0.3, y0 + 5, z0 + 12], [x + 0.3, y0 + 23, z0 + 12], '#799aa4');
+    return caixaTela(x - 1, y0, x + 1, y1, 0, z1 + 1);
+  }
+  function desenharArmarioSuspensoCoordenacao(g, sc, e) {
+    const K = DL.isoKit, z0 = 22, z1 = 37;
+    K.isoT(g, sc);
+    const x0 = e.px, x1 = e.px + e.tw * T, y0 = e.py - 1.5, y1 = e.py - 0.3;
+    K.box(g, x0, y0, x1, y1, z0, z1, { s: '#929c9a', e: '#77817f', t: '#c4ccca' });
+    const front = y1 - 0.2, mid = (x0 + x1) / 2;
+    K.poly(g, [[x0 + 2, front, z0 + 2], [x1 - 2, front, z0 + 2],
+      [x1 - 2, front, z1 - 2], [x0 + 2, front, z1 - 2]], '#b9c2bf', false);
+    K.line(g, [mid, front - 0.1, z0 + 2], [mid, front - 0.1, z1 - 2], '#89928f');
+    for (const x of [mid - 1.5, mid + 1.5])
+      K.line(g, [x, front - 0.2, z0 + 8], [x, front - 0.2, z0 + 10], '#596360', 1);
+    return caixaTela(x0, y0, x1, y1, z0, z1);
+  }
+  function desenharVasoCoordenacao(g, sc, e) {
+    const K = DL.isoKit, x = e.px + 8, y = e.py + 8;
+    K.isoT(g, sc);
+    for (const [dx, dy, cor] of [
+      [-7, -4, '#39744d'], [-5, 5, '#4b8c5a'], [-1, -7, '#63a86a'],
+      [3, 6, '#33734c'], [6, -3, '#4c945d'], [1, 1, '#72b46f'],
+    ]) {
+      K.line(g, [x, y, 5], [x + dx, y + dy, 19], '#427e4e');
+      K.poly(g, [[x, y, 7], [x + dx * 0.35 - 2, y + dy * 0.35, 12],
+        [x + dx, y + dy, 19], [x + dx * 0.35 + 2, y + dy * 0.35, 13]], cor, false);
+    }
+    K.box(g, x - 4.5, y - 4.5, x + 4.5, y + 4.5, 5, 6,
+      { s: '#947c65', e: '#75604e', t: '#c0a184' });
+    K.box(g, x - 4, y - 4, x + 4, y + 4, 0, 5,
+      { s: '#8a725c', e: '#695644', t: '#ad9072' });
+    K.box(g, x - 3, y - 3, x + 3, y + 3, 5, 5.5,
+      { s: '#3d3027', e: '#3d3027', t: '#45362b' });
+    return caixaTela(x - 10, y - 10, x + 10, y + 10, 0, 22);
+  }
+  function desenharMesaCafeCoordenacao(g, sc, e) {
+    const K = DL.isoKit, x0 = e.px + 1, x1 = e.px + 15, y0 = e.py + 1, y1 = e.py + 15, z = 14;
+    K.isoT(g, sc);
+    for (const [x, y] of [[x0 + 1, y0 + 1], [x1 - 3, y0 + 1], [x0 + 1, y1 - 3], [x1 - 3, y1 - 3]])
+      K.box(g, x, y, x + 2, y + 2, 0, z - 2, { s: '#8a6746', e: '#6f5037', t: '#ae8961' });
+    K.box(g, x0, y0, x1, y1, z - 2, z,
+      { s: '#a47a51', e: '#805d3d', t: '#d0aa7e' });
+    return caixaTela(x0, y0, x1, y1, 0, z + 2);
+  }
+  function desenharCafeteiraCoordenacao(g, sc, e) {
+    const K = DL.isoKit, x = e.px + 8, y = e.py + 8, z = 14;
+    K.isoT(g, sc);
+    K.box(g, x - 5, y - 4, x + 5, y + 5, z, z + 1,
+      { s: '#252a30', e: '#14181d', t: '#414951' });
+    K.box(g, x - 4, y - 4, x + 4, y + 1, z + 1, z + 9,
+      { s: '#30363d', e: '#1e242a', t: '#555e66' });
+    K.box(g, x + 2, y - 3, x + 3.5, y, z + 2, z + 7,
+      { s: '#7b9aa3', e: '#526c75', t: '#b3d3d9' });
+    K.box(g, x - 2, y - 3, x + 1, y - 2, z + 6, z + 8,
+      { s: '#15191e', e: '#15191e', t: '#7ac4d1' });
+    K.box(g, x - 1, y + 1, x + 1, y + 2, z + 5, z + 7,
+      { s: '#20252a', e: '#14181c', t: '#3c444b' });
+    K.box(g, x - 3, y + 2, x + 3, y + 5, z + 1, z + 2,
+      { s: '#343a40', e: '#1d2227', t: '#626b73' });
+    K.box(g, x - 1.5, y + 2, x + 1.5, y + 4, z + 2, z + 5,
+      { s: '#e1e3df', e: '#b7bcb9', t: '#f5f4ed' });
+    K.box(g, x - 1.2, y + 2, x + 1.2, y + 2.7, z + 5, z + 5.5,
+      { s: '#563a27', e: '#563a27', t: '#765139' });
+    K.line(g, [x - 3, y + 1, z + 9], [x + 3, y + 1, z + 9], '#707982');
+    return caixaTela(x - 6, y - 5, x + 6, y + 6, 0, z + 10);
+  }
+  function itens7() {
+    const out = [
+      painel('n', T, T, (S7.W - 1) * T, pintarFundo7),
+      painel('o', T, T, S7.porta * T, pintarLado7),
+      painel('o', T, (S7.porta + 1) * T, (S7.H - 1) * T, pintarLado7),
+    ];
+    const mesas = [[4, 2], [11, 2], [4, 6], [11, 6]];
+    const atividadeIds = ['integral', 'algebra', 'probabilidade', 'oscilador'];
+    mesas.forEach(([x, y], i) => {
+      const id = 'AULA-MESA-' + (i + 1);
+      out.push({ id, kind: 'table', tx: x, ty: y, tw: 2, th: 2, solid: true,
+        drawIso: desenharMesaAula, isoH: 20 });
+      for (const [dx, dy, face] of [[0, -1, 'S'], [0, 2, 'N'], [-1, 0, 'L'], [2, 0, 'O']]) {
+        const seat = assento('cadeira-aula', x + dx, y + dy, face, 3, 5.5);
+        out.push(Object.assign(seat, { id: id + '-CADEIRA-' + face, color: '#ed6428', drawIso: desenharCadeiraAula }));
+      }
+      const atividadeId = atividadeIds[i], atividade = ATIVIDADES_AULA[atividadeId];
+      out.push(Object.assign(
+        sobre(id, 'atividade-aula', x + 1, y + 1, { atividadeId, drawIso: desenharFolhaAtividade, isoH: 22 }),
+        { id: id + '-ATIVIDADE' },
+        ver('Fazer atividade · ' + atividade.materia, 'Desafio de nível universitário · ' + atividade.materia + '.'),
+        ponto((x + 1) * T + 8, (y + 1) * T + 8),
+      ));
+    });
+    out.push({ id: 'MESA-PROFESSOR', kind: 'table', variant: 'office', tx: 14, ty: 4, tw: 2, th: 1,
+      drawIso: desenharMesaProfessor, isoH: 22 });
+    out.push({ id: 'PORTA', kind: 'porta', sala: 7, lado: 'o', tx: 0, ty: S7.porta, solid: false,
+      drawIso: F.desenharPortaLado, isoRect: [T, S7.porta * T, T + 0.5, (S7.porta + 1) * T],
+      isoH: 36, to: 'faculdade', toSpawn: F.VOLTA[7] });
+    return out;
+  }
+  function itensCoordenacao() {
+    const out = [
+      painel('n', T, T, (S9.W - 1) * T, pintarParedeCoord),
+      painel('o', T, T, S9.porta * T, pintarParedeCoord),
+      painel('o', T, (S9.porta + 1) * T, (S9.H - 1) * T, pintarParedeCoord),
+    ];
+    out.push(
+      { id: 'COORD-ARMARIO-1', kind: 'armario-coord', tx: 2, ty: 1, tw: 1.25, solid: false,
+        drawIso: desenharArmarioSuspensoCoordenacao, isoRect: [2 * T, T - 1, 3.25 * T, T + 1], isoH: 40 },
+      { id: 'COORD-ARMARIO-2', kind: 'armario-coord', tx: 3.5, ty: 1, tw: 1.25, solid: false,
+        drawIso: desenharArmarioSuspensoCoordenacao, isoRect: [3.5 * T, T - 1, 4.75 * T, T + 1], isoH: 40 },
+      { id: 'COORD-ARMARIO-DIREITA-1', kind: 'armario-coord', tx: 7.1, ty: 1, tw: 1, solid: false,
+        drawIso: desenharArmarioSuspensoCoordenacao, isoRect: [7.1 * T, T - 1, 8.1 * T, T + 1], isoH: 40 },
+      { id: 'COORD-ARMARIO-DIREITA-2', kind: 'armario-coord', tx: 8.2, ty: 1, tw: 1, solid: false,
+        drawIso: desenharArmarioSuspensoCoordenacao, isoRect: [8.2 * T, T - 1, 9.2 * T, T + 1], isoH: 40 },
+      { id: 'COORD-TV-FUNDO', kind: 'tv-coord', parede: 'n', tx: 5, ty: 1, tw: 2, solid: false,
+        drawIso: desenharTelevisaoCoordenacao, isoRect: [5 * T, T - 1, 7 * T, T + 1], isoH: 52 },
+      { id: 'COORD-TV-LATERAL', kind: 'tv-coord', parede: 'o', tx: 1, ty: 7, th: 2, solid: false,
+        drawIso: desenharTelevisaoCoordenacao, isoRect: [T - 1, 7 * T, T + 1, 9 * T], isoH: 52 },
+    );
+    for (const [i, [x, y]] of [[2, 2], [14, 2], [2, 9], [14, 9]].entries())
+      out.push({ id: 'COORD-PLANTA-' + (i + 1), kind: 'planta-coord', tx: x, ty: y, solid: false,
+        drawIso: desenharVasoCoordenacao, isoH: 24 });
+    const postos = [[2, 7], [7, 7], [12, 7]];
+    postos.forEach(([x, y], i) => {
+      const mesaId = 'COORD-MESA-' + (i + 1);
+      out.push({ id: mesaId, kind: 'table', tx: x, ty: y, tw: 2, th: 2, solid: true,
+        drawIso: desenharMesaCoordenacao, isoH: 27 });
+      for (let cadeira = 0; cadeira < 2; cadeira++) {
+        out.push({ id: 'COORD-CADEIRA-' + (i + 1) + '-' + (cadeira + 1), kind: 'cadeira-coord',
+          tx: x + 2, ty: y + cadeira, face: 'O', solid: false,
+          drawIso: desenharCadeiraCoordenacao, isoH: 20 });
+        out.push({ id: 'COORD-CADEIRA-' + (i + 1) + '-' + (cadeira + 3), kind: 'cadeira-coord',
+          tx: x - 1, ty: y + cadeira, face: 'L', solid: false,
+          drawIso: desenharCadeiraCoordenacao, isoH: 20 });
+      }
+      out.push({ id: 'COORD-NOTEBOOK-' + (i + 1), kind: 'notebook', host: mesaId, tx: x, ty: y,
+        surfaceZ: 16, tela: '#234f69', solid: false, drawIso: desenharNotebook, isoH: 26 });
+      out.push({ id: 'COORD-DESKTOP-' + (i + 1), kind: 'desktop-coord', host: mesaId, tx: x + 0.8, ty: y + 0.8,
+        solid: false, drawIso: desenharDesktopCoordenacao, isoH: 30 });
+    });
+    out.push({ id: 'COORD-MESA-CAFE', kind: 'table', variant: 'small', tx: 14, ty: 5,
+      solid: true, drawIso: desenharMesaCafeCoordenacao, isoH: 18 });
+    out.push({ id: 'COORD-CAFETEIRA', kind: 'cafeteira-coord', host: 'COORD-MESA-CAFE', tx: 14, ty: 5,
+      solid: false, drawIso: desenharCafeteiraCoordenacao, isoH: 26 });
+    out.push({ id: 'PORTA', kind: 'porta', sala: 9, lado: 'o', tx: 0, ty: S9.porta, solid: false,
+      drawIso: F.desenharPortaLado, isoRect: [T, S9.porta * T, T + 0.5, (S9.porta + 1) * T],
+      isoH: 36, to: 'faculdade', toSpawn: F.VOLTA[9] });
+    return out;
+  }
+
   /* ------------------------------------------------------------------ */
   /* Os mapas                                                            */
   /* ------------------------------------------------------------------ */
@@ -985,6 +1743,10 @@
   const tiles2 = [rep('#', S2.W), ...Array(8).fill('#' + rep('2', S2.W - 2) + '#'), rep('#', S2.porta) + 'o' + rep('#', S2.W - S2.porta - 1)];
   const tiles3 = [rep('#', S3.W), ...Array(8).fill('#' + rep('3', S3.W - 2) + '#'), rep('#', S3.porta) + 'o' + rep('#', S3.W - S3.porta - 1)];
   const tiles4 = [rep('#', S4.W), ...Array(8).fill('#' + rep('4', S4.W - 2) + '#'), rep('#', S4.porta) + 'o' + rep('#', S4.W - S4.porta - 1)];
+  const tiles7 = [rep('#', S7.W), ...Array.from({ length: S7.H - 2 }, (_, i) =>
+    (i + 1 === S7.porta ? 'o' : '#') + rep('5', S7.W - 2) + '#'), rep('#', S7.W)];
+  const tiles9 = [rep('#', S9.W), ...Array.from({ length: S9.H - 2 }, (_, i) =>
+    (i + 1 === S9.porta ? 'o' : '#') + rep('6', S9.W - 2) + '#'), rep('#', S9.W)];
 
   // Uma vez, depois que o motor monta as paredes: as bordas baixas da frente ficam na cor da sala (o motor usa um
   // azul padrão) e em pedaços de 1 tile (a borda inteira, de tão comprida, fazia o motor achar que todo mundo
@@ -1003,20 +1765,20 @@
     st.runs = runs;
   }
   function sala(n, o) {
-    const nome = 'Sala ' + n + ' · ' + F.NOME_SALA[n], itens = o.itens();
+    const nome = o.nome || 'Sala ' + n + ' · ' + F.NOME_SALA[n], itens = o.itens();
     for (const e of itens) if (e.host) {
       const m = itens.find((h) => h.id === e.host);
       e.isoRect = m.isoRect || [m.tx * T, m.ty * T, (m.tx + (m.tw || 1)) * T, (m.ty + (m.th || 1)) * T];
     }
     DL.registerMap({
-      id: 'faculdade-sala' + n,
+      id: o.id || 'faculdade-sala' + n,
       name: nome,
       tiles: o.tiles,
       items: itens,
       rooms: [Object.assign({ style: { wall: 'sala' + n, wallColor: o.cor, light: 'bright' } }, o.area)],
       spawn: o.spawn,
       spawnDir: o.dir,
-      portals: [{ tx: o.porta[0], ty: o.porta[1], to: 'faculdade', spawn: F.VOLTA[n] }],
+      portals: [{ tx: o.porta[0], ty: o.porta[1], to: 'faculdade', spawn: o.volta || F.VOLTA[n] }],
       camera: { tilesWide: 20, minTilesHigh: 9, pixelH: 480, minS: 2 },
       enter(game) {
         F.prepararSalas(game);
@@ -1025,7 +1787,11 @@
         colisaoFina(game.scene);
         for (const e of game.world.items) {
           if (e.ponto) { e.ix = e.ponto[0]; e.iy = e.ponto[1]; }
-          else if (e.kind === 'cadeira-preta' || e.kind === 'banqueta') { e.ix = e.tx * T + 8; e.iy = e.ty * T + 8; }
+          else if (e.kind === 'cafeteira-coord') { e.ix = e.px + 8; e.iy = e.py + 8; }
+          else if (e.lado) { e.ix = e.lado === 'l' ? e.px - 7 : e.px + T + 7; e.iy = e.py + 10; }
+          else if (e.kind === 'cadeira-preta' || e.kind === 'cadeira-aula' || e.kind === 'banqueta' || e.kind === 'cadeira-coord') {
+            e.ix = e.tx * T + 8; e.iy = e.ty * T + 8;
+          }
         }
         game.toast(nome);
         DL.FacAlunos.iniciar(game, 'sala' + n);
@@ -1033,14 +1799,32 @@
       leave(game) {
         F.esconderMissao(false);
         fecharMicroscopio(game);
+        fecharEquipamentoEngenharia(game);
+        fecharAtividade(game);
+        fecharComputadorCoordenacao(game);
         const np = document.getElementById('notebookPanel');
         if (np) np.classList.remove('is-open');
         if (game) game.locked = false;
       },
       key(game, ev) {
+        const cp = document.getElementById('coordComputerPanel');
+        if (cp && cp.classList.contains('is-open')) {
+          if (ev.key === 'Escape') { fecharComputadorCoordenacao(game); ev.preventDefault(); }
+          return true;
+        }
+        const ap = document.getElementById('atividadePanel');
+        if (ap && ap.classList.contains('is-open')) {
+          if (ev.key === 'Escape') { fecharAtividade(game); ev.preventDefault(); }
+          return true;
+        }
         const mp = document.getElementById('microscopePanel');
         if (mp && mp.classList.contains('is-open')) {
           if (ev.key === 'Escape') { fecharMicroscopio(game); ev.preventDefault(); }
+          return true;
+        }
+        const ep = document.getElementById('engEquipmentPanel');
+        if (ep && ep.classList.contains('is-open')) {
+          if (ev.key === 'Escape') { fecharEquipamentoEngenharia(game); ev.preventDefault(); }
           return true;
         }
         const np = document.getElementById('notebookPanel');
@@ -1055,10 +1839,40 @@
         DL.FacAlunos.atualizar(game, dt);
         F.animarPortas(game, dt);
       },
-      overlay(g, sc) { DL.FacAlunos.desenharFalas(g, sc); },
-      useLabel: (game, e) => (e.id === 'PORTA' ? 'Voltar ao corredor' : F.useLabel(game, e)),
+      overlay(g, sc) {
+        DL.FacAlunos.desenharFalas(g, sc);
+        for (const armario of sc.drawables.filter((e) => e.kind === 'armario-coord'))
+          desenharArmarioSuspensoCoordenacao(g, sc, armario);
+        const tvFundo = sc.drawables.find((e) => e.id === 'COORD-TV-FUNDO');
+        if (tvFundo) desenharTelevisaoCoordenacao(g, sc, tvFundo);
+      },
+      useLabel: (game, e) => {
+        if (e.id === 'PORTA') return o.rotuloSaida || 'Voltar ao corredor';
+        if (e.id && (e.id.indexOf('COORD-NOTEBOOK-') === 0 || e.id.indexOf('COORD-DESKTOP-') === 0)) return 'Acessar NAV Aluno';
+        if (e.kind === 'cafeteira-coord') return 'Tomar um cafezinho';
+        if (e.kind === 'equipamento-engenharia') {
+          const config = INTERACOES_ENGENHARIA[e.variant];
+          if (!config) throw new Error('Interação não definida para o equipamento de engenharia: ' + e.variant);
+          return config.label;
+        }
+        return F.useLabel(game, e);
+      },
       use(game, e) {
+        if (e.id && (e.id.indexOf('COORD-NOTEBOOK-') === 0 || e.id.indexOf('COORD-DESKTOP-') === 0)) {
+          if (DL.sfx) DL.sfx.blip();
+          return abrirComputadorCoordenacao(game);
+        }
+        if (e.kind === 'cafeteira-coord') {
+          if (DL.sfx) DL.sfx.blip();
+          game.player.anim = { kind: 'drink', t: 1.5, fxT: 0 };
+          return game.toast('Você tomou um cafezinho. Bom trabalho!', 'ok');
+        }
         if (e.kind === 'microscopio') return abrirMicroscopio(game, e);
+        if (e.kind === 'equipamento-engenharia') return abrirEquipamentoEngenharia(game, e);
+        if (e.kind === 'atividade-aula') {
+          if (DL.sfx) DL.sfx.blip();
+          return abrirAtividade(game, e);
+        }
         return F.use(game, e);
       },
     });
@@ -1067,4 +1881,9 @@
   sala(2, { tiles: tiles2, itens: itens2, cor: '#d9dbde', area: { x: 1, y: 1, w: 16, h: 8 }, spawn: [S2.porta, 7], dir: 'up', porta: [S2.porta, 9] });
   sala(3, { tiles: tiles3, itens: itens3, cor: '#bb7655', area: { x: 1, y: 1, w: 16, h: 8 }, spawn: [S3.porta, 7], dir: 'up', porta: [S3.porta, 9] });
   sala(4, { tiles: tiles4, itens: itens4, cor: '#cdd2ce', area: { x: 1, y: 1, w: 16, h: 8 }, spawn: [S4.porta, 7], dir: 'up', porta: [S4.porta, 9] });
+  sala(7, { tiles: tiles7, itens: itens7, cor: '#f3f4f2', area: { x: 1, y: 1, w: 16, h: 8 },
+    spawn: [2, 3], dir: 'left', porta: [1, 3] });
+  sala(9, { id: 'faculdade-coordenacao', nome: 'Sala da Coordenação', tiles: tiles9, itens: itensCoordenacao,
+    cor: '#e8eeea', area: { x: 1, y: 1, w: S9.W - 2, h: S9.H - 2 },
+    spawn: [2, 4], dir: 'right', porta: [1, S9.porta], volta: F.VOLTA[9], rotuloSaida: 'Voltar à faculdade' });
 })();

@@ -7,7 +7,16 @@
 .microscope__legend { display: flex; align-items: center; gap: 8px; color: #c9d1dc; font-size: 12px; }
 .microscope__legend i { width: 9px; height: 9px; border-radius: 50%; background: #a76ce0; box-shadow: 0 0 10px #a76ce0; }
 .microscope__info small { color: var(--dim); line-height: 1.5; }
+.eng-equipment { width: min(620px, 100%); }
+.eng-equipment__body { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); align-items: center; gap: 18px; padding: 18px; color: var(--text); line-height: 1.6; }
+.eng-equipment__preview, .microscope__device { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border: 1px solid #303846; border-radius: 10px; background: #080d13; image-rendering: pixelated; }
+.eng-equipment__copy { display: grid; gap: 12px; }
+.eng-equipment__copy p { margin: 0; }
+.eng-equipment__copy #engEquipmentFeedback { min-height: 1.6em; color: #a9d8b2; }
+.microscope__device { max-width: 180px; }
 @media (max-width: 700px) {
   .microscope__body { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
   .microscope__info { gap: 8px; }
+  .eng-equipment__body { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  .eng-equipment__preview { max-width: 240px; justify-self: center; }
 }

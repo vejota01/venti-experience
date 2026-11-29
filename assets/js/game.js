@@ -326,13 +326,15 @@
       const p = this.player, def = this.map;
       if (!def.useLabel) return null;
       if (p.sitting) {
-        let nb = null, nd = 28;
+        let target = null, targetDist = 1e9;
         for (const e of this.world.items) {
-          if ((e.kind !== 'notebook' && e.kind !== 'notebook-ads') || e.ix == null || !def.useLabel(this, e)) continue;
+          if (e === p.sitting || (!e.host && e.kind !== 'notebook' && e.kind !== 'notebook-ads') ||
+            e.ix == null || !def.useLabel(this, e)) continue;
           const d = Math.hypot(e.ix - p.x, e.iy - p.y);
-          if (d < nd) { nd = d; nb = e; }
+          const lim = e.useDist || (e.host ? 36 : 28);
+          if (d < lim && d < targetDist) { targetDist = d; target = e; }
         }
-        return nb || p.sitting;
+        return target || p.sitting;
       }
       let best = null, bd = 1e9;
       for (const e of this.world.items) {
