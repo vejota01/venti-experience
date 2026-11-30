@@ -355,7 +355,7 @@
       p.x = e.px + (e.tw || 1) * 8 + d[0] * tuck * 0.5;
       p.y = e.py + (e.th || 1) * 8 + d[1] * tuck * 0.5;
       p.dir = d[2];
-      p.z = e.kind === 'puff' || e.kind === 'sofa' ? 5 : 8;
+      p.z = e.kind === 'puff' || e.kind === 'sofa' || e.kind === 'sofa-coord' ? 5 : 8;
       p.pose = 'sitR';
       p.sitting = e;
       p.vx = 0; p.vy = 0; p.moving = false;

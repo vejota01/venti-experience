@@ -1762,7 +1762,7 @@
   /* ------------------------------------------------------------------ */
   /* O que dá para fazer com E                                           */
   /* ------------------------------------------------------------------ */
-  const ASSENTOS_OK = { 'cadeira-preta': 1, 'cadeira-aula': 1, 'cadeira-coord': 1, cadeira: 1, 'banco-pedra': 1, banqueta: 1, 'poltrona-vermelha': 1, 'poltrona-cinza': 1, 'poltrona-madeira': 1, puff: 1 };
+  const ASSENTOS_OK = { 'cadeira-preta': 1, 'cadeira-aula': 1, 'cadeira-coord': 1, 'poltrona-coord': 1, 'sofa-coord': 1, cadeira: 1, 'banco-pedra': 1, banqueta: 1, 'poltrona-vermelha': 1, 'poltrona-cinza': 1, 'poltrona-madeira': 1, puff: 1 };
 
   function useLabel(game, e) {
     if (e.id === 'ALUNO-PROXIMO') return e.aluno ? DL.FacAlunos.rotulo(e.aluno) : null;
@@ -2092,10 +2092,11 @@
     2: 'Laboratório da área da saúde',
     3: 'Laboratório de engenharia · Espaço de Práticas 3',
     4: 'Laboratório dos Microscópios',
+    5: 'Laboratório de Medicina Veterinária',
     7: 'Sala de aula',
     9: 'Coordenação'
   };
-  const VOLTA = { 1: [14 + SX, 15], 2: [7, 17], 3: [0 + SX, 17], 4: [1, 17], 7: [15, 3], 9: [14, 23] }; // onde o jogador aparece ao sair da sala
+  const VOLTA = { 1: [14 + SX, 15], 2: [7, 17], 3: [0 + SX, 17], 4: [1, 17], 5: [15, 7], 7: [15, 3], 9: [14, 23] }; // onde o jogador aparece ao sair da sala
   const ENTRADA_SALA3 = [8, 7];
   // portas nas paredes dos lados do corredor: lado 'l' = direita de quem sobe (parede baixa, coluna 15),
   // lado 'o' = esquerda (parede alta, coluna 11). Abrem com E (o tile continua sendo parede).
@@ -2105,8 +2106,8 @@
       // (lado 'o': retângulo fino e comprido até passar o fim da parede, para o motor sempre desenhar a
       //  porta DEPOIS da parede — o mesmo truque que o logo usava)
       isoRect: lado === 'l' ? [rx, y * T, rx + 4, y * T + T] : [rx, y * T, rx + 0.5, 17.2 * T],
-      isoH: 36, to: n === 1 ? 'faculdade-sala1' : n === 7 ? 'faculdade-sala7' : null,
-      toSpawn: n === 7 ? [2, 3] : undefined });
+      isoH: 36, to: n === 1 ? 'faculdade-sala1' : n === 5 ? 'faculdade-sala5' : n === 7 ? 'faculdade-sala7' : null,
+      toSpawn: n === 5 ? [8, 7] : n === 7 ? [2, 3] : undefined });
   }
   // Corredor da Sala 2: o quadro e o bebedouro ficam mais afastados das portas para alongar a passagem.
   naParede({ id: 'QUADRO-GIZ', kind: 'quadro-giz', tx: 7, ty: 17, tw: 5, dica: 'Desenhar no quadro de giz', texto: 'Quadro preto cheio de assinaturas, nomes e desenhos feitos com giz.' });

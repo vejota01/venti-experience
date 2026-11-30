@@ -8,6 +8,7 @@
                                 amarela, a bancada com pias e os 2 ares; 4 bancadas altas de granito com banquetas,
                                 os modelos de anatomia, os armários cinza e a mesa do professor.
      Sala 4 (laboratório de microscópios) bancadas compridas, microscópios, banquetas e paredes amarelas.
+     Sala 5 (laboratório de Medicina Veterinária) bancadas altas, banquetas, modelos de ossos e animais.
      Sala 7 (sala de aula)        mesas redondas brancas, cadeiras cinzas com assento laranja, quatro atividades acadêmicas,
                                   mesa do professor, aparelhos de ar-condicionado e painéis coloridos da faculdade.
    A visão é a das fotos: a parede do fundo da foto é a parede do fundo do mapa.
@@ -19,7 +20,7 @@
   const ALT = 44; // altura das paredes do fundo (a mesma do motor)
 
   /* ------------------------------------------------------------------ */
-  /* Pisos: '1' bege (Sala 1) · '2' cinza (Sala 2) · '3' e '4' nos laboratórios · '5' na Sala 7 · '6' na coordenação */
+  /* Pisos: '1' bege (Sala 1) · '2' cinza (Sala 2) · '3' e '4' nos laboratórios · '5' na Sala 7 · '6' na coordenação · '7' no lab. veterinário */
   /* ------------------------------------------------------------------ */
   // placas de 2 × 2 tiles, manchinhas leves e a junta fina
   const porcelanato = (base, junta) => (g, px, py, x, y) => {
@@ -37,6 +38,7 @@
   DL.FLOORS['3'] = porcelanato('#b5b2aa', '#85857f');
   DL.FLOORS['4'] = porcelanato('#d7d9d4', '#bfc2bd');
   DL.FLOORS['5'] = porcelanato('#e5e7e4', '#d2d5d2');
+  DL.FLOORS['7'] = porcelanato('#d8dcda', '#bec4c1');
   DL.FLOORS['6'] = (g, px, py, x, y) => {
     const base = shade('#d7c49f', (hash(x * 31 + y * 57) - 0.5) * 0.045);
     R(g, px, py, T, T, base);
@@ -1173,10 +1175,168 @@
   }
 
   /* ================================================================== */
+  /* Sala 5 · Laboratório de Medicina Veterinária                        */
+  /* ================================================================== */
+  const S5 = { W: 18, H: 10, porta: 8 };
+  function pintarFundo5(g, W) {
+    R(g, 0, 0, W, ALT, '#e8ebe8');
+    R(g, 0, 4, W, 24, '#0b6076');
+    for (let x = 0; x < W; x += 12) R(g, x, 4, 1, 24, 'rgba(255,255,255,0.12)');
+    for (let i = 0; i < 11; i++) {
+      const x = 12 + i * (W - 24) / 10, y = 16, r = 4;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2);
+      g.fillStyle = ['#1b7785', '#326f91', '#857d59'][i % 3]; g.fill();
+      g.strokeStyle = '#e9f1eb'; g.lineWidth = 0.7; g.stroke();
+      g.strokeStyle = '#f5f2e7'; g.lineWidth = 0.8;
+      if (i % 3 === 0) {
+        g.beginPath(); g.arc(x, y, 1.7, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.moveTo(x - 2.8, y + 2.3); g.lineTo(x, y + 0.5); g.lineTo(x + 2.8, y + 2.3); g.stroke();
+      } else if (i % 3 === 1) {
+        g.beginPath(); g.moveTo(x - 2, y - 2); g.lineTo(x + 2, y + 2); g.moveTo(x + 2, y - 2); g.lineTo(x - 2, y + 2); g.stroke();
+      } else {
+        g.beginPath(); g.moveTo(x, y - 3); g.lineTo(x + 2, y); g.lineTo(x, y + 3); g.lineTo(x - 2, y); g.closePath(); g.stroke();
+      }
+    }
+    R(g, 0, 29, W, 1, '#c6ceca');
+    R(g, 0, ALT - 13, W, 13, '#f4f4f1');
+    for (let x = 0; x < W; x += 16) R(g, x, ALT - 12, 1, 12, '#e0e3df');
+    for (let y = ALT - 6; y < ALT; y += 6) R(g, 0, y, W, 1, '#e0e3df');
+    forro(g, W);
+  }
+  function pintarLado5(g, W) {
+    R(g, 0, 0, W, ALT, '#e5e8e5');
+    R(g, 0, 5, W, 12, '#0b6076');
+    R(g, 0, 17, W, 1, '#c39a48');
+    R(g, 0, ALT - 13, W, 13, '#f4f4f1');
+    for (let y = ALT - 12; y < ALT; y += 6) R(g, 0, y, W, 1, '#e0e3df');
+    for (let x = 0; x < W; x += 16) R(g, x, ALT - 12, 1, 12, '#e0e3df');
+    g.save();
+    g.fillStyle = '#f1f3eb'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = 'bold 5px Arial, sans-serif'; g.fillText('MEDICINA VETERINÁRIA', W / 2, 10);
+    g.restore();
+    forro(g, W);
+  }
+  function desenharBancadaVet(g, sc, e) {
+    const K = DL.isoKit, x0 = e.px + 1, x1 = e.px + (e.tw || 2) * T - 1;
+    const y0 = e.py, y1 = e.py + e.th * T - 1, Z = 26, L = y1 - y0;
+    const metal = { s: '#566168', e: '#444e54', t: '#758087' };
+    K.isoT(g, sc);
+    for (const y of [y0 + 1, y0 + L / 2 - 1, y1 - 3]) {
+      for (const x of [x0 + 1, x1 - 3]) K.box(g, x, y, x + 2, y + 2, 0, Z - 2, metal);
+      K.box(g, x0 + 3, y + 0.5, x1 - 3, y + 1.5, 3, 4.5, metal);
+    }
+    K.box(g, x0 + 2, y0 + 1, x0 + 3, y1 - 2, 3, 4.5, metal);
+    K.box(g, x0 + 1, y0 + 1, x1 - 1, y1 - 1, Z - 2, Z, { s: '#aeb4b6', e: '#91999c', t: '#d8dcdd' });
+    granitoEm(g, sc, x0 + 1, y0 + 1, x1 - 1, y1 - 1, Z - 2, Z);
+    return caixaTela(x0, y0, x1, y1, 0, Z);
+  }
+  function desenharModeloVet(g, sc, e) {
+    const K = DL.isoKit, x = e.px + 8, y = e.py + 8, Z = DL.isoSurfaceTop(e.host);
+    const bone = { s: '#b8aa91', e: '#9e9078', t: '#f1e6d0' };
+    K.isoT(g, sc);
+    K.box(g, x - 7, y - 5, x + 7, y + 5, Z, Z + 1, { s: '#526875', e: '#465964', t: '#71828a' });
+    if (e.variant === 'cranio' || e.variant === 'cranio-bovino') {
+      K.box(g, x - 4, y - 3, x + 3, y + 3, Z + 1, Z + 5, bone);
+      K.box(g, x + 2, y - 2, x + 6, y + 2, Z + 2, Z + 4, bone);
+      K.box(g, x - 3, y - 4, x - 1, y - 2, Z + 4, Z + 5, '#544e45');
+      K.box(g, x + 1, y - 4, x + 3, y - 2, Z + 4, Z + 5, '#544e45');
+      K.line(g, [x + 4, y - 1, Z + 3], [x + 5, y + 1, Z + 3], '#776b58', 1);
+      if (e.variant === 'cranio-bovino') {
+        K.line(g, [x - 3, y - 2, Z + 4], [x - 6, y - 4, Z + 7], '#eee1c6', 1.5);
+        K.line(g, [x + 2, y - 2, Z + 4], [x + 5, y - 4, Z + 7], '#eee1c6', 1.5);
+      }
+    } else if (e.variant === 'vertebras' || e.variant === 'coluna') {
+      for (const dy of [-3, 0, 3]) {
+        K.box(g, x - 1.5, y + dy - 1, x + 1.5, y + dy + 1, Z + 1, Z + 4, bone);
+        K.box(g, x - 4, y + dy - 0.5, x - 1.5, y + dy + 0.5, Z + 2, Z + 3, bone);
+        K.box(g, x + 1.5, y + dy - 0.5, x + 4, y + dy + 0.5, Z + 2, Z + 3, bone);
+      }
+    } else if (e.variant === 'femur' || e.variant === 'ossos-asa') {
+      K.box(g, x - 1, y - 4, x + 1, y + 4, Z + 2, Z + 3.5, bone);
+      for (const dy of [-4, 3]) K.box(g, x - 3, y + dy, x + 3, y + dy + 2, Z + 1, Z + 4, bone);
+      if (e.variant === 'ossos-asa') {
+        K.line(g, [x - 3, y - 3, Z + 3], [x + 3, y + 3, Z + 3], '#ede1c9', 1);
+        K.line(g, [x + 3, y - 3, Z + 3], [x - 3, y + 3, Z + 3], '#ede1c9', 1);
+      }
+    } else if (e.variant === 'costelas') {
+      K.box(g, x - 1, y - 4, x + 1, y + 4, Z + 1, Z + 3, bone);
+      for (const dy of [-3, -1, 1, 3]) {
+        K.line(g, [x - 1, y + dy, Z + 2], [x - 4, y + dy - 1, Z + 2], '#f0e5d0', 1.5);
+        K.line(g, [x - 4, y + dy - 1, Z + 2], [x - 3, y + dy + 1, Z + 2], '#f0e5d0', 1.5);
+        K.line(g, [x + 1, y + dy, Z + 2], [x + 4, y + dy - 1, Z + 2], '#f0e5d0', 1.5);
+        K.line(g, [x + 4, y + dy - 1, Z + 2], [x + 3, y + dy + 1, Z + 2], '#f0e5d0', 1.5);
+      }
+    } else if (e.variant === 'pelve') {
+      K.box(g, x - 1, y - 3, x + 1, y + 3, Z + 1, Z + 4, bone);
+      K.line(g, [x - 1, y - 2, Z + 3], [x - 5, y - 4, Z + 3], '#f0e5d0', 2);
+      K.line(g, [x - 5, y - 4, Z + 3], [x - 4, y + 2, Z + 3], '#f0e5d0', 2);
+      K.line(g, [x + 1, y - 2, Z + 3], [x + 5, y - 4, Z + 3], '#f0e5d0', 2);
+      K.line(g, [x + 5, y - 4, Z + 3], [x + 4, y + 2, Z + 3], '#f0e5d0', 2);
+    } else {
+      K.box(g, x - 1, y - 3, x + 1, y + 3, Z + 1, Z + 3, bone);
+      K.box(g, x - 5, y - 1, x + 5, y + 1, Z + 1, Z + 3, bone);
+      for (const dx of [-4, 3]) {
+        K.line(g, [x + dx, y, Z + 2], [x + dx - 1, y + 4, Z + 1], '#f0e5d0', 1.5);
+        K.line(g, [x + dx, y, Z + 2], [x + dx + 1, y - 4, Z + 1], '#f0e5d0', 1.5);
+      }
+      K.box(g, x + 4, y - 4, x + 7, y - 1, Z + 1, Z + 3, bone);
+    }
+    return caixaTela(x - 7, y - 5, x + 7, y + 5, 0, Z + 8);
+  }
+  function itens5() {
+    const out = [
+      painel('n', T, T, 17 * T, pintarFundo5),
+      painel('o', T, T, 9 * T, pintarLado5),
+    ];
+    const bancadas = [
+      { id: 'A', tx: 3, specimens: [
+        ['cranio', 2, 'Crânio canino', 'Observe as órbitas e a caixa craniana. A anatomia do crânio ajuda a comparar estruturas entre espécies.'],
+        ['vertebras', 4, 'Vértebras', 'As vértebras formam a coluna e protegem a medula espinhal; entre elas ficam os discos intervertebrais.'],
+        ['femur', 5, 'Fêmur', 'O fêmur é um osso longo que sustenta o peso e participa dos movimentos dos membros posteriores.'],
+      ] },
+      { id: 'B', tx: 8, specimens: [
+        ['costelas', 2, 'Caixa torácica', 'As costelas protegem órgãos como o coração e os pulmões. Compare a curvatura e a articulação com a coluna.'],
+        ['pelve', 4, 'Pelve', 'A pelve conecta a coluna aos membros posteriores e transmite forças durante a locomoção.'],
+        ['esqueleto', 5, 'Modelo de esqueleto animal', 'Este modelo reúne crânio, coluna e membros. Observe como as articulações permitem diferentes movimentos.'],
+      ] },
+      { id: 'C', tx: 13, specimens: [
+        ['cranio-bovino', 2, 'Crânio bovino', 'Compare o formato deste crânio com o canino: dentes, focinho e outras estruturas variam conforme a espécie.'],
+        ['ossos-asa', 4, 'Ossos do membro', 'Os ossos do membro se articulam para dar sustentação e mobilidade; modelos ajudam a estudar sua relação.'],
+        ['coluna', 5, 'Segmento de coluna', 'As vértebras variam ao longo da coluna e se articulam para equilibrar flexibilidade e proteção.'],
+      ] },
+    ];
+    bancadas.forEach((b) => {
+      const host = 'VET-BANCADA-' + b.id;
+      out.push({ id: host, kind: 'table', variant: 'vet', tx: b.tx, ty: 1, tw: 2, th: 5,
+        solid: true, drawIso: desenharBancadaVet, isoH: 28 });
+      for (const [variant, y, titulo, texto] of b.specimens) {
+        out.push(Object.assign(sobre(host, 'modelo-veterinario', b.tx + 0.5, y, {
+          variant, titulo, drawIso: desenharModeloVet, isoH: 34,
+        }), ver('Examinar ' + titulo.toLowerCase(), texto), ponto((b.tx + 0.5) * T + 8, y * T + 8)));
+      }
+      for (const y of [2, 4, 6]) {
+        out.push(banco(b.tx - 1, y, 'L'));
+        out.push(banco(b.tx + 2, y, 'O'));
+      }
+    });
+    out.push(Object.assign({
+      id: 'VET-ARMARIO', kind: 'armario-vet', tx: 16, ty: 1, th: 5, solid: true,
+      drawIso: desenharArmario, isoH: 26,
+    }, ver('Ver o armário', 'Armário de apoio para guardar materiais didáticos e modelos anatômicos.'),
+    ponto(16 * T + 8, 4 * T + 8)));
+    out.push({
+      id: 'PORTA', kind: 'porta', front: true, sala: 5, tx: S5.porta, ty: 9, solid: false,
+      drawIso: F.desenharPorta, isoRect: [S5.porta * T, 9 * T, S5.porta * T + T, 9 * T + 4], isoH: 36,
+      to: 'faculdade', toSpawn: F.VOLTA[5], ponto: [S5.porta * T + 8, 9 * T - 6],
+    });
+    return out;
+  }
+
+  /* ================================================================== */
   /* Sala 7 · Sala de aula                                               */
   /* ================================================================== */
   const S7 = { W: 18, H: 10, porta: 3 };
-  const S9 = { W: 17, H: 12, porta: 4 };
+  const S9 = { W: 20, H: 12, porta: 4 };
   const numeroPt = (valor, casas) => valor.toFixed(casas).replace('.', ',');
   function lerNumeroResposta(texto) {
     const match = String(texto).trim().match(/^([-+]?(?:\d+(?:[.,]\d+)?|[.,]\d+))\s*(%|m)?$/i);
@@ -1631,6 +1791,133 @@
       { s: '#a47a51', e: '#805d3d', t: '#d0aa7e' });
     return caixaTela(x0, y0, x1, y1, 0, z + 2);
   }
+  function desenharMesaReuniaoCoordenacao(g, sc, e) {
+    const K = DL.isoKit, cx = e.px + e.tw * T / 2, cy = e.py + e.th * T / 2, z = 17, raio = 27;
+    K.isoT(g, sc);
+    discoMesa(g, K, cx, cy, 0, raio + 2, 'rgba(25,31,34,0.12)');
+    for (const [dx, dy] of [[-17, -8], [15, -8], [-17, 6], [15, 6]])
+      K.box(g, cx + dx, cy + dy, cx + dx + 2, cy + dy + 2, 0, z - 2,
+        { s: '#7d8587', e: '#626b6e', t: '#a8afb0' });
+    const ring = Array.from({ length: 24 }, (_, i) => {
+      const a = i * Math.PI * 2 / 24;
+      return [cx + Math.cos(a) * raio, cy + Math.sin(a) * raio];
+    });
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length];
+      K.poly(g, [[a[0], a[1], z - 2], [b[0], b[1], z - 2],
+        [b[0], b[1], z], [a[0], a[1], z]], i % 2 ? '#9a744f' : '#a98058', false);
+    }
+    discoMesa(g, K, cx, cy, z, raio, '#d8b98f');
+    for (const dx of [-10, 10]) {
+      const x = cx + dx;
+      discoMesa(g, K, x, cy - 1, z + 0.4, 1.3, '#252a2e');
+    }
+    return caixaTela(e.px + 2, e.py + 2, e.px + e.tw * T - 2, e.py + e.th * T - 2, 0, z + 2);
+  }
+  function desenharMesaCentroCoordenacao(g, sc, e) {
+    const K = DL.isoKit, x0 = e.px + 1, x1 = e.px + e.tw * T - 1;
+    const y0 = e.py + 2, y1 = e.py + e.th * T - 2, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, z = 11;
+    K.isoT(g, sc);
+    for (const [x, y] of [[cx - 5, cy - 2], [cx + 4, cy - 2], [cx - 5, cy + 1], [cx + 4, cy + 1]])
+      K.box(g, x, y, x + 1.5, y + 1.5, 0, z - 2, { s: '#806043', e: '#674d36', t: '#a17a53' });
+    K.poly(g, Array.from({ length: 24 }, (_, i) => {
+      const a = i * Math.PI * 2 / 24;
+      return [cx + Math.cos(a) * (x1 - x0) * 0.48, cy + Math.sin(a) * (y1 - y0) * 0.42, z - 2];
+    }), '#b9956c', false);
+    K.poly(g, Array.from({ length: 24 }, (_, i) => {
+      const a = i * Math.PI * 2 / 24;
+      return [cx + Math.cos(a) * (x1 - x0) * 0.48, cy + Math.sin(a) * (y1 - y0) * 0.42, z];
+    }), '#e1c49d', false);
+    return caixaTela(x0, y0, x1, y1, 0, z + 2);
+  }
+  function desenharSofaCoordenacao(g, sc, e) {
+    const K = DL.isoKit, x0 = e.px + 2, x1 = e.px + e.tw * T - 2;
+    const y0 = e.py + 2, y1 = e.py + e.th * T - 2, z = 7, frente = y1 - 2;
+    const deLado = e.face === 'O';
+    K.isoT(g, sc);
+    for (const x of [x0 + 3, x1 - 5])
+      K.box(g, x, y0 + 3, x + 2, y1 - 2, 0, z - 1, { s: '#8c714f', e: '#70583d', t: '#b18e63' });
+    K.box(g, x0 + 2, y0 + 1, x1 - 2, y0 + 5, z, z + 4,
+      { s: '#d8dedb', e: '#bfc8c3', t: '#f5f7f5' });
+    K.box(g, deLado ? x1 - 6 : x0 + 2, deLado ? y0 + 1 : y0 + 5,
+      deLado ? x1 - 2 : x1 - 2, deLado ? y1 - 1 : y0 + 9, z + 4, z + 11,
+      { s: '#d8dedb', e: '#bfc8c3', t: '#f5f7f5' });
+    K.box(g, x0 + 1, y0 + 5, x1 - 1, frente, z, z + 4,
+      { s: '#d4dbd7', e: '#b6c0ba', t: '#f0f3f0' });
+    const meio = (x0 + x1) / 2;
+    if (deLado) {
+      K.box(g, x0 + 5, y0 + 2, x1 - 6, (y0 + y1) / 2 - 0.5, z + 4, z + 7,
+        { s: '#e1e6e3', e: '#c4cdc8', t: '#fbfcfa' });
+      K.box(g, x0 + 5, (y0 + y1) / 2 + 0.5, x1 - 6, y1 - 2, z + 4, z + 7,
+        { s: '#e1e6e3', e: '#c4cdc8', t: '#fbfcfa' });
+    } else {
+      K.box(g, x0 + 2, y0 + 5, meio - 0.5, frente - 1, z + 4, z + 7,
+        { s: '#e1e6e3', e: '#c4cdc8', t: '#fbfcfa' });
+      K.box(g, meio + 0.5, y0 + 5, x1 - 2, frente - 1, z + 4, z + 7,
+        { s: '#e1e6e3', e: '#c4cdc8', t: '#fbfcfa' });
+    }
+    K.box(g, x0, y0 + 3, x0 + 3, frente, z + 1, z + 9,
+      { s: '#d3dad6', e: '#b1bdb6', t: '#f2f5f2' });
+    K.box(g, x1 - 3, y0 + 3, x1, frente, z + 1, z + 9,
+      { s: '#d3dad6', e: '#b1bdb6', t: '#f2f5f2' });
+    return caixaTela(x0, y0, x1, y1, 0, z + 12);
+  }
+  function desenharPainelMadeiraCoord(g, sc, e) {
+    const K = DL.isoKit, x0 = e.px, x1 = e.px + e.tw * T, y = e.py + 0.3, z0 = 20, z1 = 47;
+    K.isoT(g, sc);
+    K.poly(g, [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], '#70452e', false);
+    K.poly(g, [[x0 + 1, y - 0.2, z0 + 1], [x1 - 1, y - 0.2, z0 + 1],
+      [x1 - 1, y - 0.2, z1 - 1], [x0 + 1, y - 0.2, z1 - 1]], '#9a6845', false);
+    for (let x = x0 + 3; x < x1 - 1; x += 3)
+      K.line(g, [x, y - 0.4, z0 + 2], [x, y - 0.4, z1 - 2], '#533522');
+    return caixaTela(x0, y - 1, x1, y + 1, 0, z1 + 1);
+  }
+  function desenharPainelAzulCoord(g, sc, e) {
+    const K = DL.isoKit, x0 = e.px, x1 = e.px + e.tw * T, y = e.py + 0.2, z0 = 19, z1 = 46;
+    K.isoT(g, sc);
+    K.poly(g, [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], '#06427d', false);
+    for (let x = x0 + 2; x < x1; x += 5) {
+      const points = [];
+      for (let j = 0; j <= 6; j++) points.push([x + Math.sin(j * 0.8 + x) * 1.6, y - 0.3, z0 + 2 + j * 4]);
+      for (let j = 1; j < points.length; j++) K.line(g, points[j - 1], points[j], 'rgba(57,137,213,0.42)');
+    }
+    for (let j = 0; j < 4; j++) {
+      const yy = y - 0.5, zz = z0 + 7 + j * 4, len = j === 0 ? 17 : 10 + (j % 2) * 6;
+      K.line(g, [x1 - 29, yy, zz], [x1 - 29 + len, yy, zz], '#e8f0f3');
+    }
+    return caixaTela(x0, y - 1, x1, y + 1, 0, z1 + 1);
+  }
+  function desenharQuadroCoord(g, sc, e) {
+    const K = DL.isoKit, x = e.px + 0.4, y0 = e.py + 1, y1 = e.py + e.th * T - 1, z0 = 22, z1 = 42;
+    K.isoT(g, sc);
+    K.poly(g, [[x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1]], '#947954');
+    K.poly(g, [[x + 0.3, y0 + 2, z0 + 2], [x + 0.3, y1 - 2, z0 + 2],
+      [x + 0.3, y1 - 2, z1 - 2], [x + 0.3, y0 + 2, z1 - 2]], '#ede8d9', false);
+    K.poly(g, [[x + 0.5, y0 + 3, z0 + 5], [x + 0.5, y1 - 3, z0 + 5],
+      [x + 0.5, y1 - 3, z0 + 7], [x + 0.5, y0 + 3, z0 + 7]], '#c9d2d0', false);
+    return caixaTela(x - 1, y0, x + 1, y1, z0, z1);
+  }
+  function desenharPoltronaCoordenacao(g, sc, e) {
+    const K = DL.isoKit, cx = e.px + 8, cy = e.py + 8, z = 7;
+    const face = e.face === 'S' ? [0, 1] : e.face === 'L' ? [1, 0] : e.face === 'O' ? [-1, 0] : [0, -1];
+    const [fx, fy] = face, lx = -fy, ly = fx;
+    const bx = cx - fx * 4, by = cy - fy * 4;
+    K.isoT(g, sc);
+    for (const [x, y] of [[cx - 4, cy - 4], [cx + 3, cy - 4], [cx - 4, cy + 3], [cx + 3, cy + 3]])
+      K.box(g, x, y, x + 1.5, y + 1.5, 0, z - 2, { s: '#8b704f', e: '#6f583e', t: '#b08d63' });
+    K.box(g, cx - 6, cy - 6, cx + 6, cy + 6, z - 1, z + 3,
+      { s: '#d3dad6', e: '#b3beb8', t: '#f3f6f3' });
+    K.box(g, bx - 3, by - 3, bx + 3, by + 3, z + 3, z + 11,
+      { s: '#d9dfdc', e: '#bdc7c1', t: '#f5f7f5' });
+    for (const side of [-1, 1]) {
+      const ax = cx + lx * side * 5, ay = cy + ly * side * 5;
+      K.box(g, ax - 1, ay - 1, ax + 1, ay + 1, z, z + 5,
+        { s: '#d1d8d4', e: '#b3beb8', t: '#edf1ee' });
+    }
+    K.box(g, bx - 4, by - 4, bx + 4, by + 4, z + 2, z + 4,
+      { s: '#e1e6e3', e: '#c4cdc8', t: '#fbfcfa' });
+    return caixaTela(cx - 8, cy - 8, cx + 8, cy + 8, 0, z + 12);
+  }
   function desenharCafeteiraCoordenacao(g, sc, e) {
     const K = DL.isoKit, x = e.px + 8, y = e.py + 8, z = 14;
     K.isoT(g, sc);
@@ -1703,8 +1990,14 @@
         drawIso: desenharTelevisaoCoordenacao, isoRect: [5 * T, T - 1, 7 * T, T + 1], isoH: 52 },
       { id: 'COORD-TV-LATERAL', kind: 'tv-coord', parede: 'o', tx: 1, ty: 7, th: 2, solid: false,
         drawIso: desenharTelevisaoCoordenacao, isoRect: [T - 1, 7 * T, T + 1, 9 * T], isoH: 52 },
+      { id: 'COORD-PAINEL-MADEIRA', kind: 'decoracao-parede', tx: 4.7, ty: 1, tw: 2.6, solid: false,
+        drawIso: desenharPainelMadeiraCoord, isoH: 48 },
+      { id: 'COORD-PAINEL-AZUL', kind: 'decoracao-parede', tx: 9.5, ty: 1, tw: 9, solid: false,
+        drawIso: desenharPainelAzulCoord, isoH: 47 },
+      { id: 'COORD-QUADRO', kind: 'decoracao-parede', tx: 1, ty: 2, th: 2, solid: false,
+        drawIso: desenharQuadroCoord, isoH: 43 },
     );
-    for (const [i, [x, y]] of [[2, 2], [14, 2], [2, 9], [14, 9]].entries())
+    for (const [i, [x, y]] of [[2, 2], [14, 2], [2, 9], [18, 9]].entries())
       out.push({ id: 'COORD-PLANTA-' + (i + 1), kind: 'planta-coord', tx: x, ty: y, solid: false,
         drawIso: desenharVasoCoordenacao, isoH: 24 });
     const postos = [[2, 7], [7, 7], [12, 7]];
@@ -1725,9 +2018,24 @@
       out.push({ id: 'COORD-DESKTOP-' + (i + 1), kind: 'desktop-coord', host: mesaId, tx: x + 0.8, ty: y + 0.8,
         solid: false, drawIso: desenharDesktopCoordenacao, isoH: 30 });
     });
-    out.push({ id: 'COORD-MESA-CAFE', kind: 'table', variant: 'small', tx: 14, ty: 5,
+    out.push({ id: 'COORD-SOFA', kind: 'sofa-coord', tx: 16.5, ty: 3.5, tw: 2, th: 1, face: 'O',
+      solid: false, drawIso: desenharSofaCoordenacao, isoH: 20 });
+    out.push({ id: 'COORD-MESA-CENTRO', kind: 'table', variant: 'center', tx: 15, ty: 5, tw: 2, th: 1,
+      solid: false, drawIso: desenharMesaCentroCoordenacao, isoH: 14 });
+    for (const [id, tx, ty, face] of [['1', 15, 3.5, 'L'], ['2', 6, 5, 'O']])
+      out.push({ id: 'COORD-POLTRONA-' + id, kind: 'poltrona-coord', tx, ty, face, solid: false,
+        drawIso: desenharPoltronaCoordenacao, isoH: 20 });
+    out.push({ id: 'COORD-MESA-REUNIAO', kind: 'table', variant: 'meeting', tx: 8, ty: 3, tw: 4, th: 2,
+      solid: true, drawIso: desenharMesaReuniaoCoordenacao, isoH: 22 });
+    for (const [id, tx, ty, face] of [
+      ['1', 8.5, 2, 'S'], ['2', 10.5, 2, 'S'], ['3', 8.5, 5, 'N'], ['4', 10.5, 5, 'N'],
+      ['5', 7, 3.5, 'L'], ['6', 12, 3.5, 'O'],
+    ])
+      out.push({ id: 'COORD-REUNIAO-CADEIRA-' + id, kind: 'cadeira-coord', tx, ty, face, solid: false,
+        drawIso: desenharCadeiraCoordenacao, isoH: 20 });
+    out.push({ id: 'COORD-MESA-CAFE', kind: 'table', variant: 'small', tx: 18, ty: 7,
       solid: true, drawIso: desenharMesaCafeCoordenacao, isoH: 18 });
-    out.push({ id: 'COORD-CAFETEIRA', kind: 'cafeteira-coord', host: 'COORD-MESA-CAFE', tx: 14, ty: 5,
+    out.push({ id: 'COORD-CAFETEIRA', kind: 'cafeteira-coord', host: 'COORD-MESA-CAFE', tx: 18, ty: 7,
       solid: false, drawIso: desenharCafeteiraCoordenacao, isoH: 26 });
     out.push({ id: 'PORTA', kind: 'porta', sala: 9, lado: 'o', tx: 0, ty: S9.porta, solid: false,
       drawIso: F.desenharPortaLado, isoRect: [T, S9.porta * T, T + 0.5, (S9.porta + 1) * T],
@@ -1743,6 +2051,7 @@
   const tiles2 = [rep('#', S2.W), ...Array(8).fill('#' + rep('2', S2.W - 2) + '#'), rep('#', S2.porta) + 'o' + rep('#', S2.W - S2.porta - 1)];
   const tiles3 = [rep('#', S3.W), ...Array(8).fill('#' + rep('3', S3.W - 2) + '#'), rep('#', S3.porta) + 'o' + rep('#', S3.W - S3.porta - 1)];
   const tiles4 = [rep('#', S4.W), ...Array(8).fill('#' + rep('4', S4.W - 2) + '#'), rep('#', S4.porta) + 'o' + rep('#', S4.W - S4.porta - 1)];
+  const tiles5 = [rep('#', S5.W), ...Array(8).fill('#' + rep('7', S5.W - 2) + '#'), rep('#', S5.porta) + 'o' + rep('#', S5.W - S5.porta - 1)];
   const tiles7 = [rep('#', S7.W), ...Array.from({ length: S7.H - 2 }, (_, i) =>
     (i + 1 === S7.porta ? 'o' : '#') + rep('5', S7.W - 2) + '#'), rep('#', S7.W)];
   const tiles9 = [rep('#', S9.W), ...Array.from({ length: S9.H - 2 }, (_, i) =>
@@ -1789,7 +2098,8 @@
           if (e.ponto) { e.ix = e.ponto[0]; e.iy = e.ponto[1]; }
           else if (e.kind === 'cafeteira-coord') { e.ix = e.px + 8; e.iy = e.py + 8; }
           else if (e.lado) { e.ix = e.lado === 'l' ? e.px - 7 : e.px + T + 7; e.iy = e.py + 10; }
-          else if (e.kind === 'cadeira-preta' || e.kind === 'cadeira-aula' || e.kind === 'banqueta' || e.kind === 'cadeira-coord') {
+          else if (e.kind === 'cadeira-preta' || e.kind === 'cadeira-aula' || e.kind === 'banqueta' ||
+            e.kind === 'cadeira-coord' || e.kind === 'poltrona-coord' || e.kind === 'sofa-coord') {
             e.ix = e.tx * T + 8; e.iy = e.ty * T + 8;
           }
         }
@@ -1881,6 +2191,7 @@
   sala(2, { tiles: tiles2, itens: itens2, cor: '#d9dbde', area: { x: 1, y: 1, w: 16, h: 8 }, spawn: [S2.porta, 7], dir: 'up', porta: [S2.porta, 9] });
   sala(3, { tiles: tiles3, itens: itens3, cor: '#bb7655', area: { x: 1, y: 1, w: 16, h: 8 }, spawn: [S3.porta, 7], dir: 'up', porta: [S3.porta, 9] });
   sala(4, { tiles: tiles4, itens: itens4, cor: '#cdd2ce', area: { x: 1, y: 1, w: 16, h: 8 }, spawn: [S4.porta, 7], dir: 'up', porta: [S4.porta, 9] });
+  sala(5, { tiles: tiles5, itens: itens5, cor: '#e5e9e6', area: { x: 1, y: 1, w: 16, h: 8 }, spawn: [S5.porta, 7], dir: 'up', porta: [S5.porta, 9] });
   sala(7, { tiles: tiles7, itens: itens7, cor: '#f3f4f2', area: { x: 1, y: 1, w: 16, h: 8 },
     spawn: [2, 3], dir: 'left', porta: [1, 3] });
   sala(9, { id: 'faculdade-coordenacao', nome: 'Sala da Coordenação', tiles: tiles9, itens: itensCoordenacao,
