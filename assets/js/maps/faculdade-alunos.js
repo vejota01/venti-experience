@@ -48,6 +48,7 @@
     94: { cargo: 'a professora', fala: 'professor', skin: '#a86b42', hair: '#211613', hairStyle: 'curly', hat: 'headscarf', capColor: '#e75480', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'f' },
     95: { cargo: 'o professor', fala: 'professor', skin: '#b97750', hair: '#29221d', hairStyle: 'short', shirt: '#285a80', pants: '#41434a', shoes: '#202328', body: 'm', glasses: true, glassesColor: '#dce7ef', badge: '#1f7f96', lanyard: '#1f7f96' },
     96: { cargo: 'a funcionária', fala: 'coordena', skin: '#f5d3b3', hair: '#121014', hairStyle: 'long', shirt: '#858b90', pants: '#1d1f24', shoes: '#1d1f24', body: 'f', glasses: true, glassesColor: '#30343a' },
+    97: { cargo: 'o professor de Citologia Clínica', fala: 'professor', skin: '#8f5438', hair: '#1b100b', hairStyle: 'short', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'm', glasses: false, badge: '#1f7f96', lanyard: '#1f7f96' },
   };
   function fazVisual(i) {
     if (FUNCIONARIOS[i]) return FUNCIONARIOS[i];
@@ -651,6 +652,18 @@
           glasses: false, earrings: false, hat: 'headscarf', capColor: '#e75480', cap: null,
         },
       });
+    },
+    sala3citologia(game) {
+      professor(game, 2.4, 4.2, 'right', 97);
+      let id = 200;
+      for (const x of [5, 9, 13]) {
+        for (const y of [2, 4, 6]) {
+          for (const [tx, dir] of [[x - 1, 'right'], [x + 1, 'left']]) {
+            const aluno = estudar(game, id++, tx, y, dir, 0.22 + (id % 4) * 0.04);
+            if (aluno) aluno.atento = true;
+          }
+        }
+      }
     },
     sala7(game) {
       professor(game, 13.4, 4.5, 'left', 95);

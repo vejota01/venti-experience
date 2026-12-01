@@ -39,6 +39,7 @@
   DL.FLOORS['4'] = porcelanato('#d7d9d4', '#bfc2bd');
   DL.FLOORS['5'] = porcelanato('#e5e7e4', '#d2d5d2');
   DL.FLOORS['7'] = porcelanato('#d8dcda', '#bec4c1');
+  DL.FLOORS['8'] = porcelanato('#d7d9d4', '#c1c4c0');
   DL.FLOORS['6'] = (g, px, py, x, y) => {
     const base = shade('#d7c49f', (hash(x * 31 + y * 57) - 0.5) * 0.045);
     R(g, px, py, T, T, base);
@@ -1177,6 +1178,75 @@
   }
 
   /* ================================================================== */
+  /* Sala 3 · Aula prática de Citologia Clínica (outro corredor)          */
+  /* ================================================================== */
+  const SC = { W: 18, H: 10, porta: 3 };
+  function pintarFundoCitologia(g, W) {
+    R(g, 0, 0, W, ALT, '#f3f4f1');
+    R(g, 0, 7, W, 19, '#efc3bb');
+    for (let x = 70; x < W; x += 16) {
+      R(g, x, 7, 2, 19, '#d89b93');
+      g.beginPath();
+      g.arc(x + 8, 17, 3.2, 0, Math.PI * 2);
+      g.fillStyle = x % 3 ? '#f5e3d6' : '#f8d5ca';
+      g.fill();
+      g.fillStyle = '#d8847d';
+      g.fillRect(x + 7, 16, 2, 2);
+    }
+    R(g, 0, ALT - 13, W, 13, '#e6e9e6');
+    R(g, 0, ALT - 14, W, 1, '#c6cbc8');
+    R(g, 5, 6, 58, 31, '#262d32');
+    R(g, 7, 8, 54, 27, '#dae3e1');
+    R(g, 8, 9, 52, 4, '#466a70');
+    g.fillStyle = '#f5f5ee';
+    g.textBaseline = 'top';
+    g.font = 'bold 3px Arial, sans-serif';
+    g.fillText('CITOLOGIA CLINICA', 11, 10, 45);
+    for (const [x, cor] of [[17, '#d88579'], [32, '#8da7a0'], [47, '#d6ae6e']]) {
+      g.beginPath();
+      g.arc(x, 23, 5, 0, Math.PI * 2);
+      g.fillStyle = cor;
+      g.fill();
+      g.beginPath();
+      g.arc(x, 23, 2, 0, Math.PI * 2);
+      g.fillStyle = '#f1ded2';
+      g.fill();
+    }
+    g.fillStyle = '#45534f';
+    g.font = '2.5px Arial, sans-serif';
+    g.fillText('CELULAS · TECIDOS · DIAGNOSTICO', 10, 30, 48);
+    forro(g, W);
+  }
+  function pintarLadoCitologia(g, W) {
+    R(g, 0, 0, W, ALT, '#f0f2ef');
+    R(g, 0, 8, W, 5, '#e7b6ad');
+    R(g, 0, ALT - 13, W, 13, '#e4e7e4');
+    R(g, 0, ALT - 14, W, 1, '#c6cbc8');
+    for (let x = 8; x < W; x += 16) R(g, x, 17, 1, ALT - 33, 'rgba(177,184,179,0.42)');
+    arSplit(g, Math.max(8, W - 38), 15, 29);
+    forro(g, W);
+  }
+  function itensCitologia() {
+    const out = [
+      painel('n', T, T, (SC.W - 1) * T, pintarFundoCitologia),
+      painel('o', T, T, SC.porta * T, pintarLadoCitologia),
+      painel('o', T, (SC.porta + 1) * T, (SC.H - 1) * T, pintarLadoCitologia),
+    ];
+    for (const [i, x] of [5, 9, 13].entries()) {
+      out.push({ id: 'CITO-BANCADA-' + i, kind: 'table', variant: 'standing', axis: 'y',
+        tx: x, ty: 1, th: 6, drawIso: desenharBancadaMicro, isoH: 24 });
+      for (const y of [2, 4, 6]) {
+        out.push(banco(x - 1, y, 'L'));
+        out.push(banco(x + 1, y, 'O'));
+      }
+    }
+    out.push({ id: 'PORTA', kind: 'porta', sala: 3, lado: 'o', tx: 0, ty: SC.porta, solid: false,
+      drawIso: F.desenharPortaLado, isoRect: [T, SC.porta * T, T + 0.5, (SC.porta + 1) * T], isoH: 36,
+      to: 'faculdade', toSpawn: [15, 11] });
+    return out;
+  }
+
+  /* ================================================================== */
   /* Sala 4 · Laboratório dos Microscópios                               */
   /* ================================================================== */
   const S4 = { W: 18, H: 10, porta: 8 };
@@ -1218,6 +1288,24 @@
   /* Sala 5 · Laboratório de Medicina Veterinária                        */
   /* ================================================================== */
   const S5 = { W: 18, H: 10, porta: 8 };
+  const OSSOS_CANINO = [
+    { nome: 'Crânio', detalhe: 'Protege o encéfalo e sustenta as estruturas da face.' },
+    { nome: 'Mandíbula', detalhe: 'Osso móvel da face; articula-se com o crânio e participa da mastigação.' },
+    { nome: 'Vértebras cervicais', detalhe: 'Formam a região do pescoço e permitem a movimentação da cabeça.' },
+    { nome: 'Vértebras torácicas', detalhe: 'Articulam-se com as costelas na região do tórax.' },
+    { nome: 'Vértebras lombares', detalhe: 'Sustentam a região dorsal e permitem flexão do tronco.' },
+    { nome: 'Sacro', detalhe: 'Une a coluna à pelve por meio das articulações sacroilíacas.' },
+    { nome: 'Vértebras caudais', detalhe: 'Compõem a cauda e variam em número entre espécies.' },
+    { nome: 'Costelas', detalhe: 'Formam a caixa torácica e protegem órgãos do tórax.' },
+    { nome: 'Escápula', detalhe: 'Osso plano que conecta o membro torácico ao tronco por músculos.' },
+    { nome: 'Úmero', detalhe: 'Osso do braço, entre a escápula e o antebraço.' },
+    { nome: 'Rádio e ulna', detalhe: 'Ossos do antebraço que conectam o úmero ao carpo.' },
+    { nome: 'Pelve', detalhe: 'Conecta os membros pélvicos à coluna e transmite forças da locomoção.' },
+    { nome: 'Fêmur', detalhe: 'Osso da coxa, entre a pelve e a patela/tíbia.' },
+    { nome: 'Tíbia e fíbula', detalhe: 'Ossos da perna, entre o joelho e o tarso.' },
+    { nome: 'Carpos, metacarpos e falanges', detalhe: 'Conjunto de ossos do punho e dos dedos da pata dianteira.' },
+    { nome: 'Tarsos, metatarsos e falanges', detalhe: 'Conjunto de ossos do jarrete e dos dedos da pata traseira.' },
+  ];
   function pintarFundo5(g, W) {
     R(g, 0, 0, W, ALT, '#e8ebe8');
     R(g, 0, 4, W, 24, '#0b6076');
@@ -1271,17 +1359,87 @@
     return caixaTela(x0, y0, x1, y1, 0, Z);
   }
   function desenharModeloVet(g, sc, e) {
-    const K = DL.isoKit, x = e.px + 8, y = e.py + 8, Z = DL.isoSurfaceTop(e.host);
+    const K = DL.isoKit, x = e.px + 8, y = e.py + 8, Z = 26;
     const bone = { s: '#b8aa91', e: '#9e9078', t: '#f1e6d0' };
     K.isoT(g, sc);
     K.box(g, x - 7, y - 5, x + 7, y + 5, Z, Z + 1, { s: '#526875', e: '#465964', t: '#71828a' });
-    if (e.variant === 'cranio' || e.variant === 'cranio-bovino') {
+    if (e.variant.indexOf('taxidermia-') === 0) {
+      const especie = e.variant.slice('taxidermia-'.length);
+      const pelo = especie === 'coruja' ? '#b77b42' : especie === 'raposa' ? '#bc6032' : '#9a7952';
+      const claro = especie === 'coruja' ? '#e5d6b7' : especie === 'raposa' ? '#f0d7b4' : '#d8c29a';
+      K.box(g, x - 4, y - 2, x + 3, y + 3, Z + 1, Z + 5, { s: '#513c32', e: '#382b28', t: pelo });
+      K.box(g, x - 7, y - 1, x - 4, y + 2, Z + 2, Z + 4, { s: '#513c32', e: '#382b28', t: pelo });
+      K.box(g, x + 3, y - 3, x + 7, y + 1, Z + 2, Z + 6, { s: '#513c32', e: '#382b28', t: claro });
+      if (especie === 'coruja') {
+        K.box(g, x + 3, y - 5, x + 4, y - 3, Z + 4, Z + 7, pelo);
+        K.box(g, x + 6, y - 5, x + 7, y - 3, Z + 4, Z + 7, pelo);
+        K.box(g, x + 4, y - 2, x + 5, y - 1, Z + 6, Z + 7, '#e5bd45');
+        K.box(g, x + 6, y - 2, x + 7, y - 1, Z + 6, Z + 7, '#e5bd45');
+      } else {
+        K.box(g, x + 3, y - 5, x + 4, y - 2, Z + 3, Z + 7, pelo);
+        K.box(g, x + 6, y - 5, x + 7, y - 2, Z + 3, Z + 7, pelo);
+        K.box(g, x + 5, y - 2, x + 6, y - 1, Z + 5, Z + 6, '#332923');
+      }
+      for (const dx of [-3, 1]) {
+        K.line(g, [x + dx, y + 2, Z + 2], [x + dx - 1, y + 4, Z + 1], '#67513e', 1.5);
+        K.line(g, [x + dx + 2, y + 2, Z + 2], [x + dx + 3, y + 4, Z + 1], '#67513e', 1.5);
+      }
+      if (especie !== 'coruja') K.line(g, [x - 4, y + 1, Z + 3], [x - 7, y + 4, Z + 4], pelo, 2);
+    } else if (e.variant.indexOf('esqueleto-') === 0) {
+      const species = e.variant.slice('esqueleto-'.length), c = '#f0e2c7';
+      const boneLine = (x1, y1, x2, y2, width) => K.line(g, [x + x1, y + y1, Z + 3], [x + x2, y + y2, Z + 3], c, width || 1.2);
+      const joint = (cx, cy, r) => K.box(g, x + cx - r, y + cy - r, x + cx + r, y + cy + r, Z + 2, Z + 4, bone);
+      const ribWidth = species === 'bovino' ? 5.5 : 4.5;
+      K.box(g, x - 2.3, y - 10, x + 2.2, y - 6, Z + 2, Z + 6, bone);
+      K.box(g, x - 1.5, y - 6, x + 2.8, y - 4.3, Z + 2, Z + 4, bone);
+      K.box(g, x - 1, y - 9, x, y - 8, Z + 5, Z + 6, '#50483d');
+      K.box(g, x + 1, y - 9, x + 2, y - 8, Z + 5, Z + 6, '#50483d');
+      boneLine(-1.6, -6.5, 2.8, -5.3, 1.1);
+      if (species === 'bovino') {
+        boneLine(-1.5, -8, -3.2, -10.5, 1.2);
+        boneLine(1.3, -8, 3.1, -10.5, 1.2);
+      }
+      for (let i = 0; i < 7; i++) {
+        const yy = -3.8 + i * 1.45, width = ribWidth * (i < 5 ? 1 : 0.7);
+        joint(0, yy, 0.65);
+        if (i < 6) {
+          boneLine(-0.2, yy, -width, yy + 0.9, 0.9);
+          boneLine(-width, yy + 0.9, -width + 0.7, yy + 1.7, 0.9);
+          boneLine(0.2, yy, width, yy + 0.9, 0.9);
+          boneLine(width, yy + 0.9, width - 0.7, yy + 1.7, 0.9);
+        }
+      }
+      boneLine(0, -3, 0, 6, 1.6);
+      boneLine(-1, 5.2, 0, 6.7, 1.3); boneLine(1, 5.2, 0, 6.7, 1.3);
+      for (const side of [-1, 1]) {
+        boneLine(side * 1.3, -2, side * 3.2, -0.5, 1.1);
+        joint(side * 3.2, -0.5, 0.8);
+        boneLine(side * 3.2, -0.5, side * 4.3, 2.1, 1.1);
+        boneLine(side * 4.3, 2.1, side * 4.9, 4.6, 0.9);
+        boneLine(side * 4.9, 4.6, side * 3.7, 5.6, 0.8);
+        boneLine(side * 2.8, 4.8, side * 4, 6, 0.9);
+        boneLine(side * 4, 6, side * 5, 8.6, 1.1);
+        boneLine(side * 5, 8.6, side * 4, 10.2, 0.8);
+        boneLine(side * 4, 10.2, side * 2.8, 10.6, 0.8);
+        joint(side * 4, 2.1, 0.65); joint(side * 5, 8.6, 0.65);
+      }
+      boneLine(0, 6.5, 0, 9.2, 1.5);
+      if (species === 'felino') {
+        boneLine(0, 9.2, -1.1, 11.6, 1.1);
+        boneLine(-1.1, 11.6, 0.6, 13.5, 0.9);
+      } else if (species === 'bovino') {
+        boneLine(0, 9.2, 0.6, 11.2, 1.1);
+      } else {
+        boneLine(0, 9.2, 1.2, 10.7, 1);
+      }
+    } else if (e.variant.indexOf('cranio-') === 0) {
+      const especie = e.variant.slice('cranio-'.length);
       K.box(g, x - 4, y - 3, x + 3, y + 3, Z + 1, Z + 5, bone);
       K.box(g, x + 2, y - 2, x + 6, y + 2, Z + 2, Z + 4, bone);
       K.box(g, x - 3, y - 4, x - 1, y - 2, Z + 4, Z + 5, '#544e45');
       K.box(g, x + 1, y - 4, x + 3, y - 2, Z + 4, Z + 5, '#544e45');
       K.line(g, [x + 4, y - 1, Z + 3], [x + 5, y + 1, Z + 3], '#776b58', 1);
-      if (e.variant === 'cranio-bovino') {
+      if (especie === 'bovino') {
         K.line(g, [x - 3, y - 2, Z + 4], [x - 6, y - 4, Z + 7], '#eee1c6', 1.5);
         K.line(g, [x + 2, y - 2, Z + 4], [x + 5, y - 4, Z + 7], '#eee1c6', 1.5);
       }
@@ -1312,6 +1470,12 @@
       K.line(g, [x - 5, y - 4, Z + 3], [x - 4, y + 2, Z + 3], '#f0e5d0', 2);
       K.line(g, [x + 1, y - 2, Z + 3], [x + 5, y - 4, Z + 3], '#f0e5d0', 2);
       K.line(g, [x + 5, y - 4, Z + 3], [x + 4, y + 2, Z + 3], '#f0e5d0', 2);
+    } else if (e.variant === 'vertebras' || e.variant === 'coluna') {
+      for (const dy of [-3, 0, 3]) {
+        K.box(g, x - 1.5, y + dy - 1, x + 1.5, y + dy + 1, Z + 1, Z + 4, bone);
+        K.box(g, x - 4, y + dy - 0.5, x - 1.5, y + dy + 0.5, Z + 2, Z + 3, bone);
+        K.box(g, x + 1.5, y + dy - 0.5, x + 4, y + dy + 0.5, Z + 2, Z + 3, bone);
+      }
     } else {
       K.box(g, x - 1, y - 3, x + 1, y + 3, Z + 1, Z + 3, bone);
       K.box(g, x - 5, y - 1, x + 5, y + 1, Z + 1, Z + 3, bone);
@@ -1323,36 +1487,279 @@
     }
     return caixaTela(x - 7, y - 5, x + 7, y + 5, 0, Z + 8);
   }
+  function marcadoresOssosVet(item) {
+    const gato = item.variant.indexOf('felino') >= 0;
+    return [
+      [156, 162], [202, 197], [221, 161], [292, 152], [376, 152], [429, 174], [gato ? 523 : 500, gato ? 143 : 163],
+      [321, 211], [244, 191], [257, 230], [261, 270], [421, 197], [425, 226], [449, 258], [264, 293], [425, 290],
+    ];
+  }
+  function desenharEsqueletoVet(canvas, item) {
+    const g = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+    const bovino = item.variant.indexOf('bovino') >= 0, gato = item.variant.indexOf('felino') >= 0;
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#f1ede2'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#e6dfd0'; g.fillRect(16, 16, w - 32, h - 32);
+    g.strokeStyle = '#d1c7b4'; g.lineWidth = 1;
+    for (let x = 28; x < w; x += 24) { g.beginPath(); g.moveTo(x, 16); g.lineTo(x, h - 16); g.stroke(); }
+    for (let y = 28; y < h; y += 24) { g.beginPath(); g.moveTo(16, y); g.lineTo(w - 16, y); g.stroke(); }
+    const bone = '#f0dfb8', shadeBone = '#776343', detail = '#9b8968';
+    const line = (x1, y1, x2, y2, width) => {
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2);
+      g.strokeStyle = shadeBone; g.lineWidth = width + 2; g.lineCap = 'round'; g.stroke();
+      g.strokeStyle = bone; g.lineWidth = width; g.stroke();
+    };
+    const joint = (x, y, r) => {
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = shadeBone; g.fill();
+      g.beginPath(); g.arc(x, y, r - 1.5, 0, Math.PI * 2); g.fillStyle = bone; g.fill();
+    };
+    const dot = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = detail; g.fill(); };
+    g.fillStyle = '#8d806c'; g.font = 'bold 16px Arial, sans-serif'; g.textAlign = 'left';
+    g.fillText('ESQUELETO ANIMAL · VISTA LATERAL', 28, 42);
+    g.font = '12px Arial, sans-serif'; g.fillStyle = '#6f6658'; g.fillText(item.especie || 'Modelo didático', 28, 62);
+    g.beginPath(); g.ellipse(324, 218, bovino ? 157 : 133, 82, 0, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(80,65,43,0.055)'; g.fill();
+
+    // Crânio, focinho, mandíbula e dentes.
+    g.beginPath(); g.ellipse(157, 157, bovino ? 34 : gato ? 27 : 31, 25, -0.15, 0, Math.PI * 2);
+    g.fillStyle = bone; g.fill(); g.strokeStyle = shadeBone; g.lineWidth = 2.4; g.stroke();
+    g.beginPath(); g.moveTo(174, 158); g.lineTo(bovino ? 231 : gato ? 207 : 218, 172);
+    g.lineTo(bovino ? 229 : gato ? 207 : 215, 181); g.lineTo(174, 178); g.closePath();
+    g.fillStyle = bone; g.fill(); g.strokeStyle = shadeBone; g.stroke();
+    g.beginPath(); g.ellipse(151, 154, 7, 8, 0, 0, Math.PI * 2); g.fillStyle = '#5c5140'; g.fill();
+    g.beginPath(); g.ellipse(151, 154, 3.5, 4.5, 0, 0, Math.PI * 2); g.fillStyle = '#28251f'; g.fill();
+    g.beginPath(); g.moveTo(176, 178); g.quadraticCurveTo(194, 187, 216, 184); g.lineTo(210, 191);
+    g.quadraticCurveTo(188, 192, 172, 181); g.closePath(); g.fillStyle = bone; g.fill(); g.strokeStyle = shadeBone; g.lineWidth = 1.5; g.stroke();
+    for (let i = 0; i < 5; i++) line(185 + i * 5, 179 + i * 0.7, 184 + i * 5, 184 + i * 0.5, 1);
+    if (bovino) {
+      line(139, 143, 125, 121, 5); line(169, 140, 180, 118, 5);
+      g.beginPath(); g.ellipse(126, 120, 4, 7, -0.55, 0, Math.PI * 2); g.fillStyle = '#d7c8a9'; g.fill();
+      g.beginPath(); g.ellipse(180, 117, 4, 7, 0.55, 0, Math.PI * 2); g.fill();
+    }
+
+    // Vértebras cervicais, torácicas, lombares e sacrais.
+    line(190, 172, 238, 177, 6);
+    const spineY = (x) => 177 + Math.sin((x - 238) / 190 * Math.PI) * (bovino ? 5 : 2);
+    for (let x = 231; x <= 425; x += 9) {
+      const y = spineY(x);
+      joint(x, y, x < 272 ? 4.2 : 4.6);
+      line(x, y - 4, x + 1, y - 9, 1.5);
+    }
+    line(425, spineY(425), 455, 178, 5);
+
+    // Costelas pareadas, cartilagens e esterno.
+    const ribCount = bovino ? 9 : 8;
+    for (let i = 0; i < ribCount; i++) {
+      const x = 271 + i * 12, y = spineY(x), endX = x + (bovino ? 24 : 20) - i * 0.25;
+      g.beginPath(); g.moveTo(x, y + 1); g.bezierCurveTo(x - 1, 202, endX + 7, 224, endX, 244 - i * 0.6);
+      g.strokeStyle = shadeBone; g.lineWidth = 6; g.stroke();
+      g.strokeStyle = bone; g.lineWidth = 3.5; g.stroke();
+      g.beginPath(); g.moveTo(x + 2, y + 2); g.bezierCurveTo(x + 4, 204, endX + 10, 226, endX, 244 - i * 0.6);
+      g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 0.8; g.stroke();
+    }
+    line(268, 244, 363, 241, 4);
+    for (let x = 275; x <= 355; x += 16) joint(x, 243, 2.5);
+
+    // Escápula, úmero, rádio/ulna, carpo e dedos anteriores.
+    g.beginPath(); g.moveTo(256, 183); g.lineTo(241, 216); g.lineTo(271, 225); g.lineTo(275, 194); g.closePath();
+    g.fillStyle = 'rgba(240,223,184,0.86)'; g.fill(); g.strokeStyle = shadeBone; g.lineWidth = 2; g.stroke();
+    line(264, 215, 251, 244, 7); joint(251, 244, 5);
+    line(251, 244, 258, 275, 5); line(258, 275, 274, 282, 4);
+    for (let i = 0; i < 4; i++) { line(270 + i * 4, 281, 270 + i * 4, 290, 2.6); dot(270 + i * 4, 290, 1.6); }
+    line(273, 217, 282, 244, 5); joint(282, 244, 4);
+    line(282, 244, 279, 273, 4); line(279, 273, 290, 281, 3);
+
+    // Pelve, fêmur, patela, tíbia/fíbula, tarso e falanges posteriores.
+    g.beginPath(); g.moveTo(400, 180); g.lineTo(434, 195); g.lineTo(444, 214); g.lineTo(414, 221);
+    g.lineTo(391, 202); g.closePath(); g.fillStyle = 'rgba(240,223,184,0.86)'; g.fill();
+    g.strokeStyle = shadeBone; g.lineWidth = 2.5; g.stroke();
+    line(414, 207, 392, 234, 8); joint(392, 234, 5);
+    line(392, 234, 410, 258, 6); joint(410, 258, 4);
+    line(410, 258, 401, 282, 4); line(401, 282, 420, 286, 4);
+    for (let i = 0; i < 4; i++) { line(416 + i * 4, 285, 417 + i * 4, 293, 2.6); dot(417 + i * 4, 293, 1.6); }
+    line(432, 210, 446, 237, 6); joint(446, 237, 4);
+    line(446, 237, 438, 263, 4); line(438, 263, 452, 270, 3);
+    for (let i = 0; i < 3; i++) line(450 + i * 3, 269, 451 + i * 3, 278, 2.2);
+
+    // Cauda articulada: curta no bovino, longa e flexível no felino.
+    const tail = gato ? [[455, 178], [480, 165], [501, 145], [515, 122], [531, 107]] :
+      bovino ? [[455, 178], [466, 191], [472, 208], [478, 222], [485, 229]] :
+        [[455, 178], [472, 172], [489, 166], [501, 157], [511, 149]];
+    for (let i = 0; i < tail.length - 1; i++) {
+      line(tail[i][0], tail[i][1], tail[i + 1][0], tail[i + 1][1], Math.max(2, 4 - i * 0.4));
+      joint(tail[i + 1][0], tail[i + 1][1], Math.max(1.5, 3 - i * 0.35));
+    }
+
+    const markers = marcadoresOssosVet(item);
+    markers.forEach(([mx, my], i) => {
+      const active = item.highlightBone === i;
+      g.beginPath(); g.arc(mx, my, active ? 12 : 9, 0, Math.PI * 2);
+      g.fillStyle = active ? '#d76c42' : '#0b6076'; g.fill();
+      g.strokeStyle = '#fffaf0'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#fff'; g.font = 'bold 10px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(String(i + 1), mx, my + 0.5);
+    });
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = '#6f6658'; g.font = '11px Arial, sans-serif'; g.textAlign = 'right';
+    g.fillText('Ilustração anatômica educativa · não representa uma fotografia de espécime real', w - 24, h - 22);
+  }
+  function desenharAnimalVet(canvas, item) {
+    const g = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = '#f1ede2'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#e6dfd0'; g.fillRect(18, 18, w - 36, h - 36);
+    const coruja = item.variant.indexOf('coruja') >= 0;
+    const raposa = item.variant.indexOf('raposa') >= 0;
+    const coelho = item.variant.indexOf('coelho') >= 0;
+    const fur = coruja ? '#9a6337' : raposa ? '#bd6031' : coelho ? '#99928a' : '#9a7952';
+    const pale = coruja ? '#e5d5b5' : raposa ? '#f1d6b3' : coelho ? '#e7e0d4' : '#d8c29a';
+    g.fillStyle = '#8d806c'; g.font = 'bold 17px Arial, sans-serif'; g.textAlign = 'left';
+    g.fillText('ANIMAL EMPALHADO · MODELO DIDÁTICO', 32, 48);
+    g.fillStyle = '#6f6658'; g.font = '13px Arial, sans-serif'; g.fillText(item.especie || 'Espécime didático', 32, 70);
+    g.fillStyle = '#725337'; g.fillRect(177, 298, 286, 15);
+    g.fillStyle = '#9b754a'; g.fillRect(193, 288, 254, 10);
+    if (coruja) {
+      g.fillStyle = fur; g.beginPath(); g.ellipse(320, 207, 72, 94, 0, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.moveTo(260, 145); g.lineTo(269, 88); g.lineTo(300, 137); g.fill();
+      g.beginPath(); g.moveTo(340, 137); g.lineTo(371, 88); g.lineTo(380, 145); g.fill();
+      g.fillStyle = pale; g.beginPath(); g.ellipse(300, 154, 34, 37, 0, 0, Math.PI * 2); g.ellipse(340, 154, 34, 37, 0, 0, Math.PI * 2); g.fill();
+      for (const x of [300, 340]) { g.beginPath(); g.arc(x, 153, 12, 0, Math.PI * 2); g.fillStyle = '#d6ad43'; g.fill(); g.beginPath(); g.arc(x, 153, 5, 0, Math.PI * 2); g.fillStyle = '#28251f'; g.fill(); }
+      g.fillStyle = '#d38f35'; g.beginPath(); g.moveTo(320, 168); g.lineTo(308, 184); g.lineTo(332, 184); g.closePath(); g.fill();
+      for (const x of [306, 320, 334]) { g.strokeStyle = pale; g.lineWidth = 5; g.beginPath(); g.moveTo(x, 260); g.lineTo(x - 5, 282); g.stroke(); }
+    } else {
+      g.fillStyle = fur; g.beginPath(); g.ellipse(311, 205, 112, 64, -0.05, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(407, 174, 53, 44, -0.3, 0, Math.PI * 2); g.fill();
+      if (coelho) {
+        g.fillStyle = fur; g.beginPath(); g.ellipse(388, 112, 13, 43, -0.2, 0, Math.PI * 2); g.ellipse(421, 109, 13, 46, 0.18, 0, Math.PI * 2); g.fill();
+        g.fillStyle = pale; g.beginPath(); g.ellipse(388, 111, 5, 31, -0.2, 0, Math.PI * 2); g.ellipse(421, 108, 5, 34, 0.18, 0, Math.PI * 2); g.fill();
+      } else {
+        g.beginPath(); g.moveTo(379, 142); g.lineTo(387, 92); g.lineTo(414, 139); g.fill();
+        g.beginPath(); g.moveTo(421, 139); g.lineTo(459, 103); g.lineTo(451, 156); g.fill();
+      }
+      g.fillStyle = pale; g.beginPath(); g.ellipse(435, 185, 29, 15, -0.18, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#2c2922'; g.beginPath(); g.arc(417, 163, 4, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(456, 178, 5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = pale; g.beginPath(); g.ellipse(coelho ? 199 : 227, 197, coelho ? 16 : 50, coelho ? 16 : 25, 0.5, 0, Math.PI * 2); g.fill();
+      for (const x of [255, 282, 350, 377]) { g.strokeStyle = fur; g.lineWidth = 13; g.beginPath(); g.moveTo(x, 236); g.lineTo(x - 4, 286); g.stroke(); }
+    }
+    g.fillStyle = '#6f6658'; g.font = '12px Arial, sans-serif';
+    const nota = coruja ? 'Modelo de ave taxidermizada para estudo de plumagem e morfologia.' :
+      raposa ? 'Modelo de mamífero para observar crânio, pelagem, patas e adaptação ao ambiente.' :
+        'Modelo de mamífero para observar a forma corporal e as adaptações das patas.';
+    g.fillText(nota, 32, 345);
+    g.fillText('Peça demonstrativa; não é um animal vivo nem uma fotografia de espécime real.', 32, 365);
+  }
+  function abrirModeloVeterinario(game, item) {
+    const panel = document.getElementById('vetAnatomyPanel');
+    const canvas = document.getElementById('vetAnatomyCanvas');
+    const title = document.getElementById('vetAnatomyTitle');
+    const description = document.getElementById('vetAnatomyDescription');
+    const legendTitle = document.getElementById('vetAnatomyLegendTitle');
+    const list = document.getElementById('vetAnatomyList');
+    const close = document.getElementById('vetAnatomyClose');
+    if (!panel || !canvas || !title || !description || !legendTitle || !list || !close) throw new Error('Painel anatômico veterinário incompleto.');
+    const stuffed = item.variant.indexOf('taxidermia-') === 0;
+    title.textContent = item.titulo;
+    description.textContent = item.texto;
+    canvas.setAttribute('aria-label', 'Ilustração educativa do modelo: ' + item.titulo);
+    if (stuffed) {
+      desenharAnimalVet(canvas, item);
+      canvas.onclick = null;
+      legendTitle.textContent = 'Identificação do modelo';
+      list.innerHTML = '';
+      for (const [label, value] of [['Espécie', item.especie], ['Observação', item.texto], ['Uso didático', 'A peça permite observar características externas sem dissecar ou manipular um animal vivo.']]) {
+        const row = document.createElement('li'), strong = document.createElement('strong'), span = document.createElement('span');
+        strong.textContent = label; span.textContent = value; row.append(strong, span); list.appendChild(row);
+      }
+    } else {
+      desenharEsqueletoVet(canvas, item);
+      legendTitle.textContent = 'Ossos identificados';
+      list.innerHTML = '';
+      const bones = item.bones || OSSOS_CANINO;
+      const selecionarOsso = (index) => {
+        item.highlightBone = index;
+        desenharEsqueletoVet(canvas, item);
+        Array.from(list.children).forEach((row, i) => {
+          row.classList.toggle('is-highlighted', i === index);
+          row.setAttribute('aria-pressed', i === index ? 'true' : 'false');
+        });
+      };
+      bones.forEach((osso, i) => {
+        const row = document.createElement('li'), strong = document.createElement('strong'), span = document.createElement('span');
+        strong.textContent = osso.nome; span.textContent = osso.detalhe;
+        row.tabIndex = 0;
+        row.setAttribute('role', 'button');
+        row.setAttribute('aria-pressed', item.highlightBone === i ? 'true' : 'false');
+        if (item.highlightBone === i) row.classList.add('is-highlighted');
+        row.onclick = () => selecionarOsso(i);
+        row.onkeydown = (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selecionarOsso(i); }
+        };
+        row.append(strong, span); list.appendChild(row);
+      });
+      canvas.onclick = (ev) => {
+        const bounds = canvas.getBoundingClientRect();
+        const cx = (ev.clientX - bounds.left) * canvas.width / bounds.width;
+        const cy = (ev.clientY - bounds.top) * canvas.height / bounds.height;
+        const marker = marcadoresOssosVet(item).reduce((nearest, point, index) => {
+          const d = Math.hypot(point[0] - cx, point[1] - cy);
+          return d < nearest.d ? { index, d } : nearest;
+        }, { index: -1, d: 18 });
+        if (marker.index >= 0) {
+          selecionarOsso(marker.index);
+          list.children[marker.index].scrollIntoView({ block: 'nearest' });
+        }
+      };
+    }
+    close.onclick = () => fecharModeloVeterinario(game);
+    game.locked = true;
+    panel.classList.add('is-open');
+    if (DL.sfx) DL.sfx.blip();
+  }
+  function fecharModeloVeterinario(game) {
+    const panel = document.getElementById('vetAnatomyPanel');
+    if (panel) panel.classList.remove('is-open');
+    if (game) game.locked = false;
+  }
   function itens5() {
     const out = [
       painel('n', T, T, 17 * T, pintarFundo5),
       painel('o', T, T, 9 * T, pintarLado5),
     ];
+    const ossosBovino = OSSOS_CANINO.map((osso, i) => ({
+      nome: i === 0 ? 'Crânio bovino' : i === 1 ? 'Mandíbula' : osso.nome,
+      detalhe: i === 0 ? 'O crânio protege o encéfalo; os chifres se apoiam nos processos ósseos frontais.' :
+        i === 7 ? 'As costelas bovinas formam a caixa torácica e se articulam às vértebras torácicas.' :
+          i === 12 ? 'O fêmur conecta a pelve ao joelho e sustenta parte do peso corporal.' : osso.detalhe,
+    }));
     const bancadas = [
       { id: 'A', tx: 3, specimens: [
-        ['cranio', 2, 'Crânio canino', 'Observe as órbitas e a caixa craniana. A anatomia do crânio ajuda a comparar estruturas entre espécies.'],
-        ['vertebras', 4, 'Vértebras', 'As vértebras formam a coluna e protegem a medula espinhal; entre elas ficam os discos intervertebrais.'],
-        ['femur', 5, 'Fêmur', 'O fêmur é um osso longo que sustenta o peso e participa dos movimentos dos membros posteriores.'],
+        { variant: 'esqueleto-canino', y: 1.7, titulo: 'Esqueleto de cão', especie: 'Cão doméstico', texto: 'Modelo anatômico de um cão em vista lateral. Os números na ilustração correspondem à lista de ossos; selecione também um osso exposto para destacar sua região.', bones: OSSOS_CANINO },
+        { variant: 'cranio-canino', y: 2.95, titulo: 'Crânio canino', especie: 'Cão doméstico', texto: 'Observe a caixa craniana, as órbitas, a mandíbula e o focinho. O formato dos dentes está relacionado à alimentação da espécie.', bones: OSSOS_CANINO, highlightBone: 0 },
+        { variant: 'femur', y: 4.15, titulo: 'Fêmur canino', especie: 'Cão doméstico', texto: 'Osso longo da coxa, entre a articulação do quadril e o joelho. Trabalha com músculos e articulações durante a locomoção.', bones: OSSOS_CANINO, highlightBone: 12 },
+        { variant: 'taxidermia-raposa', y: 5.35, titulo: 'Raposa empalhada', especie: 'Raposa · modelo taxidermizado', texto: 'A peça didática permite observar a forma do crânio, a pelagem e a estrutura das patas de um mamífero.', stuffed: true },
       ] },
       { id: 'B', tx: 8, specimens: [
-        ['costelas', 2, 'Caixa torácica', 'As costelas protegem órgãos como o coração e os pulmões. Compare a curvatura e a articulação com a coluna.'],
-        ['pelve', 4, 'Pelve', 'A pelve conecta a coluna aos membros posteriores e transmite forças durante a locomoção.'],
-        ['esqueleto', 5, 'Modelo de esqueleto animal', 'Este modelo reúne crânio, coluna e membros. Observe como as articulações permitem diferentes movimentos.'],
+        { variant: 'esqueleto-bovino', y: 1.7, titulo: 'Esqueleto bovino', especie: 'Bovino', texto: 'Modelo anatômico bovino em vista lateral. A lista identifica os principais ossos do esqueleto e suas funções.', bones: ossosBovino },
+        { variant: 'cranio-bovino', y: 2.95, titulo: 'Crânio bovino', especie: 'Bovino', texto: 'Compare o crânio bovino com o canino: a forma do focinho, da dentição e dos processos frontais varia entre espécies.', bones: ossosBovino, highlightBone: 0 },
+        { variant: 'costelas', y: 4.15, titulo: 'Costelas bovinas', especie: 'Bovino', texto: 'As costelas articulam-se com as vértebras torácicas, formando a caixa que protege coração e pulmões.', bones: ossosBovino, highlightBone: 7 },
+        { variant: 'taxidermia-coruja', y: 5.35, titulo: 'Coruja empalhada', especie: 'Coruja · modelo taxidermizado', texto: 'Modelo de ave para observar o formato das asas, a plumagem, os olhos voltados para a frente e as patas.', stuffed: true },
       ] },
       { id: 'C', tx: 13, specimens: [
-        ['cranio-bovino', 2, 'Crânio bovino', 'Compare o formato deste crânio com o canino: dentes, focinho e outras estruturas variam conforme a espécie.'],
-        ['ossos-asa', 4, 'Ossos do membro', 'Os ossos do membro se articulam para dar sustentação e mobilidade; modelos ajudam a estudar sua relação.'],
-        ['coluna', 5, 'Segmento de coluna', 'As vértebras variam ao longo da coluna e se articulam para equilibrar flexibilidade e proteção.'],
+        { variant: 'esqueleto-felino', y: 1.7, titulo: 'Esqueleto de gato', especie: 'Gato doméstico', texto: 'Modelo de esqueleto felino em vista lateral. Compare a coluna flexível, os membros e as patas com os demais modelos.', bones: OSSOS_CANINO },
+        { variant: 'cranio-felino', y: 2.95, titulo: 'Crânio felino', especie: 'Gato doméstico', texto: 'Observe as órbitas, o focinho curto e a mandíbula. A dentição dos felinos é adaptada para cortar e prender alimento.', bones: OSSOS_CANINO, highlightBone: 0 },
+        { variant: 'pelve', y: 4.15, titulo: 'Pelve e membro posterior', especie: 'Modelo comparativo', texto: 'A pelve liga os membros posteriores à coluna. A articulação do quadril permite movimentos amplos do membro.', bones: OSSOS_CANINO, highlightBone: 11 },
+        { variant: 'taxidermia-coelho', y: 5.35, titulo: 'Coelho empalhado', especie: 'Coelho · modelo taxidermizado', texto: 'Modelo de mamífero para observar as proporções corporais, as patas e características externas da espécie.', stuffed: true },
       ] },
     ];
     bancadas.forEach((b) => {
       const host = 'VET-BANCADA-' + b.id;
       out.push({ id: host, kind: 'table', variant: 'vet', tx: b.tx, ty: 1, tw: 2, th: 5,
         solid: true, drawIso: desenharBancadaVet, isoH: 28 });
-      for (const [variant, y, titulo, texto] of b.specimens) {
-        out.push(Object.assign(sobre(host, 'modelo-veterinario', b.tx + 0.5, y, {
-          variant, titulo, drawIso: desenharModeloVet, isoH: 34,
-        }), ver('Examinar ' + titulo.toLowerCase(), texto), ponto((b.tx + 0.5) * T + 8, y * T + 8)));
+      for (const specimen of b.specimens) {
+        const tx = b.tx + 0.5;
+        out.push(Object.assign(sobre(host, 'modelo-veterinario', tx, specimen.y, Object.assign({}, specimen, {
+          drawIso: desenharModeloVet, isoH: 34,
+        })), ver('Examinar ' + specimen.titulo.toLowerCase(), specimen.texto), ponto(tx * T + 8, specimen.y * T + 8)));
       }
       for (const y of [2, 4, 6]) {
         out.push(banco(b.tx - 1, y, 'L'));
@@ -2092,6 +2499,8 @@
   const tiles3 = [rep('#', S3.W), ...Array(8).fill('#' + rep('3', S3.W - 2) + '#'), rep('#', S3.porta) + 'o' + rep('#', S3.W - S3.porta - 1)];
   const tiles4 = [rep('#', S4.W), ...Array(8).fill('#' + rep('4', S4.W - 2) + '#'), rep('#', S4.porta) + 'o' + rep('#', S4.W - S4.porta - 1)];
   const tiles5 = [rep('#', S5.W), ...Array(8).fill('#' + rep('7', S5.W - 2) + '#'), rep('#', S5.porta) + 'o' + rep('#', S5.W - S5.porta - 1)];
+  const tilesCitologia = [rep('#', SC.W), ...Array.from({ length: SC.H - 2 }, (_, i) =>
+    (i + 1 === SC.porta ? 'o' : '#') + rep('8', SC.W - 2) + '#'), rep('#', SC.W)];
   const tiles7 = [rep('#', S7.W), ...Array.from({ length: S7.H - 2 }, (_, i) =>
     (i + 1 === S7.porta ? 'o' : '#') + rep('5', S7.W - 2) + '#'), rep('#', S7.W)];
   const tiles9 = [rep('#', S9.W), ...Array.from({ length: S9.H - 2 }, (_, i) =>
@@ -2127,7 +2536,7 @@
       rooms: [Object.assign({ style: { wall: 'sala' + n, wallColor: o.cor, light: 'bright' } }, o.area)],
       spawn: o.spawn,
       spawnDir: o.dir,
-      portals: [{ tx: o.porta[0], ty: o.porta[1], to: 'faculdade', spawn: o.volta || F.VOLTA[n] }],
+      portals: [{ tx: o.porta[0], ty: o.porta[1], to: o.voltaMapa || 'faculdade', spawn: o.volta || F.VOLTA[n] }],
       camera: { tilesWide: 20, minTilesHigh: 9, pixelH: 480, minS: 2 },
       enter(game) {
         F.prepararSalas(game);
@@ -2144,12 +2553,13 @@
           }
         }
         game.toast(nome);
-        DL.FacAlunos.iniciar(game, 'sala' + n);
+        DL.FacAlunos.iniciar(game, o.cena || 'sala' + n);
       },
       leave(game) {
         F.esconderMissao(false);
         fecharProjecaoDataLab();
         fecharMicroscopio(game);
+        fecharModeloVeterinario(game);
         fecharEquipamentoEngenharia(game);
         fecharAtividade(game);
         fecharComputadorCoordenacao(game);
@@ -2175,6 +2585,11 @@
         const mp = document.getElementById('microscopePanel');
         if (mp && mp.classList.contains('is-open')) {
           if (ev.key === 'Escape') { fecharMicroscopio(game); ev.preventDefault(); }
+          return true;
+        }
+        const vp = document.getElementById('vetAnatomyPanel');
+        if (vp && vp.classList.contains('is-open')) {
+          if (ev.key === 'Escape') { fecharModeloVeterinario(game); ev.preventDefault(); }
           return true;
         }
         const ep = document.getElementById('engEquipmentPanel');
@@ -2225,6 +2640,7 @@
           return game.toast('Você tomou um cafezinho. Bom trabalho!', 'ok');
         }
         if (e.kind === 'microscopio') return abrirMicroscopio(game, e);
+        if (e.kind === 'modelo-veterinario') return abrirModeloVeterinario(game, e);
         if (e.kind === 'equipamento-engenharia') return abrirEquipamentoEngenharia(game, e);
         if (e.kind === 'atividade-aula') {
           if (DL.sfx) DL.sfx.blip();
@@ -2239,6 +2655,10 @@
   sala(3, { tiles: tiles3, itens: itens3, cor: '#bb7655', area: { x: 1, y: 1, w: 16, h: 8 }, spawn: [S3.porta, 7], dir: 'up', porta: [S3.porta, 9] });
   sala(4, { tiles: tiles4, itens: itens4, cor: '#cdd2ce', area: { x: 1, y: 1, w: 16, h: 8 }, spawn: [S4.porta, 7], dir: 'up', porta: [S4.porta, 9] });
   sala(5, { tiles: tiles5, itens: itens5, cor: '#e5e9e6', area: { x: 1, y: 1, w: 16, h: 8 }, spawn: [S5.porta, 7], dir: 'up', porta: [S5.porta, 9] });
+  sala(3, { id: 'faculdade-sala3-citologia', nome: 'Sala 3 · Aula prática de Citologia Clínica',
+    tiles: tilesCitologia, itens: itensCitologia, cor: '#f0c4bd', area: { x: 1, y: 1, w: 16, h: 8 },
+    spawn: [2, SC.porta], dir: 'right', porta: [0, SC.porta], voltaMapa: 'faculdade', volta: [15, 11],
+    rotuloSaida: 'Voltar ao corredor junto à Sala 5', cena: 'sala3citologia' });
   sala(7, { tiles: tiles7, itens: itens7, cor: '#f3f4f2', area: { x: 1, y: 1, w: 16, h: 8 },
     spawn: [2, 3], dir: 'left', porta: [1, 3] });
   sala(9, { id: 'faculdade-coordenacao', nome: 'Sala da Coordenação', tiles: tiles9, itens: itensCoordenacao,

@@ -196,6 +196,26 @@
     </div>
   </div>
 
+  <div id="vetAnatomyPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="vetAnatomyTitle">
+    <section class="panel__box vet-anatomy">
+      <header class="panel__head">
+        <div>
+          <strong id="vetAnatomyTitle">Modelo anatômico veterinário</strong>
+          <p id="vetAnatomyDescription"></p>
+        </div>
+        <button id="vetAnatomyClose" class="btn btn--ghost" type="button">Fechar <kbd>Esc</kbd></button>
+      </header>
+      <div class="vet-anatomy__body">
+        <canvas id="vetAnatomyCanvas" width="640" height="400" role="img" aria-label="Ilustração anatômica do modelo selecionado"></canvas>
+        <section class="vet-anatomy__legend" aria-label="Identificação dos ossos e informações do espécime">
+          <h3 id="vetAnatomyLegendTitle">Ossos identificados</h3>
+          <ol id="vetAnatomyList"></ol>
+          <small>Ilustração educativa original; modelos e informações para estudo, não diagnóstico.</small>
+        </section>
+      </div>
+    </section>
+  </div>
+
   <div id="engEquipmentPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="engEquipmentTitle" aria-describedby="engEquipmentInfo">
     <section class="panel__box eng-equipment">
       <header class="panel__head">
