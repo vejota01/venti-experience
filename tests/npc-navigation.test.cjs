@@ -167,5 +167,29 @@ console.log('14. personagem que aparece (hidden → visível) no mesmo quadro j�
   nav.begin(1 / 60); d.hidden = false; // apareceu na porta depois do begin
   nav.move(a, P(5, 1), 60); ok(nav._pen(a.x, a.y, d) === 0, 'não entrou no recém-aparecido'); }
 
+console.log('15. contato sem espaço: bots aguardam sem girar nem tremer e retomam quando libera');
+for (const vertical of [true, false]) {
+  const sc = scene(vertical ? ['###', '#.#', '#.#', '#.#', '#.#', '#.#', '###'] : ['#########', '#.......#', '#########']);
+  const nav = new DL.NpcNavigation(sc);
+  const a = add(sc, new Actor(P(1, 1).x, P(1, 1).y));
+  const goal = vertical ? P(1, 5) : P(7, 1);
+  const b = add(sc, new Actor(goal.x, goal.y));
+  let turns = 0, travel = 0, overlap = false, lastDir = a.dir;
+  for (let f = 0; f < 1200; f++) {
+    nav.begin(1 / 60);
+    const x = a.x, y = a.y;
+    nav.move(a, goal, 30); nav.move(b, P(1, 1), 30);
+    overlap ||= Math.abs(a.x - b.x) < 10 && Math.abs(a.y - b.y) < 6;
+    if (f > 300) { travel += Math.hypot(a.x - x, a.y - y); if (a.dir !== lastDir) turns++; }
+    lastDir = a.dir;
+  }
+  ok(turns === 0, 'orientação estável no contato: ' + turns + ' giros');
+  ok(travel < 0.1, 'espera sem tremedeira: ' + travel.toFixed(3) + ' px');
+  ok(!overlap, 'contato não sobrepõe personagens');
+  b.hidden = true;
+  const result = sim(sc, nav, [{ a, goal, speed: 30 }], 900);
+  ok(result.st.get(a) === 'arrived', 'retoma quando o caminho libera');
+}
+
 console.log(`\n${passes} ok, ${fails} falhas`);
 process.exit(fails ? 1 : 0);

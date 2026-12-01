@@ -239,7 +239,7 @@
       return !sb || this._s(a).id > sb.id;
     }
     info(a) { const s = this.st.get(a); return s ? { status: s.status, goal: s.goal && { x: s.goal.x, y: s.goal.y, adjusted: s.goal.adjusted }, path: s.path ? s.path.slice(s.pi) : [], blockedFor: s.stuckT } : null; }
-    stop(a) { const s = this.st.get(a); if (s) { s.path = null; s.refuge = null; s.stuckT = 0; } a.moving = false; }
+    stop(a) { const s = this.st.get(a); if (s) { s.path = null; s.refuge = null; s.contactMotion = null; s.contactWait = 0; s.contactHold = null; s.stuckT = 0; } a.moving = false; }
     forget(a) { this.st.delete(a); this.prev.delete(a); a.moving = false; }
 
     _regionOf(a) {
@@ -399,7 +399,14 @@
       else if (dx && this._sweep(a, dx, 0) && !this._dynFree(a, a.x + dx, a.y)) a.x += dx;
       else if (dy && this._sweep(a, 0, dy) && !this._dynFree(a, a.x, a.y + dy)) a.y += dy;
       const mx = a.x - ox, my = a.y - oy, m = Math.hypot(mx, my);
-      if (m > 0.01) { a.dist = (a.dist || 0) + m; a.dir = dirOf(mx, my); }
+      if (m > 0.01) a.dist = (a.dist || 0) + m;
+      if (m > 0.08) {
+        const next = dirOf(mx, my);
+        const state = this._s(a);
+        if (next === a.dir) state.faceCandidate = null;
+        else if (state.faceCandidate !== next) { state.faceCandidate = next; state.faceSince = this.now; }
+        else if (this.now - state.faceSince >= 0.16) { a.dir = next; state.faceCandidate = null; }
+      }
       a.moving = m > 0.05;
       return m;
     }
@@ -454,7 +461,7 @@
         const g = this._resolveGoal(target.x, target.y);
         const sameTile = s.goal && g && g.idx === s.goal.idx && s.goalGen === this.gen;
         s.tx = target.x; s.ty = target.y; s.goalGen = this.gen;
-        if (!sameTile) { s.want = true; s.unreachUntil = 0; s.refuge = null; s.stuckT = 0; }
+        if (!sameTile) { s.want = true; s.unreachUntil = 0; s.refuge = null; s.contactMotion = null; s.contactWait = 0; s.contactHold = null; s.stuckT = 0; }
         else if (s.path && s.pathGoal === s.goal && s.path.length) { s.path[s.path.length - 1] = { x: g.x, y: g.y }; s.pathGoal = g; }
         s.goal = g;
       }
@@ -526,6 +533,25 @@
         }
         if (!ok) { mx = 0; my = 0; }
       }
+      const nearContact = blocker || this._near(a, wp);
+      if (s.contactHold) {
+        const h = s.contactHold;
+        const moved = h.actor.hidden || Math.hypot(h.actor.x - h.x, h.actor.y - h.y) >= 2;
+        const newPath = Math.hypot(wp.x - h.wx, wp.y - h.wy) >= 4 && !this._dynFree(a, a.x + mx, a.y + my) && this._sweep(a, mx, my);
+        if (moved || newPath || !nearContact) s.contactHold = null;
+        else { mx = 0; my = 0; }
+      }
+      if (nearContact && !s.contactHold) {
+        if (this.now < (s.contactWait || 0)) { mx = 0; my = 0; }
+        else if (s.contactMotion && this.now - s.contactMotion.t < 0.5 &&
+          mx * s.contactMotion.x + my * s.contactMotion.y < -0.01) {
+          // As duas decisões se anulam: mantém a posição e deixa o A* escolher um desvio.
+          mx = 0; my = 0; s.contactWait = this.now + 0.35; s.contactMotion = null; s.want = true;
+          s.contactHold = { actor: nearContact, x: nearContact.x, y: nearContact.y, wx: wp.x, wy: wp.y };
+        } else if (Math.hypot(mx, my) > 0.05) {
+          s.contactMotion = { x: mx, y: my, t: this.now };
+        }
+      } else if (!nearContact) { s.contactMotion = null; s.contactWait = 0; s.contactHold = null; }
       if (mx || my) this._step(a, mx, my); else a.moving = false;
 
       // progresso = quanto chegou mais perto do ponto da rota (andar de lado/oscilar não conta)
