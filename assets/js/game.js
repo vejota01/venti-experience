@@ -396,6 +396,9 @@
         if (f.id && f.t >= FADE) { this.fade = { t: 0 }; return this.loadMap(f.id, f.spawn); }
         if (!f.id && f.t >= FADE) this.fade = null;
       }
+      // (QR "Acesse o jogo") some durante a troca de mapa e volta sozinho no fim; só mexe no DOM quando muda
+      const fading = !!this.fade;
+      if (fading !== this._fadeOn) { this._fadeOn = fading; document.body.classList.toggle('map-fade', fading); }
       const p = this.player, sc = this.scene;
       // (zoom) um filme começou ou acabou, ou o menu abriu/fechou: refaz a escala (sem zoom no filme)
       if (DL.zoomAtivo && sc._zoomAtivo !== undefined && sc._zoomAtivo !== DL.zoomAtivo()) sc.resize();
