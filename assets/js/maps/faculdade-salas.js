@@ -402,27 +402,67 @@
     sombraParede(g, W, 0.2);
     forro(g, W);
     R(g, 0, ALT - 4, W, 4, '#e2e2e1'); R(g, 0, ALT - 1, W, 1, '#b9b9b8');
-    // o quadro claro comprido e a imagem projetada nele
-    const x0 = 58, w = 140, y0 = 8, h = 25;
-    R(g, x0 + 1, y0 + 1, w, h, 'rgba(0,0,0,0.12)');
-    R(g, x0, y0, w, h, '#dad6c8'); R(g, x0, y0, w, 1, '#e9e6da'); R(g, x0, y0 + h - 1, w, 1, '#bdb9ab');
-    const px = x0 + 40, pw = 62, py = y0 + 2, ph = 21;
-    for (let j = 0; j < ph; j++) R(g, px, py + j, pw, 1, j < 9 ? '#ebe9dd' : j < 14 ? '#e4e3d8' : '#dddccf');
-    // nuvens claras, o paredão azulado e o caminho iluminado
-    for (let i = 0; i < 90; i++) {
-      const a = hash(i * 17 + 3), b = hash(i * 23 + 9), dx = Math.floor(a * 30), dy = Math.floor(b * 9);
-      R(g, px + 8 + dx, py + 1 + dy, 4, 1, i % 3 ? '#f7f6ef' : '#d3d6cf');
-    }
-    for (let j = 0; j < 12; j++) { const l = 4 + Math.floor(5 * Math.sin((j / 11) * Math.PI)); R(g, px + 34 - (j >> 2), py + 3 + j, l, 1, j % 3 ? '#b9cfce' : '#a6c0c2'); }
-    for (let k = 0; k < 34; k++) R(g, px + 12 + k, py + 14 + Math.round(2 * Math.sin(k / 4)), 1, 1, '#ffffff');
-    R(g, px + 14, py + 17, 30, 1, '#f5f3ea');
-    R(g, px, py + ph - 1, pw, 1, '#b9bcb8'); for (let k = 0; k < 6; k++) R(g, px + 24 + k * 3, py + ph - 1, 2, 1, ['#6f9ccc', '#d6a75a', '#7fb88d'][k % 3]);
+    // A projeção é desenhada separadamente, preservando a resolução da captura oficial.
     // o quadro de avisos de acrílico, preso por 4 botões de metal
     const ax = 216, ay = 10;
     R(g, ax, ay, 24, 25, 'rgba(225,232,238,0.45)'); R(g, ax, ay, 24, 1, 'rgba(255,255,255,0.7)'); R(g, ax + 23, ay, 1, 25, 'rgba(70,76,84,0.45)'); R(g, ax, ay + 24, 24, 1, 'rgba(70,76,84,0.45)');
     for (const [dx, dy] of [[1, 1], [21, 1], [1, 22], [21, 22]]) R(g, ax + dx, ay + dy, 2, 2, '#6b7077');
     R(g, ax + 5, ay + 4, 8, 10, '#f3f3f1'); R(g, ax + 6, ay + 5, 6, 4, '#4e565f'); R(g, ax + 6, ay + 10, 5, 1, '#9aa0a6'); R(g, ax + 6, ay + 12, 4, 1, '#9aa0a6');
     R(g, ax + 15, ay + 5, 5, 7, '#e9e8e2');
+  }
+  // Captura local da landing oficial: a aula funciona mesmo sem conexão.
+  const PROJECAO_DATALAB = 'assets/img/datalab-landing.png';
+  let imagemDataLab = null, painelDataLab = null, jogoDataLab = null;
+  function projetarDataLab(g, sc) {
+    if (!imagemDataLab) {
+      imagemDataLab = new Image();
+      imagemDataLab.src = PROJECAO_DATALAB;
+    }
+    // A parede oeste usa coordenadas de altura; a tela mantém a proporção 16:9.
+    DL.isoKit.setMap(g, sc, [T + 0.1, 230, 37], [0, -1, 0], [0, 0, -1]);
+    R(g, -1, -1, 132, 34, '#d8d5c9');
+    R(g, 0, 0, 130, 32, '#111a29');
+    if (imagemDataLab.complete && imagemDataLab.naturalWidth) {
+      g.save();
+      g.imageSmoothingEnabled = true;
+      g.drawImage(imagemDataLab, 0, 0, imagemDataLab.naturalWidth, imagemDataLab.naturalHeight, 36.5, 0, 57, 32);
+      g.restore();
+    }
+    g.fillStyle = '#3dffa2'; g.font = 'bold 4px monospace';
+    g.fillText('DATALAB', 3, 7);
+    g.font = '2.2px monospace'; g.fillStyle = '#e6ecf5';
+    g.fillText('OPERE UM', 3, 12); g.fillText('DATACENTER', 3, 15);
+    g.fillStyle = '#808ba6'; g.fillText('Um rack de', 3, 20); g.fillText('cada vez.', 3, 23);
+    g.fillStyle = '#3dffa2'; g.font = '2px monospace';
+    g.fillText('datalab.app.br', 98, 8);
+    g.fillStyle = '#c3ccd9'; g.fillText('REDES', 98, 15); g.fillText('SERVIDORES', 98, 19); g.fillText('INCIDENTES', 98, 23);
+    // Brilho discreto do projetor, sem recompor texturas ou criar objetos por frame.
+    R(g, 0, 0, 130, 32, 'rgba(215,239,255,' + (0.035 + Math.sin(sc.t * 1.8) * 0.008) + ')');
+    return caixaTela(T, 100, T + 1, 230, 4, 38);
+  }
+  function fecharProjecaoDataLab() {
+    if (painelDataLab && painelDataLab.open) painelDataLab.close();
+    if (jogoDataLab) { jogoDataLab.locked = false; jogoDataLab = null; }
+  }
+  function abrirProjecaoDataLab(game) {
+    if (!painelDataLab) {
+      const estilo = document.createElement('style');
+      estilo.textContent = '.aula-datalab{box-sizing:border-box;width:min(1000px,94vw);max-height:92dvh;overflow:auto;padding:16px;border:1px solid #46506b;border-radius:10px;background:#0d1424;color:#e6ecf5;font:14px/1.5 monospace}.aula-datalab::backdrop{background:rgba(0,0,0,.78)}.aula-datalab header{display:flex;align-items:center;gap:12px;justify-content:space-between}.aula-datalab h2{margin:0;color:#3dffa2;font-size:18px}.aula-datalab img{display:block;width:100%;height:auto;margin:12px 0}.aula-datalab a{color:#3dffa2}.aula-datalab button{padding:9px 14px;cursor:pointer;color:#e6ecf5;background:#262f46;border:1px solid #808ba6;border-radius:5px}';
+      document.head.appendChild(estilo);
+      painelDataLab = document.createElement('dialog');
+      painelDataLab.className = 'aula-datalab';
+      painelDataLab.setAttribute('aria-labelledby', 'aulaDataLabTitulo');
+      painelDataLab.innerHTML = '<header><h2 id="aulaDataLabTitulo">Aula de ADS · DataLab</h2><button type="button" autofocus>Voltar à aula · Esc</button></header>' +
+        '<img src="' + PROJECAO_DATALAB + '" width="1280" height="720" alt="Landing oficial do DataLab: datacenter em pixel art, título verde e menu Jogar, Sobre o jogo, Como jogar e Créditos.">' +
+        '<p>O professor apresenta o DataLab: construa e opere um datacenter, configure redes e servidores e resolva incidentes.</p>' +
+        '<a href="https://www.datalab.app.br/" target="_blank" rel="noopener noreferrer">Visitar o site oficial do DataLab ↗</a>';
+      painelDataLab.querySelector('button').onclick = fecharProjecaoDataLab;
+      painelDataLab.addEventListener('cancel', (ev) => { ev.preventDefault(); fecharProjecaoDataLab(); });
+      painelDataLab.addEventListener('close', () => { if (jogoDataLab) { jogoDataLab.locked = false; jogoDataLab = null; } });
+      document.body.appendChild(painelDataLab);
+    }
+    jogoDataLab = game; game.locked = true; game.keys.clear();
+    painelDataLab.showModal();
   }
   // a porta de madeira escura com o visor comprido de vidro; em cima, a placa verde de saída
   function desenharPortaAds(g, sc, e) {
@@ -452,6 +492,7 @@
     out.push(painel('n', 2 * T, T, 2 * T, (g, W) => pintarFundo1(g, W, T)));
     out.push(painel('n', 2 * T, 3 * T, 8 * T, (g, W) => pintarFundo1(g, W, 3 * T)));
     out.push(painel('o', T, S1.y0 * T, S1.y1 * T, pintarEsquerda1));
+    out.push({ id: 'ADS-PROJECAO', kind: 'painel', wall: true, solid: false, tx: 1, ty: 8, isoH: 38, isoRect: [T, 100, T + 0.1, 230], drawIso: projetarDataLab, dica: 'Assistir à apresentação do DataLab', ponto: [T + 15, 10 * T] });
     FILEIRAS.forEach((y, k) => {
       out.push({ id: 'ADS-' + k, kind: 'table', variant: 'office', tx: 4, ty: y, tw: 4, drawIso: desenharMesaPreta, isoH: 20 });
       for (let x = 4; x <= 7; x++) { out.push(cadeira(x, y - 1, 'S')); out.push(cadeira(x, y + 1, 'N')); }
@@ -473,7 +514,6 @@
     }
     out.push(sobre('ADS-2', 'caixa-ads', 4, FILEIRAS[2], ponto(4 * T - 8, FILEIRAS[2] * T + 8)));
     out.push(sobre('ADS-4', 'copo', 6, FILEIRAS[4]));
-    out.push({ kind: 'ponto', solid: false, wall: true, tx: 1, ty: 8, drawIso: () => null, dica: 'Ver a projeção', texto: 'Projetado na parede: "Aula de hoje: lógica de programação".', ponto: [T + 10, 10 * T] });
     out.push({ kind: 'ponto', solid: false, wall: true, tx: 1, ty: 4, drawIso: () => null, dica: 'Ler os avisos', texto: 'Quadro de avisos da sala de ADS.', ponto: [T + 10, 4.5 * T] });
     out.push({ id: 'PORTA', kind: 'porta', sala: 1, tx: S1.porta, ty: 1, solid: false, drawIso: desenharPortaAds, isoRect: [S1.porta * T, T + 12, S1.porta * T + T, 2 * T], isoH: 48, to: 'faculdade', toSpawn: F.VOLTA[1], ponto: [S1.porta * T + 8, 2 * T + 8] });
     return out;
@@ -2108,6 +2148,7 @@
       },
       leave(game) {
         F.esconderMissao(false);
+        fecharProjecaoDataLab();
         fecharMicroscopio(game);
         fecharEquipamentoEngenharia(game);
         fecharAtividade(game);
@@ -2117,6 +2158,10 @@
         if (game) game.locked = false;
       },
       key(game, ev) {
+        if (painelDataLab && painelDataLab.open) {
+          if (ev.key === 'Escape') { fecharProjecaoDataLab(); ev.preventDefault(); }
+          return true;
+        }
         const cp = document.getElementById('coordComputerPanel');
         if (cp && cp.classList.contains('is-open')) {
           if (ev.key === 'Escape') { fecharComputadorCoordenacao(game); ev.preventDefault(); }
@@ -2157,6 +2202,7 @@
         if (tvFundo) desenharTelevisaoCoordenacao(g, sc, tvFundo);
       },
       useLabel: (game, e) => {
+        if (e.id === 'ADS-PROJECAO') return 'Assistir à apresentação do DataLab';
         if (e.id === 'PORTA') return o.rotuloSaida || 'Voltar ao corredor';
         if (e.id && (e.id.indexOf('COORD-NOTEBOOK-') === 0 || e.id.indexOf('COORD-DESKTOP-') === 0)) return 'Acessar NAV Aluno';
         if (e.kind === 'cafeteira-coord') return 'Tomar um cafezinho';
@@ -2168,6 +2214,7 @@
         return F.useLabel(game, e);
       },
       use(game, e) {
+        if (e.id === 'ADS-PROJECAO') return abrirProjecaoDataLab(game);
         if (e.id && (e.id.indexOf('COORD-NOTEBOOK-') === 0 || e.id.indexOf('COORD-DESKTOP-') === 0)) {
           if (DL.sfx) DL.sfx.blip();
           return abrirComputadorCoordenacao(game);

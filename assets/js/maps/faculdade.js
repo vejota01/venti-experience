@@ -1665,98 +1665,11 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Área de trabalho do notebook (VS Code, Terminal, Notas, Portal)     */
+  /* Notebook: a área de trabalho (janelas, VS Code, terminal…) fica em    */
+  /* assets/js/ui/notebook.js                                             */
   /* ------------------------------------------------------------------ */
-  const NB_NOTAS_KEY = 'venti_ads_notas_v1';
-  let nbWired = false, nbApp = 'code', nbCode = '// Aula de Lógica de Programação - ADS\nfunction saudacao(nome) {\n  return "Bem-vindo ao Lab ADS, " + nome + "!";\n}\n\nfor (let i = 1; i <= 3; i++) {\n  console.log(i + ".", saudacao("Serra Dourada"));\n}\n';
   function abrirNotebook(game) {
-    const panel = $('notebookPanel'), win = $('nbWin'), icons = $('nbIcons'), clk = $('nbClock');
-    if (!panel || !win) return;
-    if (clk) {
-      const d = new Date();
-      clk.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-    }
-    const render = () => {
-      icons.querySelectorAll('.nb__icon').forEach((b) => b.classList.toggle('is-on', b.dataset.app === nbApp));
-      if (nbApp === 'code') {
-        win.innerHTML =
-          '<div class="nb__whead"><b>VS Code · aula_logica.js</b><button id="nbRun" class="btn" type="button">▶ Executar</button></div>' +
-          '<div class="nb__wbody"><textarea id="nbCode" class="nb__code" spellcheck="false"></textarea>' +
-          '<div id="nbOut" class="nb__out">Clique em ▶ Executar para rodar o código.</div></div>';
-        const ta = $('nbCode'), out = $('nbOut');
-        ta.value = nbCode;
-        ta.oninput = () => { nbCode = ta.value; };
-        ta.onkeydown = (ev) => ev.stopPropagation();
-        $('nbRun').onclick = () => {
-          if (DL.sfx) DL.sfx.blip();
-          const logs = [];
-          try {
-            const fn = new Function('console', nbCode);
-            fn({ log: (...a) => logs.push(a.map((v) => (typeof v === 'object' ? JSON.stringify(v) : String(v))).join(' ')) });
-            out.style.color = '#7ee0a1';
-            out.textContent = logs.length ? logs.join('\n') : '(executado sem saída)';
-          } catch (err) {
-            out.style.color = '#ffb3bc';
-            out.textContent = 'Erro: ' + err.message;
-          }
-        };
-      } else if (nbApp === 'term') {
-        win.innerHTML =
-          '<div class="nb__whead"><b>Terminal · bash</b><span>student@ads-lab</span></div>' +
-          '<div class="nb__wbody"><div id="nbTermOut" class="nb__termout">Serra Dourada OS 2.4 LTS (ads-lab)\nDigite "help" para ver os comandos.\n</div>' +
-          '<label class="term__line"><span class="p">student@ads-lab:~$</span><input id="nbTermIn" type="text" autocomplete="off" spellcheck="false"></label></div>';
-        const out = $('nbTermOut'), inp = $('nbTermIn');
-        const cmds = {
-          help: 'Comandos: ls, whoami, cat notas.txt, ping, date, clear',
-          ls: 'aula_logica.js   notas.txt   projeto-venti/',
-          whoami: 'student (Curso: Análise e Desenv. de Sistemas)',
-          'cat notas.txt': 'Prova de Lógica na próxima semana · revisar laços e funções!',
-          ping: 'PING serradourada.edu.br: 64 bytes · time=8.4 ms (online)',
-          date: new Date().toLocaleString('pt-BR'),
-        };
-        inp.onkeydown = (ev) => {
-          ev.stopPropagation();
-          if (ev.key !== 'Enter') return;
-          const v = inp.value.trim();
-          inp.value = '';
-          if (v === 'clear') { out.textContent = ''; return; }
-          const resp = cmds[v] || (v ? 'bash: ' + v + ': comando não encontrado' : '');
-          out.textContent += '\n$ ' + v + (resp ? '\n' + resp : '');
-          out.scrollTop = out.scrollHeight;
-          if (DL.sfx) DL.sfx.blip();
-        };
-        setTimeout(() => inp.focus(), 20);
-      } else if (nbApp === 'notes') {
-        let saved = 'Anotações da Aula de ADS:\n- Lógica de programação com JS\n- Sala 1 · Laboratório de Informática\n- Lembrete: beber água no bebedouro do corredor!\n';
-        try { saved = localStorage.getItem(NB_NOTAS_KEY) || saved; } catch (_) {}
-        win.innerHTML =
-          '<div class="nb__whead"><b>Notas.txt</b><span>Salvo automaticamente</span></div>' +
-          '<div class="nb__wbody"><textarea id="nbNotes" class="nb__notes" spellcheck="false"></textarea></div>';
-        const ta = $('nbNotes');
-        ta.value = saved;
-        ta.oninput = () => { try { localStorage.setItem(NB_NOTAS_KEY, ta.value); } catch (_) {} };
-        ta.onkeydown = (ev) => ev.stopPropagation();
-      } else {
-        win.innerHTML =
-          '<div class="nb__whead"><b>Portal ADS · Intranet</b><span>Canaã dos Carajás</span></div>' +
-          '<div class="nb__wbody"><div class="nb__cards">' +
-          '<div class="nb__card"><b>Aula Atual</b><p>Lógica de Programação · Sala 1 (ADS)</p></div>' +
-          '<div class="nb__card"><b>Próxima Aula</b><p>Banco de Dados · 20:40</p></div>' +
-          '<div class="nb__card"><b>Wi-Fi do Campus</b><p>SerraDourada-5G · Sinal Excelente</p></div>' +
-          '<div class="nb__card"><b>Projeto em Destaque</b><p>Venti Experience · Mapa Interativo</p></div>' +
-          '</div></div>';
-      }
-    };
-    if (!nbWired) {
-      nbWired = true;
-      icons.querySelectorAll('.nb__icon').forEach((b) => {
-        b.onclick = () => { nbApp = b.dataset.app; if (DL.sfx) DL.sfx.blip(); render(); };
-      });
-      $('nbClose').onclick = () => { panel.classList.remove('is-open'); game.locked = false; };
-    }
-    render();
-    game.locked = true;
-    panel.classList.add('is-open');
+    if (DL.Notebook) DL.Notebook.abrir(game);
   }
 
   /* ------------------------------------------------------------------ */
@@ -2274,7 +2187,8 @@
     leave(game) {
       esconderMissao(false);
       if (DL.Violao) DL.Violao.fechar();
-      for (const id of ['quadroPanel', 'notebookPanel']) { const el = $(id); if (el) el.classList.remove('is-open'); }
+      const qp = $('quadroPanel'); if (qp) qp.classList.remove('is-open');
+      if (DL.Notebook) DL.Notebook.fechar();
       if (game) game.locked = false;
     },
     key(game, ev) {

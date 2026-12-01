@@ -1,6 +1,6 @@
 # Créditos e licenças
 
-Tudo o que aparece e toca no jogo é feito **por código, dentro do próprio repositório**:
+A arte e o áudio do jogo são feitos **por código, dentro do próprio repositório**, exceto a captura da landing oficial do DataLab usada na aula de ADS:
 pixel art desenhada em canvas (`assets/js/maps/*.js`, `assets/js/ui/menu.js`) e som gerado com Web Audio
 (`assets/js/maps/lago-som.js`). O jogo não baixa nada da internet para rodar.
 
@@ -19,6 +19,7 @@ Só vale material de licença livre (CC0, CC-BY ou parecida). CC-BY exige o nome
 ## Código de origem
 
 - O motor (`assets/js/engine/`) foi copiado e enxugado do projeto DataLab, do mesmo autor.
+- `assets/img/datalab-landing.png`: captura da [landing oficial do DataLab](https://www.datalab.app.br/), do mesmo autor, para a projeção e a apresentação ampliada da sala de ADS. A captura é local; a apresentação não depende de acesso à internet.
 - A rua da Serra Dourada (`assets/js/maps/rua.js`) segue o estilo da rua do DataLab original
   (`referencia/17-datalab-original-rua.png`), redesenhada e espelhada; o código é novo.
 

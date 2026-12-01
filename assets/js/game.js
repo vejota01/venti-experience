@@ -223,10 +223,10 @@
           const dy = (-11 + (p.moving ? Math.sin(p.dist * 0.5) * 0.7 : 0)) * (1 - lift) + (-21) * lift;
           const hx = Math.round(px + dx), hy = Math.round(py + dy);
           const bites = Math.max(1, held.bites || 3);
-          if (held.id === 'caldo') {
+          if (held.id === 'caldo' || held.id === 'suco' || held.id === 'acai') {
             const h = bites + 2;
             g.fillStyle = '#d9f0ff'; g.fillRect(hx, hy - 3, 3, 5);
-            g.fillStyle = '#7ec850'; g.fillRect(hx, hy + 2 - h, 3, h);
+            g.fillStyle = held.id === 'acai' ? '#7c3aed' : held.id === 'suco' ? '#f59e0b' : '#7ec850'; g.fillRect(hx, hy + 2 - h, 3, h);
             g.fillStyle = '#ffffff'; g.fillRect(hx + 1, hy - 5, 1, 2);
           } else if (held.id === 'coxinha') {
             const w = bites >= 2 ? 3 : 2, h = bites >= 3 ? 3 : 2;
@@ -259,7 +259,7 @@
       if (!el) return;
       if (!this.held) { el.hidden = true; el.textContent = ''; return; }
       el.hidden = false;
-      const verbo = this.held.id === 'caldo' ? 'Beber' : 'Comer';
+      const verbo = (this.held.id === 'caldo' || this.held.id === 'suco') ? 'Beber' : 'Comer';
       el.innerHTML = 'Na mão: <b>' + this.held.nome + '</b> · <kbd>F</kbd> ' + verbo;
     },
     giveSnack(id, nome) {
@@ -348,12 +348,17 @@
     sit(e) {
       const p = this.player;
       if (!p || !e) return;
-      if (!p.sitting) p._antesSentar = { x: p.x, y: p.y, dir: p.dir };
       const DIR = { S: [0, 1, 'down'], N: [0, -1, 'up'], L: [1, 0, 'right'], O: [-1, 0, 'left'] };
       const d = DIR[e.face] || [0, 0, p.dir];
       const tuck = e.tuck || 0;
-      p.x = e.px + (e.tw || 1) * 8 + d[0] * tuck * 0.5;
-      p.y = e.py + (e.th || 1) * 8 + d[1] * tuck * 0.5;
+      const x = e.px + (e.tw || 1) * 8 + d[0] * tuck * 0.5;
+      const y = e.py + (e.th || 1) * 8 + d[1] * tuck * 0.5;
+      if (this.scene.npcNavigation && this.scene.npcNavigation.blocks(p, x, y)) {
+        this.toast('Este lugar está ocupado. Escolha outro assento.');
+        return;
+      }
+      if (!p.sitting) p._antesSentar = { x: p.x, y: p.y, dir: p.dir };
+      p.x = x; p.y = y;
       p.dir = d[2];
       p.z = e.kind === 'puff' || e.kind === 'sofa' || e.kind === 'sofa-coord' ? 5 : 8;
       p.pose = 'sitR';
@@ -365,7 +370,19 @@
     stand() {
       const p = this.player;
       if (!p || !p.sitting) return;
-      if (p._antesSentar) { p.x = p._antesSentar.x; p.y = p._antesSentar.y; }
+      if (p._antesSentar) {
+        const sc = this.scene, origem = p._antesSentar;
+        const livre = (x, y) => sc.actorHits ? !sc.actorHits(p, x, y) : !sc.hits(x, y);
+        let saida = livre(origem.x, origem.y) ? origem : null;
+        if (!saida) {
+          for (const [dx, dy] of [[0, 12], [12, 0], [0, -12], [-12, 0], [12, 12], [-12, 12], [12, -12], [-12, -12], [0, 20], [20, 0], [0, -20], [-20, 0]]) {
+            const x = p.x + dx, y = p.y + dy;
+            if (livre(x, y)) { saida = { x, y }; break; }
+          }
+        }
+        if (!saida) { this.toast('Aguarde um espaço livre para levantar.'); return; }
+        p.x = saida.x; p.y = saida.y;
+      }
       p.z = 0;
       p.pose = null;
       p.sitting = null;
@@ -450,8 +467,8 @@
           p.pose = Math.floor(sc.t * 8) % 2 ? 'talk' : null;
           if (this.held && p.anim.t <= p.anim.nextBite) {
             p.anim.nextBite -= 0.7;
-            if (this.held.id === 'caldo') sfx.water(); else sfx.crunch();
-            fx.burst(p.x, p.y, 24, this.held.id === 'caldo' ? 'drop' : 'spark');
+            if (this.held.id === 'caldo' || this.held.id === 'suco') sfx.water(); else sfx.crunch();
+            fx.burst(p.x, p.y, 24, (this.held.id === 'caldo' || this.held.id === 'suco') ? 'drop' : 'spark');
             this.held.bites -= 1;
             if (this.held.bites <= 0) {
               const nome = this.held.nome;

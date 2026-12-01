@@ -124,10 +124,12 @@
       this.n = i;
       this.corMochila = MOCHILA[Math.floor(hash(i * 13 + 7) * MOCHILA.length)];
       this.mochila = o.mochila !== false;
+      this.jaleco = !!(o.jaleco || (this.look && this.look.jaleco));
+      this.carrega = o.carrega || null; // 'notebook' | null
       this.assento = o.assento || null; // { kind, rot, color, variant, z }
-      this.pose = null;                 // pose avulsa quando parado ('talk', 'sitA', ...)
+      this.pose = null;                 // pose avulsa quando parado ('talk', 'phone', 'point', 'gesture', 'sitA', ...)
       // Alunos podem reutilizar o mesmo ID com aparências diferentes em outras salas.
-      const chave = i + '|' + JSON.stringify(this.look) + '|' + this.mochila + '|' + (this.assento ? [this.assento.kind, this.assento.rot, this.assento.color, this.assento.variant, this.assento.z, this.assento.face].join(',') : '');
+      const chave = i + '|' + JSON.stringify(this.look) + '|' + this.mochila + '|' + (this.jaleco ? 1 : 0) + '|' + (this.carrega || '') + '|' + (this.assento ? [this.assento.kind, this.assento.rot, this.assento.color, this.assento.variant, this.assento.z, this.assento.face].join(',') : '');
       if (!QUADROS.has(chave)) QUADROS.set(chave, new Map());
       this.quadros = QUADROS.get(chave);
       if (this.assento) { this.z = this.assento.z; this.noShadow = true; }
@@ -145,30 +147,97 @@
       }
       if (this.moving) {
         const k = Math.floor(this.dist / 6.5) % 4;
-        return this.guardado('w' + dir + k, () => this.comMochila(dir, S.walk[k], k % 2 ? -1 : 0));
+        return this.guardado('w' + dir + k, () => this.comAcessorios(dir, S.walk[k], k % 2 ? -1 : 0, 'walk'));
       }
-      const pose = this.pose && !fechado ? this.pose : null;
-      return this.guardado('p' + dir + (pose || (fechado ? 'b' : 'i')), () =>
-        this.comMochila(dir, pose ? DL.charFrame(this.look, dir, pose, false) : fechado ? S.blink : S.idle, 0));
+      const p = this.pose;
+      const custom = p === 'phone' || p === 'point' || p === 'pointUp' || p === 'gesture';
+      const basePose = custom ? (p === 'gesture' || p === 'point' ? 'talk' : null) : (p && !fechado ? p : null);
+      return this.guardado('p' + dir + (p || (fechado ? 'b' : 'i')) + (fechado ? 1 : 0), () =>
+        this.comAcessorios(dir, basePose ? DL.charFrame(this.look, dir, basePose, fechado) : fechado ? S.blink : S.idle, 0, p));
     }
-    // em pé: a mochila nas costas (vista de trás), as alças (de frente) ou atrás do corpo (de lado)
-    comMochila(dir, base, bob) {
-      if (!this.mochila) return base;
+    // em pé/andando: mochila, jaleco, notebook debaixo do braço, celular ou gestos de aula
+    comAcessorios(dir, base, bob, pose) {
+      const precisa = this.mochila || this.jaleco || this.carrega || pose === 'phone' || pose === 'point' || pose === 'pointUp' || pose === 'gesture';
+      if (!precisa) return base;
       const c = DL.mk(FW, FH), g = c.getContext('2d');
       const ty = AY - 13 + bob, cor = this.corMochila, esc = shade(cor, -0.3), cl = shade(cor, 0.2);
       const r = (x, y, w, h, col) => R(g, dir === 'left' ? FW - x - w : x, y, w, h, col); // 'left' = espelho
       const lado = dir === 'left' || dir === 'right';
-      if (lado) { r(AX - 8, ty, 5, 10, CONTORNO); r(AX - 7, ty + 1, 3, 8, cor); r(AX - 7, ty + 1, 3, 1, cl); r(AX - 7, ty + 5, 3, 1, esc); }
+      if (this.mochila && lado) { r(AX - 8, ty, 5, 10, CONTORNO); r(AX - 7, ty + 1, 3, 8, cor); r(AX - 7, ty + 1, 3, 1, cl); r(AX - 7, ty + 5, 3, 1, esc); }
       g.drawImage(base, 0, 0);
-      if (dir === 'up') {
-        r(AX - 4, ty, 8, 11, CONTORNO);
-        r(AX - 3, ty + 1, 6, 9, cor); r(AX - 3, ty + 1, 6, 1, cl);
-        r(AX - 2, ty + 5, 4, 4, esc); r(AX - 2, ty + 5, 4, 1, cl);
-        r(AX + 2, ty + 1, 1, 9, esc);
-      } else if (dir === 'down') {
-        r(AX - 3, ty, 1, 6, esc); r(AX + 2, ty, 1, 6, esc);
-      } else {
-        r(AX - 1, ty, 1, 5, esc); // a alça no ombro
+      // jaleco branco por cima da roupa (lapela na frente, barra comprida e bolsos)
+      if (this.jaleco) {
+        const jCor = '#f4f6f8', jEsc = '#cfd6df', jClr = '#ffffff';
+        if (dir === 'down') {
+          r(AX - 4, ty + 1, 2, 9, jCor); r(AX + 2, ty + 1, 2, 9, jCor);
+          r(AX - 2, ty + 3, 4, 7, jCor);
+          r(AX - 4, ty + 1, 1, 9, jClr); r(AX + 3, ty + 1, 1, 9, jEsc);
+          r(AX - 1, ty + 4, 1, 1, '#9aa3b0'); r(AX - 1, ty + 7, 1, 1, '#9aa3b0');
+          r(AX - 4, ty + 9, 8, 1, jEsc);
+        } else if (dir === 'up') {
+          r(AX - 4, ty + 1, 8, 9, jCor); r(AX - 4, ty + 1, 8, 1, jEsc); r(AX - 4, ty + 9, 8, 1, jEsc);
+        } else {
+          r(AX - 3, ty + 1, 6, 9, jCor); r(AX - 3, ty + 1, 1, 9, jEsc); r(AX + 2, ty + 1, 1, 9, jClr);
+          r(AX - 2, ty + 9, 5, 1, jEsc);
+        }
+      }
+      if (this.mochila) {
+        if (dir === 'up') {
+          r(AX - 4, ty, 8, 11, CONTORNO);
+          r(AX - 3, ty + 1, 6, 9, cor); r(AX - 3, ty + 1, 6, 1, cl);
+          r(AX - 2, ty + 5, 4, 4, esc); r(AX - 2, ty + 5, 4, 1, cl);
+          r(AX + 2, ty + 1, 1, 9, esc);
+        } else if (dir === 'down') {
+          r(AX - 3, ty, 1, 6, esc); r(AX + 2, ty, 1, 6, esc);
+        } else {
+          r(AX - 1, ty, 1, 5, esc); // a alça no ombro
+        }
+      }
+      // notebook carregado debaixo do braço
+      if (this.carrega === 'notebook') {
+        if (dir === 'down' || dir === 'up') {
+          r(AX + 4, ty + 2, 3, 7, CONTORNO);
+          r(AX + 4, ty + 3, 2, 5, '#3b4350');
+          r(AX + 5, ty + 3, 1, 5, '#7c8899');
+          r(AX + 4, ty + 4, 1, 2, '#7ab0f0');
+        } else {
+          r(AX - 2, ty + 2, 6, 5, CONTORNO);
+          r(AX - 1, ty + 3, 4, 3, '#3b4350');
+          r(AX - 1, ty + 3, 4, 1, '#8592a3');
+        }
+      }
+      // mexendo no celular (mão erguida + telinha iluminada)
+      if (pose === 'phone') {
+        if (dir === 'down') {
+          r(AX - 1, ty + 1, 3, 4, '#1b1f27');
+          r(AX, ty + 2, 1, 2, '#88d0ff');
+          r(AX - 2, ty + 3, 2, 2, this.look.skin);
+        } else if (lado) {
+          r(AX + 3, ty + 1, 2, 4, this.look.skin);
+          r(AX + 5, ty - 1, 2, 4, '#1b1f27');
+          r(AX + 5, ty, 1, 2, '#88d0ff');
+        }
+      }
+      // gestos do professor apontando para a projeção ou explicando
+      if (pose === 'point' || pose === 'pointUp') {
+        const dy = pose === 'pointUp' ? -3 : -1;
+        if (lado) {
+          r(AX + 2, ty + 1 + dy, 6, 2, this.look.shirt);
+          r(AX + 2, ty + 1 + dy, 6, 1, shade(this.look.shirt, 0.16));
+          r(AX + 8, ty + 1 + dy, 2, 2, this.look.skin);
+        } else {
+          r(AX + 4, ty + dy, 2, 4, this.look.shirt);
+          r(AX + 4, ty - 2 + dy, 2, 2, this.look.skin);
+        }
+      } else if (pose === 'gesture') {
+        if (lado) {
+          r(AX + 2, ty + 2, 4, 2, this.look.shirt);
+          r(AX + 6, ty + 1, 2, 2, this.look.skin);
+        } else {
+          r(AX - 6, ty + 1, 2, 4, this.look.shirt);
+          r(AX + 4, ty, 2, 4, this.look.shirt);
+          r(AX + 4, ty - 1, 2, 2, this.look.skin);
+        }
       }
       return c;
     }
@@ -212,6 +281,14 @@
       'Não esqueçam de entregar o trabalho na próxima aula.',
       "A prova vai ser na próxima semana, estudem bastante.",
     ],
+    professorAds: [
+      'Hoje vamos conhecer o projeto DataLab!',
+      'No DataLab vocês gerenciam um datacenter em 2D.',
+      'Racks, switches, cabeamento e monitoramento ao vivo.',
+      'Cada incidente pede diagnóstico rápido no terminal.',
+      'Acessem datalab.app.br e vejam a arquitetura na tela.',
+      'Reparem aqui na projeção como a rede se conecta!',
+    ],
     estuda: [
       'Shhh… prova de lógica amanhã!', 'Tô terminando o trabalho de banco de dados.', 'Revisando a matéria, depois a gente conversa.',
       'Esse exercício de algoritmo tá difícil…', 'Me empresta uma caneta? A minha acabou.', 'Faltam 3 páginas do resumo!',
@@ -221,6 +298,9 @@
       'Hoje tem palestra no auditório, sabia?', 'Alguém fez o exercício da semana passada?', 'Semana que vem tem semana acadêmica!',
     ],
     anda: ['Tô atrasado pra aula!', 'Oi! Vou ali na sala e já volto.', 'Esqueci o caderno na sala…', 'Bom dia! A aula já começou?'],
+    jaleco: ['Tô indo pro laboratório de práticas!', 'Aula prática hoje pede jaleco e atenção redobrada.', 'Acabei de sair do lab, agora vou revisar as anotações.'],
+    notebook: ['Tô levando o notebook pro Lab de ADS!', 'Salvando o código antes da bateria acabar…', 'Bora testar o projeto no VS Code da sala 1!'],
+    celular: ['Só respondendo uma mensagem da turma…', 'Tô vendo o horário da próxima aula no portal.', 'Peraí, já guardo o celular pra começar a aula!'],
     diretor: ['Bem-vindo à Faculdade Serra Dourada!', 'Qualquer coisa, a minha porta está sempre aberta.', 'Estou passando para ver como estão as turmas hoje.', 'Estudar aqui é dar um passo a mais rumo aos seus sonhos!'],
     coordena: ['Bom dia! Precisa de ajuda com a matrícula?', 'Estou fechando o horário do próximo semestre.', 'Qualquer dúvida do curso, é só falar com a coordenação.', 'A reunião com os professores é daqui a pouco.'],
   };
@@ -236,16 +316,17 @@
     return a;
   }
 
-  function professor(game, x, y, dir, i) {
+  function professor(game, x, y, dir, i, ads) {
     i = i == null ? 70 : i;
     const look = Object.assign({
       body: 'm', skin: '#e0ac7e', hair: '#1d1612', shirt: ROSA, pants: '#6b4a2f', shoes: '#292929',
       hairStyle: 'short', glasses: true, glassesColor: '#ffffff', earrings: false,
     }, FUNCIONARIOS[i]);
     const a = novo(game.scene, i, x, y, dir || 'down', { mochila: false, visual: look });
-    a.acao = 'professor';
+    a.acao = ads ? 'professorAds' : 'professor';
+    a.falaKey = ads ? 'professorAds' : 'professor';
     a.localFixo = { x: a.x, y: a.y };
-    a.e = fala(game.world, 'Falar com o professor', 'professor', a.x, a.y);
+    a.e = fala(game.world, 'Falar com o professor', a.falaKey, a.x, a.y);
     return a;
   }
   function bemVindo(game, i, x, y, look) {
@@ -294,6 +375,7 @@
     a.t = rnd(0.5, 3);
     const c = FUNCIONARIOS[i];
     fala(game.world, 'Falar com ' + (c ? c.cargo : 'o aluno'), c ? c.fala : 'estuda', a.x, a.y);
+    return a;
   }
   // membros: [[x, y, dir], ...] em pé, ou [[tx, ty, dir, true], ...] sentado no assento do tile
   function grupo(game, i0, membros) {
@@ -301,6 +383,7 @@
     membros.forEach(([x, y, dir, senta], k) => {
       const a = senta ? sentar(sc, i0 + k, x, y, dir) : novo(sc, i0 + k, x, y, dir, { mochila: hash((i0 + k) * 3) < 0.75 });
       if (!a) return;
+      if (!senta) V.nav.spawn(a);
       a.acao = 'conversa';
       g.membros.push(a);
     });
@@ -313,30 +396,74 @@
   // olhar = para onde olha quando para na ponta b; inicio 'b' = começa na outra ponta
   function andante(game, i, r) {
     const pts = r.pts.map(([x, y]) => [x * T, y * T]);
-    const a = novo(game.scene, i, pts[0][0] / T, pts[0][1] / T, 'down', { mochila: !FUNCIONARIOS[i], visual: r.look });
+    const a = novo(game.scene, i, pts[0][0] / T, pts[0][1] / T, 'down', {
+      mochila: r.mochila != null ? r.mochila : !FUNCIONARIOS[i] && !r.jaleco,
+      visual: r.look,
+      jaleco: !!r.jaleco,
+      carrega: r.carrega || null,
+    });
     a.acao = 'anda';
     a.rota = { pts, a: r.a, b: r.b, olhar: r.olhar };
     a.ida = r.inicio !== 'b';
-    a.velo = 27 + hash(i * 5) * 8;
+    a.velo = r.velo || (27 + hash(i * 5) * 8);
     a.travado = 0;
     const ponta = a.ida ? r.a : r.b, p0 = a.ida ? pts[0] : pts[pts.length - 1];
     a.x = p0[0]; a.y = p0[1];
     a.k = 1;
     if (ponta === 'porta') { a.estado = 'fora'; a.hidden = true; a.alpha = 0; a.t = r.espera0 != null ? r.espera0 : rnd(1, 8); }
-    else { a.estado = 'para'; a.t = rnd(2, 6); }
+    else { a.estado = 'para'; a.t = rnd(2, 6); if (V.nav) V.nav.spawn(a); }
     const c = FUNCIONARIOS[i];
-    a.e = fala(game.world, 'Falar com ' + (c ? c.cargo : 'o aluno'), c ? c.fala : 'anda', a.x, a.y);
+    a.falaKey = c ? c.fala : r.jaleco ? 'jaleco' : r.carrega === 'notebook' ? 'notebook' : 'anda';
+    a.e = fala(game.world, 'Falar com ' + (c ? c.cargo : 'o aluno'), a.falaKey, a.x, a.y);
+    return a;
+  }
+  // aluno parado mexendo no celular
+  function celular(game, i, x, y, dir, o) {
+    const a = novo(game.scene, i, x, y, dir || 'down', Object.assign({ mochila: hash(i * 7) < 0.75 }, o));
+    a.acao = 'celular';
+    a.pose = 'phone';
+    if (V.nav) V.nav.spawn(a);
+    a.localFixo = { x: a.x, y: a.y };
+    a.falaKey = 'celular';
+    a.e = fala(game.world, 'Conversar com o aluno', 'celular', a.x, a.y);
+    return a;
+  }
+  // grupinho de 2 ou 3 alunos que anda junto pelo corredor e conversa (sincronizado)
+  function grupoAndante(game, i0, membrosCfg, pts) {
+    const g = { membros: [], fala: 0, t: rnd(1.5, 4), pausa: false, andante: true, estado: 'anda', ida: true, pauseT: 0 };
+    const velo = 25 + hash(i0 * 11) * 5;
+    membrosCfg.forEach((cfg, k) => {
+      const ox = cfg.ox || 0, oy = cfg.oy || 0;
+      const deslocada = pts.map(([x, y]) => [x + ox, y + oy]);
+      const a = andante(game, i0 + k, Object.assign({
+        pts: deslocada, a: 'parar', b: 'parar', velo, espera0: 0,
+      }, cfg));
+      a.estado = 'anda';
+      a.ida = true;
+      a.k = 1;
+      a.emGrupo = g;
+      g.membros.push(a);
+    });
+    if (g.membros.length) V.grupos.push(g);
+    return g;
   }
   const caminho = (a) => (a.ida ? a.rota.pts : a.rota.pts.slice().reverse());
 
   function passo(a, dt, game) {
-    const pl = game.player, pts = caminho(a);
+    const pts = caminho(a);
     switch (a.estado) {
-      case 'fora': // lá dentro da sala (ou na rua): espera um pouco e sai pela porta
+      case 'fora': // lá dentro da sala: espera um pouco e só reemerge pela porta quando o ponto estiver livre
         a.t -= dt;
         if (a.t > 0) return;
+        a.x = pts[0][0]; a.y = pts[0][1];
+        if (game.scene.hits(a.x, a.y)) {
+          if (!V.nav.spawn(a)) { a.t = 0.6; return; }
+        } else if (V.nav.blocks(a, a.x, a.y)) {
+          a.t = 0.4;
+          return;
+        }
         a.estado = 'entra'; a.hidden = false; a.alpha = 0;
-        a.x = pts[0][0]; a.y = pts[0][1]; a.k = 1;
+        a.k = 1; a.bloqueadoT = 0;
         a.dir = DL.dirOf(pts[1][0] - a.x, pts[1][1] - a.y);
         return;
       case 'entra':
@@ -350,33 +477,62 @@
         if (a.alpha > 0) return;
         a.hidden = true; a.estado = 'fora'; a.t = rnd(6, 16); a.ida = !a.ida;
         return;
+      case 'espera_grupo':
+        a.moving = false;
+        a.pose = a.emGrupo && !a.emGrupo.pausa && a.emGrupo.membros[a.emGrupo.fala] === a && Math.floor(V.t * 5) % 2 === 0 ? 'talk' : null;
+        return;
       case 'para': // na ponta da rota (ex.: na mesa da coordenação): conversa um pouco e volta
         a.moving = false;
         a.t -= dt;
         a.pose = Math.floor(V.t * 5) % 2 && a.t > 1 ? 'talk' : null;
         if (a.t > 0) return;
-        a.pose = null; a.estado = 'anda'; a.ida = !a.ida; a.k = 1;
+        a.pose = null; a.estado = 'anda'; a.ida = !a.ida; a.k = 1; a.bloqueadoT = 0;
         return;
     }
-    // andando
-    const alvo = pts[a.k], dx = alvo[0] - a.x, dy = alvo[1] - a.y, d = Math.hypot(dx, dy) || 1;
-    const ux = dx / d, uy = dy / d, qx = pl.x - a.x, qy = pl.y - a.y, frente = qx * ux + qy * uy;
-    // o jogador logo à frente: espera um pouco (depois de um tempo, passa assim mesmo)
-    if (frente > 0 && frente < 16 && Math.abs(qx * uy - qy * ux) < 9 && a.travado < 1.5) { a.travado += dt; a.moving = false; return; }
-    if (!(frente > 0 && frente < 16)) a.travado = 0;
-    const s = Math.min(d, a.velo * dt);
-    a.x += ux * s; a.y += uy * s;
-    a.dist += s;
-    a.moving = true;
-    a.dir = DL.dirOf(dx, dy);
-    if (s < d - 0.01) return;
+    // andando via DL.NpcNavigation (colisão real, A*, evasão de jogador/bots)
+    if (a.k >= pts.length) a.k = pts.length - 1;
+    const alvo = pts[a.k];
+    const res = V.nav.move(a, { x: alvo[0], y: alvo[1] }, a.velo, dt);
+    const ponta = a.ida ? a.rota.b : a.rota.a;
+    if (res === 'moving') {
+      a.bloqueadoT = 0;
+      return;
+    }
+    if (res === 'blocked') {
+      // O motor pode estar caminhando até um refúgio para ceder passagem; mantém a animação real.
+      a.bloqueadoT = (a.bloqueadoT || 0) + dt;
+      // aguarda o motor tentar desviar/ceder refúgio (~5s) antes de inverter a rota
+      if (a.bloqueadoT < 6.5) return;
+      a.bloqueadoT = 0;
+      V.nav.stop(a);
+      if (a.emGrupo) { a.estado = 'espera_grupo'; return; }
+      a.ida = !a.ida;
+      a.k = Math.max(1, pts.length - a.k);
+      return;
+    }
+    if (res === 'unreachable') {
+      a.moving = false;
+      a.bloqueadoT = 0;
+      V.nav.stop(a);
+      if (a.emGrupo) { a.estado = 'espera_grupo'; return; }
+      if (a.k + 1 < pts.length) { a.k++; return; }
+      // nunca some no meio do corredor: pausa e inverte na próxima etapa
+      a.estado = 'para'; a.t = rnd(2, 4);
+      return;
+    }
+    // 'arrived'
+    a.bloqueadoT = 0;
     a.k++;
     if (a.k < pts.length) return;
-    // chegou na ponta
-    const ponta = a.ida ? a.rota.b : a.rota.a;
     a.moving = false;
-    if (ponta === 'porta') a.estado = 'sai';
-    else { a.estado = 'para'; a.t = rnd(4, 9); if (a.ida && a.rota.olhar) a.dir = a.rota.olhar; }
+    if (a.emGrupo) {
+      a.estado = 'espera_grupo';
+      if (a.ida && a.rota.olhar) a.dir = a.rota.olhar;
+    } else if (ponta === 'porta') {
+      a.estado = 'sai';
+    } else {
+      a.estado = 'para'; a.t = rnd(4, 9); if (a.ida && a.rota.olhar) a.dir = a.rota.olhar;
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -409,22 +565,42 @@
       estudar(game, 90, 15, 22, 'right', 0.3, semMochila);
       estudar(game, 91, 18, 22, 'left', 0.24, semMochila);
       andante(game, 93, { pts: [[14.2, 23.6], [14.7, 24.5], [19.7, 24.5]], a: 'porta', b: 'parar', olhar: 'down', espera0: 3 });
-      // entrando e saindo (das salas e da faculdade)
-      A(30, { pts: [[23.4, 35.4], [22.4, 34.4], [22.4, 32.6], [19.5, 32.6], [19.5, 18.5], [13.5, 18.5], [13.5, 11.5], [14.65, 11.5]], a: 'porta', b: 'porta', inicio: 'b', espera0: 2 });
-      A(31, { pts: [[0.5, 16.7], [0.5, 19.5], [20.5, 19.5], [20.5, 31.6], [22.4, 31.6], [22.4, 34.4], [23.4, 35.4]], a: 'porta', b: 'porta', espera0: 5 });
+      // entrando e saindo (das salas e da faculdade; spawns em tiles caminháveis junto às portas)
+      A(30, { pts: [[22.4, 34.4], [22.4, 32.6], [19.5, 32.6], [19.5, 18.5], [13.5, 18.5], [13.5, 11.5], [14.65, 11.5]], a: 'porta', b: 'porta', inicio: 'b', espera0: 2 });
+      A(31, { pts: [[0.5, 16.7], [0.5, 19.5], [20.5, 19.5], [20.5, 31.6], [22.4, 31.6], [22.4, 34.4]], a: 'porta', b: 'porta', espera0: 5 });
       A(33, { pts: [[14.65, 15.5], [13.6, 15.5], [13.6, 19.4], [19.3, 19.4], [19.3, 22.6], [16.6, 22.6]], a: 'porta', b: 'parar', olhar: 'left', espera0: 9 });
-      A(82, { pts: [[23.4, 35.4], [22.4, 34.4], [22.4, 31.6], [20.5, 31.6], [20.5, 25.0], [18.0, 25.0]], a: 'porta', b: 'parar', olhar: 'left', espera0: 4,
-        look: { skin: '#e0ac7e', hair: '#1d1612', hairStyle: 'short', shirt: '#f05a28', pants: '#6b4a2f', shoes: '#292929', body: 'm' } });
+
+      // mais alguns alunos sentados estudando (sem superlotar as mesas)
+      estudar(game, 108, 13, 30, 'down', 0.28);
+      estudar(game, 109, 18, 30, 'down', 0.35);
+
+      // alunos de jaleco circulando pelos corredores e entrando/saindo dos laboratórios
+      andante(game, 120, { pts: [[7.5, 16.6], [7.5, 19.2], [16.5, 19.2], [16.5, 11.5], [15.2, 11.5]], a: 'porta', b: 'porta', jaleco: true, espera0: 2 });
+      andante(game, 122, { pts: [[3.5, 25.2], [3.5, 19.6], [16.5, 19.6], [16.5, 3.5], [15.2, 3.5]], a: 'parar', b: 'porta', olhar: 'down', jaleco: true, espera0: 1 });
+
+      // aluno carregando notebook debaixo do braço
+      andante(game, 123, { pts: [[17.65, 15.5], [16.5, 15.5], [16.5, 19.3], [22.6, 19.3], [22.6, 32.5], [25.4, 34.4]], a: 'porta', b: 'porta', carrega: 'notebook', espera0: 3 });
+
+      // grupinhos andando juntos e conversando pelos corredores
+      grupoAndante(game, 132, [{ ox: -0.3, oy: 0, jaleco: true }, { ox: 0.3, oy: 0.3 }], [[16.5, 18.6], [16.5, 6.5]]);
+
+      // alunos parados mexendo no celular (em cantos sem bloquear passagem)
+      celular(game, 140, 21.6, 26.2, 'right');
+      celular(game, 142, 15.4, 9.5, 'right');
+      celular(game, 143, 4.5, 22.4, 'right');
     },
     sala1(game) {
-      professor(game, 1.7, 12.2, 'right'); // ao lado da projeção, virado para a turma
-      // sala de ADS: estudando nas fileiras de mesas pretas (cadeiras dos 2 lados)
-      estudar(game, 40, 4, 8, 'up', 0.16);
-      estudar(game, 41, 5, 11, 'up', 0.2);
-      estudar(game, 43, 6, 12, 'down', 0.24);
-      estudar(game, 44, 5, 17, 'up', 0.3);
+      professor(game, 1.8, 10.8, 'right', 70, true); // em frente à projeção do DataLab, apresentando para a turma
+      // sala de ADS: alunos atentos e digitando nas fileiras de mesas pretas (população equilibrada)
+      for (const args of [
+        [40, 4, 8, 'up', 0.16], [41, 5, 11, 'up', 0.2], [43, 6, 12, 'down', 0.24],
+        [44, 5, 17, 'up', 0.3], [56, 3, 13, 'left', 0.24], [58, 7, 14, 'up', 0.2],
+      ]) {
+        const a = estudar(game, ...args);
+        if (a) a.atento = true;
+      }
       grupo(game, 46, [[6, 6, 'down', true], [6, 8, 'up', true]]);
-      andante(game, 45, { pts: [[2.5, 1.7], [2.5, 3.4], [2.2, 9.5]], a: 'porta', b: 'parar', olhar: 'left', espera0: 3 });
+      andante(game, 45, { pts: [[2.5, 2.3], [2.5, 3.4], [2.2, 8.8]], a: 'porta', b: 'parar', olhar: 'left', carrega: 'notebook', espera0: 3 });
     },
     sala2(game) {
       // laboratório da saúde: anotando nas banquetas; dois conversando perto da pia
@@ -501,18 +677,43 @@
 
   DL.FacAlunos = {
     iniciar(game, cena) {
-      V = { t: 0, alunos: [], grupos: [], bemVindos: [] };
+      V = {
+        t: 0, alunos: [], grupos: [], bemVindos: [],
+        nav: new DL.NpcNavigation(game.scene),
+      };
       if (CENAS[cena]) CENAS[cena](game);
     },
     atualizar(game, dt) {
       if (!V) return;
       V.t += dt;
+      V.nav.begin(dt);
       for (const g of V.grupos) {
         g.t -= dt;
         if (g.t <= 0) {
           let n = Math.floor(Math.random() * g.membros.length);
           if (n === g.fala && g.membros.length > 1) n = (n + 1) % g.membros.length;
           g.fala = n; g.t = rnd(2.5, 6); g.pausa = Math.random() < 0.2; // às vezes ficam todos quietos
+        }
+        if (g.andante) {
+          const todosEsperam = g.membros.every((m) => m.estado === 'espera_grupo');
+          const algumEspera = g.membros.some((m) => m.estado === 'espera_grupo');
+          if (g.estado === 'anda') {
+            g.desyncT = algumEspera && !todosEsperam ? (g.desyncT || 0) + dt : 0;
+            if (todosEsperam || g.desyncT > 6) {
+              g.estado = 'para';
+              g.desyncT = 0;
+              g.pauseT = rnd(3.5, 6.5);
+              for (const m of g.membros) { m.estado = 'espera_grupo'; m.moving = false; }
+            }
+          } else if (g.estado === 'para') {
+            g.pauseT -= dt;
+            if (g.pauseT <= 0) {
+              g.ida = !g.ida;
+              g.estado = 'anda';
+              for (const m of g.membros) { m.ida = g.ida; m.k = 1; m.estado = 'anda'; m.pose = null; m.bloqueadoT = 0; }
+            }
+          }
+          continue;
         }
         g.membros.forEach((a, k) => {
           const boca = !g.pausa && k === g.fala && Math.floor(V.t * 5 + k) % 2 === 0;
@@ -524,7 +725,22 @@
         if (a.acao === 'estuda') {
           a.t -= dt;
           if (a.t <= 0) { a.pausa = !a.pausa; a.t = a.pausa ? rnd(1.2, 3.5) : rnd(2, 6); }
-          a.pose = a.pausa ? 'sitR' : Math.floor((V.t + a.n * 0.37) / a.ritmo) % 2 ? 'sitA' : 'sitB';
+          if (a.atento && a.pausa) a.pose = Math.floor(V.t * 0.7 + a.n) % 3 === 0 ? 'sitL' : 'sitR';
+          else a.pose = a.pausa ? 'sitR' : Math.floor((V.t + a.n * 0.37) / a.ritmo) % 2 ? 'sitA' : 'sitB';
+        } else if (a.acao === 'professorAds') {
+          a.x = a.localFixo.x;
+          a.y = a.localFixo.y;
+          a.moving = false;
+          // alterna entre apontar para a projeção do DataLab (esquerda) e explicar para a turma (direita)
+          const fase = V.t % 9;
+          if (fase < 3.6) {
+            a.dir = 'left';
+            a.pose = Math.floor(V.t * 2.2) % 2 ? 'pointUp' : 'point';
+          } else {
+            a.dir = 'right';
+            a.pose = Math.floor(V.t * 2.4) % 3 === 0 ? 'gesture' : (Math.floor(V.t * 4) % 2 ? 'talk' : null);
+          }
+          a.e.ix = a.x; a.e.iy = a.y; a.e.py = a.y - 8;
         } else if (a.acao === 'professor') {
           a.x = a.localFixo.x;
           a.y = a.localFixo.y;
@@ -533,6 +749,12 @@
           a.e.ix = a.x;
           a.e.iy = a.y;
           a.e.py = a.y - 8;
+        } else if (a.acao === 'celular') {
+          a.x = a.localFixo.x;
+          a.y = a.localFixo.y;
+          a.moving = false;
+          a.pose = 'phone';
+          a.e.ix = a.x; a.e.iy = a.y; a.e.py = a.y - 8;
         } else if (a.acao === 'bemvindo') {
           a.x = a.localFixo.x;
           a.y = a.localFixo.y;
@@ -572,24 +794,24 @@
         'Foca nos estudos, daqui a pouco tem intervalo!',
       ];
       // os funcionários falam as frases deles; quem está sentado não vira (a cadeira não gira junto)
-      const f = FUNCIONARIOS[a.n], lista = f ? FALAS[f.fala] : a.acao === 'bemvindo' ? FALAS.bemvindo : falas;
+      const f = FUNCIONARIOS[a.n], lista = f ? FALAS[f.fala] : a.falaKey && FALAS[a.falaKey] ? FALAS[a.falaKey] : a.acao === 'bemvindo' ? FALAS.bemvindo : falas;
       const msg = lista[Math.floor(Math.random() * lista.length)];
-      if (!a.assento) a.dir = DL.dirOf(game.player.x - a.x, game.player.y - a.y);
+      if (!a.assento && a.acao !== 'professorAds') a.dir = DL.dirOf(game.player.x - a.x, game.player.y - a.y);
       if (a.acao === 'anda') { a.estado = 'para'; a.t = 2.2; a.moving = false; }
       if (DL.sfx) DL.sfx.blip();
       if (DL.fx) DL.fx.burst(a.x, a.y, 26, 'spark');
-      const nome = f ? f.cargo.replace(/^[ao] /, '') : a.acao === 'bemvindo' ? 'recepção' : 'aluno';
+      const nome = f ? f.cargo.replace(/^[ao] /, '') : a.acao === 'professorAds' ? 'professor' : a.acao === 'bemvindo' ? 'recepção' : 'aluno';
       game.toast(nome[0].toUpperCase() + nome.slice(1) + ': “' + msg + '”');
     },
     // como o aluno/funcionário aparece na dica da tecla E
-    rotulo(a) { const f = FUNCIONARIOS[a.n]; return f ? 'Falar com ' + f.cargo : a.acao === 'bemvindo' ? 'Falar com a recepção' : 'Conversar com aluno'; },
+    rotulo(a) { const f = FUNCIONARIOS[a.n]; return f ? 'Falar com ' + f.cargo : a.acao === 'professorAds' ? 'Falar com o professor' : a.acao === 'bemvindo' ? 'Falar com a recepção' : 'Conversar com aluno'; },
     // o "..." em cima de quem está falando
     desenharFalas(g, sc) {
       if (!V) return;
       const quem = [];
-      for (const gr of V.grupos) if (!gr.pausa && gr.membros[gr.fala]) quem.push(gr.membros[gr.fala]);
-      for (const a of V.alunos) if (a.acao === 'anda' && a.estado === 'para') quem.push(a);
-      const professores = V.alunos.filter((a) => a.acao === 'professor');
+      for (const gr of V.grupos) if (!gr.pausa && gr.membros[gr.fala] && !gr.membros[gr.fala].hidden) quem.push(gr.membros[gr.fala]);
+      for (const a of V.alunos) if (a.acao === 'anda' && a.estado === 'para' && !a.emGrupo) quem.push(a);
+      const professores = V.alunos.filter((a) => a.acao === 'professor' || a.acao === 'professorAds');
       const bemVindos = V.bemVindos || [];
       if (!quem.length && !professores.length && !bemVindos.length) return;
       DL.isoKit.isoT(g, sc);
@@ -600,7 +822,8 @@
         for (let k = 0; k < 3; k++) R(g, X - 3 + k * 3, Y - 2, 1, 1, Math.floor(V.t * 3) % 3 >= k ? '#3b4250' : '#b8bec7');
       }
       for (const a of professores) {
-        const frase = FALAS.professor[Math.floor(V.t / 4) % FALAS.professor.length];
+        const falasProf = FALAS[a.falaKey || 'professor'];
+        const frase = falasProf[Math.floor(V.t / 4.2) % falasProf.length];
         const palavras = frase.split(' '), linhas = [''], limite = 30;
         for (const palavra of palavras) {
           const atual = linhas[linhas.length - 1];

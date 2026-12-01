@@ -331,7 +331,7 @@
   // a porta do DataLab, que também desenha o brilho do néon a cada quadro (pulsa de leve e, às vezes, pisca)
   items.push({ id: 'PORTA-DL', kind: 'rua-porta', tx: Math.floor(DL_PORTA.x / T), ty: Math.floor(DL_PORTA.y / T) - 1, tw: 1, th: 1, solid: false, isoH: 2, drawIso: desenhaNeon });
   // Barraca de pastel na calçada em frente à faculdade (mesa arrumada, estufa iluminada, caixa térmica e toldo).
-  items.push({ id: 'MESA-PASTEL', kind: 'table', variant: 'office', color: '#f4f1e8', tx: 24, ty: 54, tw: 1, th: 1, solid: false, glow: 'rgba(255,196,110,0.22)' });
+  items.push({ id: 'MESA-PASTEL', kind: 'table', variant: 'office', color: '#f4f1e8', tx: 24, ty: 54, tw: 1, th: 1, solid: true, glow: 'rgba(255,196,110,0.22)' });
   items.push({ id: 'PASTEIS', kind: 'rua-pasteis', host: 'MESA-PASTEL', tx: 24, ty: 54, tw: 1, th: 1, solid: false, isoH: 38, drawIso: (g, sc, e) => {
     const x0 = e.px, y0 = e.py, x1 = x0 + T, y1 = y0 + T;
     K.isoT(g, sc);
@@ -354,6 +354,33 @@
     K.line(g, [x0 + 8, y0 + 4, 12], [x0 + 8, y0 + 4, 32], '#6b7078', 1.4);
     K.box(g, x0 - 1, y0 - 1, x1 + 1, y1 + 1, 31, 34, { s: '#c8322c', e: '#9a221d', t: '#f4efe2' });
     K.poly(g, [[x0 - 1, y0 - 1, 34], [x0 + 7, y0 - 1, 34], [x0 + 7, y1 + 1, 34], [x0 - 1, y1 + 1, 34]], '#d23a32');
+    const X = Math.round((x0 + 8) - (y0 + 8));
+    const Y = Math.round(((x0 + 8) + (y0 + 8)) / 2);
+    return { rect: [X - 16, Y - 38, X + 16, Y + 4] };
+  } });
+  // Segunda barraca na calçada entre a faculdade e o DataLab (Tia Rosa · Açaí, Tapioca e Sucos).
+  items.push({ id: 'MESA-LANCHE2', kind: 'table', variant: 'office', color: '#f4f1e8', tx: 24, ty: 41, tw: 1, th: 1, solid: true, glow: 'rgba(126,224,161,0.22)' });
+  items.push({ id: 'BARRACA-2', kind: 'rua-pasteis', host: 'MESA-LANCHE2', tx: 24, ty: 41, tw: 1, th: 1, solid: false, isoH: 38, drawIso: (g, sc, e) => {
+    const x0 = e.px, y0 = e.py, x1 = x0 + T, y1 = y0 + T;
+    K.isoT(g, sc);
+    // saia listrada verde-água e creme em volta da mesa
+    K.poly(g, [[x0 + 1, y1 - 1, 2], [x1 - 1, y1 - 1, 2], [x1 - 1, y1 - 1, 10], [x0 + 1, y1 - 1, 10]], '#1f7f96');
+    K.poly(g, [[x1 - 1, y1 - 1, 2], [x1 - 1, y0 + 1, 2], [x1 - 1, y0 + 1, 10], [x1 - 1, y1 - 1, 10]], '#175e70');
+    for (let i = 0; i < 3; i++) {
+      K.poly(g, [[x0 + 2 + i * 4, y1 - 1, 3], [x0 + 4 + i * 4, y1 - 1, 3], [x0 + 4 + i * 4, y1 - 1, 9], [x0 + 2 + i * 4, y1 - 1, 9]], '#f4efe2');
+    }
+    // caixa térmica verde ao lado da mesa (sucos naturais)
+    K.box(g, x1 - 4, y0 + 2, x1 + 2, y0 + 9, 0, 8, { s: '#2f8a5c', e: '#226844', t: '#eef3f8' });
+    // suqueira de açaí roxa + chapa de tapioca em cima do tampo
+    K.box(g, x0 + 2, y0 + 2, x0 + 7, y0 + 7, 12, 19, { s: '#7c3aed', e: '#5b21b6', t: '#c4b5fd' });
+    K.box(g, x0 + 8, y0 + 4, x0 + 14, y0 + 10, 12, 14, { s: '#3a3f4a', e: '#252932', t: '#525866' });
+    K.box(g, x0 + 9, y0 + 5, x0 + 13, y0 + 9, 14, 15, { s: '#f4efe2', e: '#dfd9c8', t: '#ffffff' }); // tapioca
+    // copinhos empilhados
+    K.box(g, x0 + 3, y0 + 9, x0 + 6, y0 + 12, 12, 16, { s: '#e8c15a', e: '#b89432', t: '#fae08a' });
+    // haste e toldo listrado azul-petróleo e creme
+    K.line(g, [x0 + 8, y0 + 4, 12], [x0 + 8, y0 + 4, 32], '#6b7078', 1.4);
+    K.box(g, x0 - 1, y0 - 1, x1 + 1, y1 + 1, 31, 34, { s: '#1f7f96', e: '#165a6b', t: '#f4efe2' });
+    K.poly(g, [[x0 - 1, y0 - 1, 34], [x0 + 7, y0 - 1, 34], [x0 + 7, y1 + 1, 34], [x0 - 1, y1 + 1, 34]], '#2694ad');
     const X = Math.round((x0 + 8) - (y0 + 8));
     const Y = Math.round(((x0 + 8) + (y0 + 8)) / 2);
     return { rect: [X - 16, Y - 38, X + 16, Y + 4] };
@@ -405,57 +432,112 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Gente passeando                                                     */
+  /* Gente passeando, filas nas barracas, grupos e alunos comendo        */
   /* ------------------------------------------------------------------ */
   const GENTE = [
-    { look: { skin: '#c98e66', hair: '#1a1210', hairStyle: 'ponytail', shirt: '#e86a5a', pants: '#2b2f3a', shoes: '#eceff3' }, x: 23.5, a: 4, b: 41, v: 20, y: 30 },
-    { look: { skin: '#8d5a3b', hair: '#0f0b0a', hairStyle: 'buzz', shirt: '#2f6a4a', pants: '#3b4250', shoes: '#16181d' }, x: 24.6, a: 6, b: 57, v: -17, y: 14 },
-    { look: { skin: '#f2c8a0', hair: '#6b4a2a', hairStyle: 'long', shirt: '#c4b5fd', pants: '#2a3140', shoes: '#eceff3' }, x: 38.5, a: 3, b: 60, v: 18, y: 40 },
-    { look: { skin: '#e0ac7e', hair: '#2a1c16', hairStyle: 'curly', shirt: '#f2c14e', pants: '#1f2430', shoes: '#c8262e' }, x: 38.2, a: 3, b: 60, v: -21, y: 20 },
-    { look: { skin: '#a86f4c', hair: '#1a1210', hairStyle: 'short', shirt: '#4a7ac8', pants: '#2a2f38', shoes: '#eceff3' }, eixo: 'x', y: 60.4, a: 2, b: 21, v: 16, x: 9 },
+    { look: { skin: '#c98e66', hair: '#1a1210', hairStyle: 'ponytail', shirt: '#e86a5a', pants: '#2b2f3a', shoes: '#eceff3' }, x: 23.5, a: 4, b: 39, v: 20, y: 30 },
+    { look: { skin: '#8d5a3b', hair: '#0f0b0a', hairStyle: 'buzz', shirt: '#2f6a4a', pants: '#3b4250', shoes: '#16181d' }, x: 25.4, a: 6, b: 57, v: -17, y: 14 },
+    { look: { skin: '#f2c8a0', hair: '#6b4a2a', hairStyle: 'long', shirt: '#c4b5fd', pants: '#2a3140', shoes: '#eceff3' }, x: 39.5, a: 3, b: 60, v: 18, y: 40 },
+    { look: { skin: '#e0ac7e', hair: '#2a1c16', hairStyle: 'cap', cap: '#3a6ea5', shirt: '#e6e7e8', pants: '#1d1f24', shoes: '#eceff3', body: 'm' }, eixo: 'x', y: 61.4, a: 9.5, b: 25.5, v: -19, x: 18 },
   ];
-  const st = { t: 0, fase: 'jogo', gente: [], clientes: [], msg: 0, vendedora: null, falaT: 0, falaIdx: 0 };
+  const st = { t: 0, fase: 'jogo', gente: [], clientes: [], grupos: [], sentados: [], msg: 0, vendedora: null, vendedora2: null, falaT: 0, falaIdx: 0, falaT2: 0, falaIdx2: 0 };
   const VENDEDORA = {
     look: { skin: '#f5d3b3', hair: '#b8864a', hairStyle: 'long', shirt: '#f0a5b8', pants: '#6b5a45', shoes: '#eceff3', body: 'f', apron: '#ffffff' },
     x: 25.35, y: 54.6,
   };
+  const VENDEDORA_2 = {
+    look: { skin: '#a86b42', hair: '#211613', hairStyle: 'bun', hat: 'headscarf', capColor: '#1f7f96', shirt: '#7ee0a1', pants: '#232a36', shoes: '#eceff3', body: 'f', apron: '#ffffff' },
+    x: 25.35, y: 41.6,
+  };
+  // filas das duas barracas (posição 0 = atendido no balcão; posições 1..2 = aguardando na fila)
+  const FILAS_POS = {
+    1: [[23.35, 54.6], [23.35, 55.6], [23.35, 56.6]],
+    2: [[23.35, 41.6], [23.35, 42.6], [23.35, 43.6]],
+  };
   const CLIENTES_CFG = [
-    { look: { skin: '#d8a47f', hair: '#1d1612', hairStyle: 'short', shirt: '#7c3aed', pants: '#232a36', shoes: '#eceff3' }, espera: [23.4, 54.6], fora: [23.4, 46.5], fase: 0 },
-    { look: { skin: '#a86f4c', hair: '#2a1c16', hairStyle: 'curly', shirt: '#2f9a5c', pants: '#2b2f3a', shoes: '#eceff3' }, espera: [23.6, 55.4], fora: [23.6, 59.2], fase: 4.5 },
+    // Barraca 1 (Pastel & Coxinha)
+    { loja: 1, look: { skin: '#d8a47f', hair: '#1d1612', hairStyle: 'short', shirt: '#7c3aed', pants: '#232a36', shoes: '#eceff3' }, fora: [23.35, 47.0], fase: 0, lanche: 'pastel' },
+    { loja: 1, look: { skin: '#a86f4c', hair: '#2a1c16', hairStyle: 'curly', shirt: '#2f9a5c', pants: '#2b2f3a', shoes: '#eceff3' }, fora: [23.35, 59.4], fase: 2.2, lanche: 'coxinha' },
+    // Barraca 2 (Açaí, Tapioca & Sucos)
+    { loja: 2, look: { skin: '#c68a5c', hair: '#1d1612', hairStyle: 'buzz', shirt: '#3a6ea5', pants: '#232a36', shoes: '#eceff3' }, fora: [23.35, 36.2], fase: 0.8, lanche: 'acai' },
+    { loja: 2, look: { skin: '#f5d3b3', hair: '#b8864a', hairStyle: 'long', shirt: '#d27a3a', pants: '#1d1f24', shoes: '#eceff3', body: 'f' }, fora: [23.35, 46.2], fase: 3.1, lanche: 'tapioca' },
   ];
+  // alunos sentados nos bancos da calçada comendo lanche
+  const SENTADOS_CFG = [
+    { look: { skin: '#e0ac7e', hair: '#2a1c16', hairStyle: 'short', shirt: '#3a6ea5', pants: '#232a36', shoes: '#eceff3', body: 'm' }, x: 22.3, y: 49.3, dir: 'right', lanche: 'pastel' },
+    { look: { skin: '#a86b42', hair: '#1d1612', hairStyle: 'curly', shirt: '#2fa65e', pants: '#1d1f24', shoes: '#eceff3', body: 'f' }, x: 22.45, y: 22.3, dir: 'right', lanche: 'acai' },
+  ];
+  // grupinhos em pé conversando na calçada
+  const GRUPOS_RUA_CFG = [
+    [
+      { look: { skin: '#f2c8a0', hair: '#2a1c16', hairStyle: 'short', shirt: '#c4553c', pants: '#232a36', shoes: '#eceff3' }, x: 22.3, y: 51.6, dir: 'down' },
+      { look: { skin: '#c68a5c', hair: '#121014', hairStyle: 'bob', shirt: '#6f8f7c', pants: '#2d3e5c', shoes: '#eceff3', body: 'f' }, x: 23.2, y: 52.4, dir: 'up' },
+    ],
+    [
+      { look: { skin: '#8d5a3b', hair: '#0f0b0a', hairStyle: 'afro', shirt: '#8e5cc4', pants: '#232a36', shoes: '#eceff3', body: 'f' }, x: 23.1, y: 37.8, dir: 'right' },
+      { look: { skin: '#f5d3b3', hair: '#4a2f1d', hairStyle: 'short', shirt: '#1f7f96', pants: '#3b4250', shoes: '#eceff3' }, x: 24.2, y: 37.8, dir: 'left' },
+    ],
+  ];
+  // Troca um ponto de retorno permanentemente ocupado por um vizinho livre; o cliente caminha até ele.
+  function retornoLivre(game, cliente) {
+    const origem = cliente.c.fora, a = cliente.a;
+    for (let raio = 1; raio <= 3; raio++) {
+      for (const [dx, dy] of [[0, raio], [raio, 0], [0, -raio], [-raio, 0], [raio, raio], [-raio, raio], [raio, -raio], [-raio, -raio]]) {
+        const x = (origem[0] + dx) * T, y = (origem[1] + dy) * T;
+        if (at(x / T, y / T) !== 'K' || game.scene.hits(x, y) || st.nav.blocks(a, x, y)) continue;
+        return [x / T, y / T];
+      }
+    }
+    return cliente.retorno || origem;
+  }
   const FALAS_VENDEDORA = ['Pastel quentinho!', 'Coxinha e caldo de cana!', 'Saindo na hora!'];
+  const FALAS_VENDEDORA_2 = ['Açaí cremoso e tapioca!', 'Suco natural geladinho!', 'Já sai o seu pedido!'];
   const CARDAPIO_LANCHE = [
     { id: 'pastel', nome: 'Pastel de Carne / Queijo', preco: 'R$ 7,00', desc: 'Crocante e quentinho, frito na hora.' },
     { id: 'coxinha', nome: 'Coxinha de Frango', preco: 'R$ 5,00', desc: 'Clássica da porta da faculdade.' },
     { id: 'caldo', nome: 'Caldo de Cana 300ml', preco: 'R$ 4,00', desc: 'Geladinho com um toque de limão.' },
     { id: 'combo', nome: 'Combo Estudante', preco: 'R$ 10,00', desc: 'Pastel + Caldo de Cana pra aula inteira.' },
   ];
-  let lancheWired = false;
-  function abrirLanche(game) {
+  const CARDAPIO_LANCHE_2 = [
+    { id: 'tapioca', nome: 'Tapioca de Queijo Coalho', preco: 'R$ 8,00', desc: 'Feita na chapa na hora, bem recheada.' },
+    { id: 'acai', nome: 'Açaí no Copo 300ml', preco: 'R$ 9,00', desc: 'Cremoso com granola e banana.' },
+    { id: 'cachorro', nome: 'Cachorro-Quente Prensado', preco: 'R$ 8,00', desc: 'Com purê, milho e batata palha.' },
+    { id: 'suco', nome: 'Suco Natural de Laranja', preco: 'R$ 5,00', desc: 'Geladinho para acompanhar o lanche.' },
+  ];
+  const LOJAS_CFG = {
+    1: { titulo: 'Barraca da Tia · Pastéis', sub: '“Pastel feito na hora, coxinha e caldo de cana geladinho!”', nome: 'Tia do Pastel', x: 24 * T + 8, y: 54 * T + 8, cardapio: CARDAPIO_LANCHE },
+    2: { titulo: 'Barraca da Tia Rosa · Açaí & Tapioca', sub: '“Açaí cremoso, tapioca na chapa e suco natural!”', nome: 'Tia Rosa', x: 24 * T + 8, y: 41 * T + 8, cardapio: CARDAPIO_LANCHE_2 },
+  };
+  let lancheCloseWired = false;
+  function abrirLanche(game, lojaId) {
     const panel = $('lanchePanel'), grid = $('lancheGrid');
     if (!panel || !grid) return;
-    if (!lancheWired) {
-      lancheWired = true;
-      grid.innerHTML = '';
-      for (const item of CARDAPIO_LANCHE) {
-        const card = document.createElement('div');
-        card.className = 'lanche__item';
-        card.innerHTML =
-          '<div class="lanche__top"><b>' + item.nome + '</b><span class="lanche__price">' + item.preco + '</span></div>' +
-          '<small>' + item.desc + '</small>' +
-          '<button type="button" class="btn">Pedir</button>';
-        card.querySelector('button').onclick = () => {
-          panel.classList.remove('is-open');
-          game.locked = false;
-          if (game.giveSnack) game.giveSnack(item.id, item.nome);
-          if (DL.sfx) DL.sfx.blip();
-          if (DL.fx) DL.fx.burst(24 * T + 8, 54 * T + 8, 22, 'spark');
-          st.falaT = 2.6;
-          st.falaIdx = 2;
-          game.toast('Tia do Pastel: “Saindo ' + item.nome + '!” · Aperte F para comer', 'ok');
-        };
-        grid.appendChild(card);
-      }
+    const loja = LOJAS_CFG[lojaId || 1];
+    const head = panel.querySelector('.panel__head b'), sub = panel.querySelector('.lanche__sub');
+    if (head) head.textContent = loja.titulo;
+    if (sub) sub.textContent = loja.sub;
+    grid.innerHTML = '';
+    for (const item of loja.cardapio) {
+      const card = document.createElement('div');
+      card.className = 'lanche__item';
+      card.innerHTML =
+        '<div class="lanche__top"><b>' + item.nome + '</b><span class="lanche__price">' + item.preco + '</span></div>' +
+        '<small>' + item.desc + '</small>' +
+        '<button type="button" class="btn">Pedir</button>';
+      card.querySelector('button').onclick = () => {
+        panel.classList.remove('is-open');
+        game.locked = false;
+        if (game.giveSnack) game.giveSnack(item.id, item.nome);
+        if (DL.sfx) DL.sfx.blip();
+        if (DL.fx) DL.fx.burst(loja.x, loja.y, 22, 'spark');
+        if (lojaId === 2) { st.falaT2 = 2.6; st.falaIdx2 = 2; }
+        else { st.falaT = 2.6; st.falaIdx = 2; }
+        game.toast(loja.nome + ': “Saindo ' + item.nome + '!” · Aperte F para comer', 'ok');
+      };
+      grid.appendChild(card);
+    }
+    if (!lancheCloseWired) {
+      lancheCloseWired = true;
       $('lancheClose').onclick = () => { panel.classList.remove('is-open'); game.locked = false; };
     }
     game.locked = true;
@@ -477,8 +559,8 @@
       else if (e.kind === 'rua-porta') { r = todos(e, (k) => k === 'K'); m = 'porta fora da calçada'; }
       else { r = todos(e, (k) => k === 'K' || k === 'J'); m = 'objeto fora da calçada / canteiro'; }
       if (r) err(e.id || e.kind, m, r[0], r[1]);
-      // a calçada tem de ficar livre: nada sólido no meio dela (só encostado na fachada ou no meio-fio)
-      if (e.solid && e.kind !== 'rua-predio' && e.tx > FRENTE && e.tx < VAGA[0] - 1 && e.ty < SERRA.y1) err(e.kind, 'no meio da calçada', e.tx, e.ty);
+      // a calçada tem de ficar livre: nada sólido no meio dela (só encostado na fachada ou no meio-fio, além das 2 barracas)
+      if (e.solid && e.kind !== 'rua-predio' && e.id !== 'MESA-PASTEL' && e.id !== 'MESA-LANCHE2' && e.tx > FRENTE && e.tx < VAGA[0] - 1 && e.ty < SERRA.y1) err(e.kind, 'no meio da calçada', e.tx, e.ty);
     }
     // nada em cima de nada (só o que ocupa lugar)
     const ocupa = lista.filter((e) => e.kind !== 'rua-porta' && e.kind !== 'rua-pasteis');
@@ -625,8 +707,9 @@
       const sc = game.scene, w = game.world, Pr = prepara(), L = DL.Lago && DL.Lago.L;
       const deDentro = !DL.chegada && st.deDentro;  // voltou da faculdade pela porta de vidro
       const doLab = !DL.chegada && st.doLab;        // voltou do DataLab
-      Object.assign(st, { t: 0, fase: DL.chegada ? 'chegada' : 'jogo', gente: [], clientes: [], falaT: 1.5, falaIdx: 0, msg: 0, deDentro: false, doLab: false, luzPorta: 0 });
+      Object.assign(st, { t: 0, fase: DL.chegada ? 'chegada' : 'jogo', gente: [], clientes: [], filas: { 1: [], 2: [] }, grupos: [], sentados: [], falaT: 1.5, falaIdx: 0, falaT2: 2.1, falaIdx2: 0, msg: 0, deDentro: false, doLab: false, luzPorta: 0 });
       DL.chegada = false;
+      st.nav = new DL.NpcNavigation(sc, { canWalk: (x, y) => at(x / T, y / T) === 'K' });
       pintaChao(sc.floor);
       let v = 0;
       for (const e of w.items) {
@@ -647,23 +730,55 @@
       pdl.ix = DL_PORTA.x; pdl.iy = DL_PORTA.y;
       const mp = w.byId['MESA-PASTEL'];
       if (mp) { mp.ix = mp.px + 8; mp.iy = mp.py + 8; }
+      const ml2 = w.byId['MESA-LANCHE2'];
+      if (ml2) { ml2.ix = ml2.px + 8; ml2.iy = ml2.py + 8; }
       // gente passeando pelas calçadas (vai e volta)
       for (const p of GENTE) {
         const a = new DL.Actor(p.look, p.x * T, p.y * T, 'down');
-        a.moving = true;
+        a.npcRole = 'pedestrian';
+        a.moving = false;
         sc.drawables.push(a);
-        st.gente.push({ a, p, v: p.v });
+        st.gente.push({ a, p, v: p.v, pausa: 0, bloqueio: 0 });
       }
       const vendedora = new DL.Actor(VENDEDORA.look, VENDEDORA.x * T, VENDEDORA.y * T, 'left');
+      vendedora.npcRole = 'vendor';
       vendedora.moving = false;
       sc.drawables.push(vendedora);
       st.vendedora = vendedora;
-      // clientes que vão até a barraca comprar lanche e depois saem
+      const vendedora2 = new DL.Actor(VENDEDORA_2.look, VENDEDORA_2.x * T, VENDEDORA_2.y * T, 'left');
+      vendedora2.npcRole = 'vendor';
+      vendedora2.moving = false;
+      sc.drawables.push(vendedora2);
+      st.vendedora2 = vendedora2;
+      // clientes que vão até as duas barracas, aguardam na fila FIFO, compram lanche e depois saem
       for (const c of CLIENTES_CFG) {
         const a = new DL.Actor(c.look, c.fora[0] * T, c.fora[1] * T, 'down');
-        a.moving = true;
+        a.npcRole = 'customer';
+        a.moving = false;
         sc.drawables.push(a);
-        st.clientes.push({ a, c, t: c.fase, estado: 'indo' });
+        const cli = { a, c, loja: c.loja, t: c.fase, estado: 'indo', bloqueio: 0 };
+        st.clientes.push(cli);
+        st.filas[c.loja].push(cli);
+      }
+      // alunos sentados nos bancos da calçada comendo lanche
+      for (const s of SENTADOS_CFG) {
+        const a = new DL.Actor(s.look, s.x * T, s.y * T, s.dir);
+        a.npcRole = 'seated';
+        a.z = 5;
+        a.noShadow = true;
+        a.pose = 'sitR';
+        sc.drawables.push(a);
+        st.sentados.push({ a, s });
+      }
+      // grupinhos em pé conversando na calçada
+      for (const cfg of GRUPOS_RUA_CFG) {
+        const membros = cfg.map((m) => {
+          const a = new DL.Actor(m.look, m.x * T, m.y * T, m.dir);
+          a.npcRole = 'conversation';
+          sc.drawables.push(a);
+          return a;
+        });
+        st.grupos.push({ membros, fala: 0, t: 1.5 + Math.random() * 2.5, pausa: false });
       }
       // a caixa de missão
       const box = $('mission'), txt = box.querySelector('p');
@@ -686,43 +801,95 @@
     update(game, dt) {
       st.t += dt;
       const pl = game.player, car = game.world.byId.CARRO, t = st.t;
+      st.nav.begin(dt);
       for (const q of st.gente) {
         const a = q.a, p = q.p, eixo = p.eixo || 'y';
-        a[eixo] += q.v * dt;
-        if (a[eixo] > p.b * T) q.v = -Math.abs(q.v); else if (a[eixo] < p.a * T) q.v = Math.abs(q.v);
-        a.dir = eixo === 'y' ? (q.v > 0 ? DL.dirOf(0, 1) : DL.dirOf(0, -1)) : (q.v > 0 ? DL.dirOf(1, 0) : DL.dirOf(-1, 0));
-        a.moving = true; a.dist += Math.abs(q.v) * dt; a.tick(dt);
-      }
-      if (st.vendedora) {
-        st.vendedora.moving = false;
-        st.vendedora.tick(dt);
-        st.falaT -= dt;
-        if (st.falaT <= 0) { st.falaT = 4.2; st.falaIdx = (st.falaIdx + 1) % FALAS_VENDEDORA.length; }
-        const comprando = st.clientes.some((k) => k.estado === 'comprando');
-        const perto = Math.hypot(pl.x - st.vendedora.x, pl.y - st.vendedora.y) < 34;
-        st.vendedora.dir = perto ? DL.dirOf(pl.x - st.vendedora.x, pl.y - st.vendedora.y) : 'left';
-        st.vendedora.pose = (comprando || perto) && Math.floor(t * 4) % 2 ? 'talk' : null;
-      }
-      for (const k of st.clientes) {
-        const a = k.a, dst = k.estado === 'indo' ? k.c.espera : k.estado === 'saindo' ? k.c.fora : null;
-        if (dst) {
-          const dx = dst[0] * T - a.x, dy = dst[1] * T - a.y, d = Math.hypot(dx, dy);
-          if (d < 2) {
-            a.moving = false;
-            if (k.estado === 'indo') { k.estado = 'comprando'; k.t = 3.8; a.dir = 'right'; }
-            else { k.estado = 'espera_fora'; k.t = 2.5; }
-          } else {
-            const sp = 22 * dt;
-            a.x += (dx / d) * sp; a.y += (dy / d) * sp;
-            a.dir = DL.dirOf(dx, dy); a.moving = true; a.dist += sp;
+        a.moving = false;
+        if (q.pausa > 0) q.pausa -= dt;
+        else {
+          const dst = { x: p.x * T, y: p.y * T };
+          dst[eixo] = (q.v > 0 ? p.b : p.a) * T;
+          const estado = st.nav.move(a, dst, Math.abs(q.v), dt);
+          q.bloqueio = estado === 'blocked' || estado === 'unreachable' ? q.bloqueio + dt : 0;
+          if (estado === 'arrived' || q.bloqueio > 12) {
+            // Se um destino estiver fechado, retorna pela rota válida em vez de forçar a passagem.
+            q.v = -q.v; q.pausa = 0.8 + Math.random() * 2; q.bloqueio = 0;
           }
-        } else {
+        }
+        a.tick(dt);
+      }
+      const atualizaVendedora = (v, lojaId, tKey, idxKey, falas) => {
+        if (!v) return;
+        v.moving = false;
+        v.tick(dt);
+        st[tKey] -= dt;
+        if (st[tKey] <= 0) { st[tKey] = 4.2; st[idxKey] = (st[idxKey] + 1) % falas.length; }
+        const comprando = st.clientes.some((k) => k.loja === lojaId && k.estado === 'comprando');
+        const perto = Math.hypot(pl.x - v.x, pl.y - v.y) < 34;
+        v.dir = perto ? DL.dirOf(pl.x - v.x, pl.y - v.y) : 'left';
+        v.pose = (comprando || perto) && Math.floor(t * 4) % 2 ? 'talk' : null;
+      };
+      atualizaVendedora(st.vendedora, 1, 'falaT', 'falaIdx', FALAS_VENDEDORA);
+      atualizaVendedora(st.vendedora2, 2, 'falaT2', 'falaIdx2', FALAS_VENDEDORA_2);
+
+      // fila FIFO justa por barraca: estritamente 1 cliente em atendimento por vez; os demais aguardam atrás e avançam
+      for (const k of st.clientes) {
+        const a = k.a, fila = st.filas[k.loja];
+        if (k.estado === 'comprando' || k.estado === 'espera_fora') {
           k.t -= dt;
           a.moving = false;
           a.pose = k.estado === 'comprando' && Math.floor(t * 3.5) % 2 ? 'talk' : null;
-          if (k.t <= 0) k.estado = k.estado === 'comprando' ? 'saindo' : 'indo';
+          if (k.t <= 0) {
+            if (k.estado === 'comprando') {
+              k.estado = 'saindo';
+              const idx = fila.indexOf(k);
+              if (idx >= 0) fila.splice(idx, 1);
+            } else {
+              k.estado = 'indo'; k.retorno = null;
+              if (!fila.includes(k)) fila.push(k);
+            }
+          }
+        } else {
+          const idx = Math.max(0, fila.indexOf(k));
+          const slot = Math.min(idx, FILAS_POS[k.loja].length - 1);
+          const dst = k.estado === 'saindo' ? (k.retorno || k.c.fora) : FILAS_POS[k.loja][slot];
+          const estado = st.nav.move(a, { x: dst[0] * T, y: dst[1] * T }, 22, dt);
+          k.bloqueio = estado === 'blocked' || estado === 'unreachable' ? k.bloqueio + dt : 0;
+          if (estado === 'arrived') {
+            a.moving = false;
+            if (k.estado === 'saindo') {
+              k.estado = 'espera_fora'; k.t = 3 + Math.random() * 3;
+            } else if (idx === 0 && !st.clientes.some((o) => o !== k && o.loja === k.loja && o.estado === 'comprando')) {
+              k.estado = 'comprando'; k.t = 3.8; a.dir = 'right';
+            } else {
+              k.estado = 'na_fila'; a.dir = 'up'; a.pose = null;
+            }
+          } else if (k.bloqueio > 12 && k.estado === 'saindo') {
+            k.retorno = retornoLivre(game, k); k.bloqueio = 0; st.nav.stop(a);
+          } else if (k.bloqueio > 12) {
+            // Um cliente impedido de chegar libera sua vaga; os demais continuam sendo atendidos.
+            const pos = fila.indexOf(k);
+            if (pos >= 0) fila.splice(pos, 1);
+            k.estado = 'saindo'; k.bloqueio = 0;
+          }
         }
         a.tick(dt);
+      }
+      for (const s of st.sentados) {
+        s.a.tick(dt);
+        s.a.pose = Math.floor(t * 1.4 + s.s.x) % 5 === 0 ? 'sitT' : 'sitR';
+      }
+      for (const gr of st.grupos) {
+        gr.t -= dt;
+        if (gr.t <= 0) {
+          gr.fala = (gr.fala + 1) % gr.membros.length;
+          gr.t = 2.2 + Math.random() * 3;
+          gr.pausa = Math.random() < 0.2;
+        }
+        gr.membros.forEach((a, k) => {
+          a.tick(dt);
+          a.pose = !gr.pausa && k === gr.fala && Math.floor(t * 5 + k) % 2 === 0 ? 'talk' : null;
+        });
       }
       if (st.fase === 'chegada') {
         car.porta = t < CH.abre[0] ? 0 : t < CH.abre[1] ? 0.5 : t < CH.fecha[0] ? 1 : t < CH.fecha[1] ? 0.5 : 0;
@@ -754,10 +921,12 @@
     useLabel(game, e) {
       if (st.fase !== 'jogo') return null;
       if (e.id === 'MESA-PASTEL') return 'Comprar lanche';
+      if (e.id === 'MESA-LANCHE2') return 'Comprar açaí e tapioca';
       return e.id === 'PORTA' ? 'Pressione E para entrar' : e.id === 'PORTA-DL' ? 'Pressione E para entrar no DataLab' : null;
     },
     use(game, e) {
-      if (e.id === 'MESA-PASTEL') { if (DL.sfx) DL.sfx.blip(); return abrirLanche(game); }
+      if (e.id === 'MESA-PASTEL') { if (DL.sfx) DL.sfx.blip(); return abrirLanche(game, 1); }
+      if (e.id === 'MESA-LANCHE2') { if (DL.sfx) DL.sfx.blip(); return abrirLanche(game, 2); }
       if (e.id === 'PORTA-DL' && DL.MAPS.datalab) return game.goTo('datalab', [1, 5]); // a sala do DataLab (datalab.js), logo depois da porta
       if (e.id !== 'PORTA') return;
       st.entrou = true;
@@ -767,7 +936,7 @@
     overlay(g, sc) {
       const vb = $('vendorBubble');
       if (vb) {
-        const comprando = st.clientes.some((k) => k.estado === 'comprando');
+        const comprando = st.clientes.some((k) => k.loja === 1 && k.estado === 'comprando');
         if (st.vendedora && st.fase === 'jogo' && (comprando || st.falaT > 1.8)) {
           const pt = sc.worldToScreen(st.vendedora.x, st.vendedora.y, 42);
           vb.textContent = FALAS_VENDEDORA[st.falaIdx];
@@ -776,6 +945,55 @@
           vb.hidden = false;
         } else {
           vb.hidden = true;
+        }
+      }
+      if (st.fase === 'jogo') {
+        K.isoT(g, sc);
+        // lanchinhos na mão de quem está sentado comendo ou saindo da barraca
+        const desenhaLancheMao = (a, tipo, comendo) => {
+          const px = a.x - a.y, py = (a.x + a.y) / 2 - (a.z || 0);
+          const lift = comendo ? Math.max(0, Math.sin(st.t * 4.5 + a.x)) : 0;
+          const hx = Math.round(px + (a.dir === 'left' ? -5 : 4) * (1 - lift * 0.6));
+          const hy = Math.round(py - 12 - lift * 7);
+          if (tipo === 'acai' || tipo === 'caldo' || tipo === 'suco') {
+            R(g, hx, hy - 3, 3, 5, tipo === 'acai' ? '#7c3aed' : tipo === 'suco' ? '#f59e0b' : '#7ec850');
+            R(g, hx + 1, hy - 5, 1, 2, '#ffffff');
+          } else {
+            R(g, hx - 1, hy - 1, 4, 3, '#e8c477');
+            R(g, hx, hy, 2, 1, '#b96d32');
+          }
+        };
+        for (const s of st.sentados) desenhaLancheMao(s.a, s.s.lanche, true);
+        for (const k of st.clientes) if (k.estado === 'saindo') desenhaLancheMao(k.a, k.c.lanche, false);
+        // "..." em cima de quem conversa na calçada
+        const branco = 'rgba(255,255,255,0.88)';
+        for (const gr of st.grupos) {
+          if (gr.pausa || !gr.membros[gr.fala]) continue;
+          const a = gr.membros[gr.fala];
+          const X = Math.round(a.x - a.y), Y = Math.round((a.x + a.y) / 2) - 38;
+          R(g, X - 5, Y - 4, 11, 6, branco); R(g, X - 1, Y + 2, 2, 1, branco);
+          for (let i = 0; i < 3; i++) R(g, X - 3 + i * 3, Y - 2, 1, 1, Math.floor(st.t * 3) % 3 >= i ? '#3b4250' : '#b8bec7');
+        }
+        // balão de fala da segunda vendedora (Tia Rosa)
+        const comprando2 = st.clientes.some((k) => k.loja === 2 && k.estado === 'comprando');
+        if (st.vendedora2 && (comprando2 || st.falaT2 > 1.8)) {
+          const frase = FALAS_VENDEDORA_2[st.falaIdx2];
+          const X = Math.round(st.vendedora2.x - st.vendedora2.y), Y = Math.round((st.vendedora2.x + st.vendedora2.y) / 2) - 42;
+          const Wb = Math.min(92, Math.max(54, frase.length * 2.5 + 8)), Hb = 11, L0 = X - Wb / 2, T0 = Y - Hb, r = 4;
+          g.beginPath();
+          g.moveTo(L0 + r, T0);
+          g.lineTo(L0 + Wb - r, T0); g.quadraticCurveTo(L0 + Wb, T0, L0 + Wb, T0 + r);
+          g.lineTo(L0 + Wb, T0 + Hb - r); g.quadraticCurveTo(L0 + Wb, T0 + Hb, L0 + Wb - r, T0 + Hb);
+          g.lineTo(L0 + r, T0 + Hb); g.quadraticCurveTo(L0, T0 + Hb, L0, T0 + Hb - r);
+          g.lineTo(L0, T0 + r); g.quadraticCurveTo(L0, T0, L0 + r, T0);
+          g.closePath();
+          g.fillStyle = '#fffdf6'; g.fill();
+          g.strokeStyle = '#29313b'; g.lineWidth = 1; g.stroke();
+          R(g, X - 2, Y, 4, 2, '#fffdf6');
+          g.save();
+          g.fillStyle = '#29313b'; g.font = '4px monospace'; g.textAlign = 'center'; g.textBaseline = 'top';
+          g.fillText(frase, X, T0 + 3);
+          g.restore();
         }
       }
       g.save();

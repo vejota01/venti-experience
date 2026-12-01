@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="assets/css/violao.css">
   <link rel="stylesheet" href="assets/css/microscope.css">
   <link rel="stylesheet" href="assets/css/atividade.css">
+  <link rel="stylesheet" href="assets/css/notebook.css">
 </head>
 <body>
   <canvas id="game" aria-label="Sala do DataLab em pixel art isométrica"></canvas>
@@ -125,28 +126,32 @@
     </div>
   </div>
 
-  <!-- área de trabalho do notebook (sala de ADS / faculdade) -->
-  <div id="notebookPanel" class="panel" role="dialog" aria-label="Área de trabalho do notebook">
-    <div class="panel__box nb">
-      <div class="nb__bezel">
-        <div class="nb__cam"></div>
-        <div class="nb__screen">
-          <header class="nb__topbar">
-            <span><b>Serra Dourada OS</b> · Lab ADS</span>
-            <span class="nb__status"><i class="nb__wifi"></i> SerraDourada-5G · <span id="nbClock">20:15</span></span>
-            <button id="nbClose" class="btn btn--ghost nb__power" type="button">Desligar <kbd>Esc</kbd></button>
-          </header>
-          <div class="nb__desktop">
-            <aside class="nb__icons" id="nbIcons">
-              <button type="button" class="nb__icon is-on" data-app="code"><span>{ }</span><small>VS Code</small></button>
-              <button type="button" class="nb__icon" data-app="term"><span>&gt;_</span><small>Terminal</small></button>
-              <button type="button" class="nb__icon" data-app="notes"><span>≡</span><small>Notas.txt</small></button>
-              <button type="button" class="nb__icon" data-app="portal"><span>◎</span><small>Portal ADS</small></button>
-            </aside>
-            <section class="nb__win" id="nbWin"></section>
+  <!-- notebook da faculdade: área de trabalho estilo Windows (assets/js/ui/notebook.js + assets/css/notebook.css) -->
+  <div id="notebookPanel" class="panel os-panel" role="dialog" aria-modal="true" aria-label="Notebook do laboratório">
+    <div class="panel__box os">
+      <div class="os__bezel">
+        <div class="os__cam" aria-hidden="true"></div>
+        <div class="os__screen" tabindex="-1">
+          <div class="os__desk">
+            <div class="os__icons" role="list" aria-label="Área de trabalho"></div>
+            <div class="os__wins"></div>
           </div>
+          <footer class="os-bar">
+            <div class="os-bar__center">
+              <button type="button" class="os-bar__btn os-bar__start" aria-label="Iniciar" aria-expanded="false" title="Iniciar"></button>
+              <button type="button" class="os-bar__search" aria-label="Pesquisar"></button>
+              <div class="os-bar__tasks" role="toolbar" aria-label="Aplicativos"></div>
+            </div>
+            <div class="os-bar__tray">
+              <span class="os-bar__sys"></span>
+              <span class="os-bar__clock"><span id="nbClock">20:15</span><small class="os-bar__date"></small></span>
+              <button id="nbClose" type="button" class="os-bar__btn os-bar__power" title="Fechar o notebook (Esc)" aria-label="Fechar o notebook"></button>
+              <button type="button" class="os-bar__peek" title="Mostrar a área de trabalho" aria-label="Mostrar a área de trabalho"></button>
+            </div>
+          </footer>
         </div>
       </div>
+      <div class="os__base" aria-hidden="true"></div>
     </div>
   </div>
 
@@ -266,14 +271,16 @@
   <!-- A ordem importa (igual ao DataLab): motor → jogo → interface → mapas → início -->
   <script src="assets/js/engine/sprites.js"></script>
   <script src="assets/js/engine/moveis.js"></script>
-  <script src="assets/js/engine/scene.js"></script>
+  <script src="assets/js/engine/scene.js?v=npc-navigation-1"></script>
+  <script src="assets/js/engine/npc-navigation.js?v=npc-navigation-2"></script>
   <script src="assets/js/engine/iso.js"></script>
   <script src="assets/js/engine/world.js"></script>
-  <script src="assets/js/game.js"></script>
+  <script src="assets/js/game.js?v=npc-navigation-2"></script>
   <script src="assets/js/ui/rack-panel.js"></script>
   <script src="assets/js/ui/terminal.js"></script>
   <script src="assets/js/ui/monitor.js"></script>
   <script src="assets/js/ui/violao.js"></script>
+  <script src="assets/js/ui/notebook.js"></script>
   <script src="assets/js/maps/datalab-arte.js"></script>
   <script src="assets/js/maps/datalab-sala.js"></script>
   <script src="assets/js/maps/datalab.js"></script>
@@ -292,13 +299,13 @@
   <script src="assets/js/maps/lago-preparo.js"></script>
   <script src="assets/js/maps/lago.js"></script>
   <!-- parte 2: a faculdade por dentro (do Pierre); antes da rua, que liga a porta de vidro dela -->
-  <script src="assets/js/maps/faculdade-alunos.js"></script>
+  <script src="assets/js/maps/faculdade-alunos.js?v=npc-navigation-2"></script>
   <script src="assets/js/maps/datalab-gente.js"></script>
   <script src="assets/js/maps/datalab-som.js"></script>
   <script src="assets/js/maps/faculdade.js"></script>
   <script src="assets/js/maps/faculdade-salas.js"></script>
   <!-- a rua da Faculdade Serra Dourada e do DataLab (depois da viagem) -->
-  <script src="assets/js/maps/rua.js"></script>
+  <script src="assets/js/maps/rua.js?v=npc-navigation-2"></script>
   <script src="assets/js/maps/datalab-saida.js"></script>
   <script src="assets/js/maps/faculdade-natal.js"></script>
   <!-- o menu inicial (depois do lago: as nuvens dele abrem o filme) -->

@@ -95,20 +95,23 @@
       return this.solidAt(x - 5, y - 4) || this.solidAt(x + 5, y - 4) || this.solidAt(x - 5, y - 0.5) || this.solidAt(x + 5, y - 0.5);
     }
     // Movimento separado por eixo, com um empurrãozinho nos cantos: o jogador desliza em vez de travar.
+    actorHits(a, x, y) {
+      return this.hits(x, y) || !!(this.npcNavigation && this.npcNavigation.blocks(a, x, y));
+    }
     moveActor(a, dx, dy) {
       if (dx) {
-        if (!this.hits(a.x + dx, a.y)) a.x += dx;
+        if (!this.actorHits(a, a.x + dx, a.y)) a.x += dx;
         else if (!this.nudge(a, dx, 'y')) {
           const s = Math.sign(dx) * 0.25;
-          for (let n = 0; n < 8 && !this.hits(a.x + s, a.y); n++) a.x += s;
+          for (let n = 0; n < 8 && !this.actorHits(a, a.x + s, a.y); n++) a.x += s;
           a.vx = 0;
         }
       }
       if (dy) {
-        if (!this.hits(a.x, a.y + dy)) a.y += dy;
+        if (!this.actorHits(a, a.x, a.y + dy)) a.y += dy;
         else if (!this.nudge(a, dy, 'x')) {
           const s = Math.sign(dy) * 0.25;
-          for (let n = 0; n < 8 && !this.hits(a.x, a.y + s); n++) a.y += s;
+          for (let n = 0; n < 8 && !this.actorHits(a, a.x, a.y + s); n++) a.y += s;
           a.vy = 0;
         }
       }
@@ -117,7 +120,7 @@
       for (let k = 1; k <= 6; k++) {
         for (const s of [1, -1]) {
           const ox = axis === 'x' ? s * k : 0, oy = axis === 'y' ? s * k : 0;
-          const free = axis === 'y' ? !this.hits(a.x + d, a.y + oy) && !this.hits(a.x, a.y + oy) : !this.hits(a.x + ox, a.y + d) && !this.hits(a.x + ox, a.y);
+          const free = axis === 'y' ? !this.actorHits(a, a.x + d, a.y + oy) && !this.actorHits(a, a.x, a.y + oy) : !this.actorHits(a, a.x + ox, a.y + d) && !this.actorHits(a, a.x + ox, a.y);
           if (free) {
             const step = Math.min(k, Math.abs(d) * 0.9 + 0.2) * s;
             if (axis === 'y') a.y += step;
