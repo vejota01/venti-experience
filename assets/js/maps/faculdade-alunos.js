@@ -10,7 +10,9 @@
    está sentado já traz o assento (a cadeira/poltrona do mapa sai da lista de desenho e é desenhada junto
    com o aluno), assim os dois nunca brigam na ordem de desenho.
 
-   faculdade.js chama:  DL.FacAlunos.iniciar(game, cena)   no enter() de cada mapa ('faculdade', 'sala1', 'sala2', 'sala4', 'sala7', 'sala9')
+   faculdade.js chama:  DL.FacAlunos.iniciar(game, cena)   no enter() de cada mapa
+                        ('faculdade', 'sala1', 'sala2', 'sala3', 'sala3citologia', 'sala4', 'sala4Aula', 'sala5',
+                         'sala6Aula', 'sala7', 'sala8Aula', 'sala9')
                         DL.FacAlunos.atualizar(game, dt)    no update()
                         DL.FacAlunos.desenharFalas(g, sc)   no overlay()
                         DL.FacAlunos.perto()                quem pode abrir uma porta (para animarPortas) */
@@ -50,6 +52,10 @@
     96: { cargo: 'a funcionária', fala: 'coordena', skin: '#f5d3b3', hair: '#121014', hairStyle: 'long', shirt: '#858b90', pants: '#1d1f24', shoes: '#1d1f24', body: 'f', glasses: true, glassesColor: '#30343a' },
     97: { cargo: 'o professor de Citologia Clínica', fala: 'professor', skin: '#8f5438', hair: '#1b100b', hairStyle: 'short', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'm', glasses: false, badge: '#1f7f96', lanyard: '#1f7f96' },
     98: { cargo: 'a professora do laboratório', fala: 'professor', skin: '#8f5438', hair: '#1b100b', hairStyle: 'afro', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'f', glasses: false },
+    99: { cargo: 'o professor da Sala 4', fala: 'professor', skin: '#70462f', hair: '#15120f', hairStyle: 'short', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'm', glasses: true },
+    110: { cargo: 'a professora da Sala 6', fala: 'professor', skin: '#b97750', hair: '#241713', hairStyle: 'curly', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'f', glasses: false },
+    111: { cargo: 'o professor da Sala 8', fala: 'professor', skin: '#c68a5c', hair: '#2a1c16', hairStyle: 'short', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'm', glasses: false },
+    112: { cargo: 'o professor de Anatomia Veterinária', fala: 'professorVeterinaria', skin: '#8f5438', hair: '#1b100b', hairStyle: 'short', shirt: '#354d59', pants: '#515b64', shoes: '#eceff3', body: 'm', glasses: true, jaleco: true },
   };
   function fazVisual(i) {
     if (FUNCIONARIOS[i]) return FUNCIONARIOS[i];
@@ -251,7 +257,8 @@
       // (tuck 0: o aluno já sentou na posição empurrada para a mesa, e a cadeira vem junto com ele)
       const banco = () => DL.drawItem(g, { kind: A.kind, rot: A.rot, color: A.color, variant: A.variant, face: A.face, tuck: 0, px: AX - 8, py: chao - 13, tw: 1, th: 1 }, 0);
       const corpo = () => {
-        g.drawImage(DL.charFrame(L, dir, pose, fechado), 0, 0);
+        const sprite = DL.charFrame(L, dir, pose, fechado);
+        g.drawImage(this.jaleco ? this.comAcessorios(dir, sprite, 0) : sprite, 0, 0);
         if (dir !== 'down') return;
         // de frente: as coxas para a frente e as canelas até o chão
         const P = L.pants, sy = AY - 1;
@@ -288,6 +295,12 @@
       'A disciplina de hoje é sobre circuitos elétricos, então vamos revisar a lei de Ohm.',
       'Antes de sair jogando fórmula no papel, entendam o problema físico que está acontecendo aqui.',
       'Hoje vamos sair um pouco da teoria e ver como isso se comporta no canteiro de obras.',
+    ],
+    professorVeterinaria: [
+      'Hoje vamos comparar os esqueletos de cães, gatos e bovinos, começando pelo crânio e pela mandíbula.',
+      'A coluna vertebral sustenta o corpo e protege a medula; observem suas vértebras nos modelos.',
+      'As costelas formam a caixa torácica e protegem órgãos importantes. Compare a disposição entre as espécies.',
+      'O úmero, o rádio e a ulna formam parte do membro anterior; o fêmur liga a pelve ao joelho.',
     ],
     professorAds: [
       'Hoje vamos conhecer o projeto DataLab!',
@@ -331,7 +344,7 @@
       hairStyle: 'short', glasses: true, glassesColor: '#ffffff', earrings: false,
     }, FUNCIONARIOS[i]);
     const a = novo(game.scene, i, x, y, dir || 'down', { mochila: false, visual: look });
-    a.acao = ads ? 'professorAds' : 'professor';
+    a.acao = ads ? 'professorAula' : 'professor';
     a.falaKey = ads ? 'professorAds' : falaKey || 'professor';
     a.silencioso = !!silencioso;
     a.localFixo = { x: a.x, y: a.y };
@@ -546,6 +559,15 @@
     }
   }
 
+  function aulaTradicional(game, idProfessor) {
+    professor(game, 8.8, 2.3, 'down', idProfessor);
+    let id = 220;
+    for (const y of [3, 5, 7]) for (const x of [3, 5, 7, 11, 13]) {
+      const aluno = estudar(game, id++, x, y + 1, 'up', 0.22 + (id % 4) * 0.04, { mochila: false });
+      if (aluno) aluno.atento = true;
+    }
+  }
+
   /* ------------------------------------------------------------------ */
   /* Onde fica cada um                                                   */
   /* ------------------------------------------------------------------ */
@@ -663,6 +685,28 @@
         },
       });
     },
+    sala5(game) {
+      const jaleco = (i, body, skin, hair) => Object.assign({}, visual(i), {
+        body, skin, hair, hairStyle: body === 'f' ? 'curly' : 'short', cap: null,
+        shirt: '#354d59', pants: '#515b64', shoes: '#eceff3',
+        glasses: false, earrings: false,
+      });
+      const docente = professor(game, 9.2, 7.3, 'up', 112, false, 'professorVeterinaria');
+      docente.acao = 'professorAula';
+      const turma = [
+        [2, 2, 'left'], [5, 4, 'right'], [2, 6, 'left'],
+        [7, 2, 'left'], [10, 4, 'right'], [7, 6, 'left'],
+        [12, 2, 'left'], [15, 4, 'right'], [12, 6, 'left'],
+      ];
+      turma.forEach(([tx, ty, dir], i) => {
+        const id = 150 + i;
+        const aluno = estudar(game, id, tx, ty, dir, 0.3, {
+          mochila: false, jaleco: true,
+          visual: jaleco(id, i % 2 ? 'f' : 'm', ['#d79b6a', '#f0c7a2', '#70462f'][i % 3], ['#2a1c16', '#8a5a32', '#15120f'][i % 3]),
+        });
+        if (aluno) aluno.atento = true;
+      });
+    },
     sala3citologia(game) {
       professor(game, 2.4, 4.2, 'right', 97);
       let id = 200;
@@ -675,6 +719,9 @@
         }
       }
     },
+    sala4Aula(game) { aulaTradicional(game, 99); },
+    sala6Aula(game) { aulaTradicional(game, 110); },
+    sala8Aula(game) { aulaTradicional(game, 111); },
     sala7(game) {
       professor(game, 13.4, 4.5, 'left', 95, false, 'professorSala7');
       estudar(game, 100, 3, 2, 'right', 0.3);
@@ -750,7 +797,7 @@
           if (a.t <= 0) { a.pausa = !a.pausa; a.t = a.pausa ? rnd(1.2, 3.5) : rnd(2, 6); }
           if (a.atento && a.pausa) a.pose = Math.floor(V.t * 0.7 + a.n) % 3 === 0 ? 'sitL' : 'sitR';
           else a.pose = a.pausa ? 'sitR' : Math.floor((V.t + a.n * 0.37) / a.ritmo) % 2 ? 'sitA' : 'sitB';
-        } else if (a.acao === 'professorAds') {
+        } else if (a.acao === 'professorAula') {
           a.x = a.localFixo.x;
           a.y = a.localFixo.y;
           a.moving = false;
@@ -819,22 +866,22 @@
       // os funcionários falam as frases deles; quem está sentado não vira (a cadeira não gira junto)
       const f = FUNCIONARIOS[a.n], lista = a.falaKey && FALAS[a.falaKey] ? FALAS[a.falaKey] : f ? FALAS[f.fala] : a.acao === 'bemvindo' ? FALAS.bemvindo : falas;
       const msg = lista[Math.floor(Math.random() * lista.length)];
-      if (!a.assento && a.acao !== 'professorAds') a.dir = DL.dirOf(game.player.x - a.x, game.player.y - a.y);
+      if (!a.assento && a.acao !== 'professorAula') a.dir = DL.dirOf(game.player.x - a.x, game.player.y - a.y);
       if (a.acao === 'anda') { a.estado = 'para'; a.t = 2.2; a.moving = false; }
       if (DL.sfx) DL.sfx.blip();
       if (DL.fx) DL.fx.burst(a.x, a.y, 26, 'spark');
-      const nome = f ? f.cargo.replace(/^[ao] /, '') : a.acao === 'professorAds' ? 'professor' : a.acao === 'bemvindo' ? 'recepção' : 'aluno';
+      const nome = f ? f.cargo.replace(/^[ao] /, '') : a.acao === 'professorAula' ? 'professor' : a.acao === 'bemvindo' ? 'recepção' : 'aluno';
       game.toast(nome[0].toUpperCase() + nome.slice(1) + ': “' + msg + '”');
     },
     // como o aluno/funcionário aparece na dica da tecla E
-    rotulo(a) { const f = FUNCIONARIOS[a.n]; return f ? 'Falar com ' + f.cargo : a.acao === 'professorAds' ? 'Falar com o professor' : a.acao === 'bemvindo' ? 'Falar com a recepção' : 'Conversar com aluno'; },
+    rotulo(a) { const f = FUNCIONARIOS[a.n]; return f ? 'Falar com ' + f.cargo : a.acao === 'professorAula' ? 'Falar com o professor' : a.acao === 'bemvindo' ? 'Falar com a recepção' : 'Conversar com aluno'; },
     // o "..." em cima de quem está falando
     desenharFalas(g, sc) {
       if (!V) return;
       const quem = [];
       for (const gr of V.grupos) if (!gr.pausa && gr.membros[gr.fala] && !gr.membros[gr.fala].hidden) quem.push(gr.membros[gr.fala]);
       for (const a of V.alunos) if (a.acao === 'anda' && a.estado === 'para' && !a.emGrupo) quem.push(a);
-      const professores = V.alunos.filter((a) => (a.acao === 'professor' || a.acao === 'professorAds') && !a.silencioso);
+      const professores = V.alunos.filter((a) => (a.acao === 'professor' || a.acao === 'professorAula') && !a.silencioso);
       const bemVindos = V.bemVindos || [];
       if (!quem.length && !professores.length && !bemVindos.length) return;
       DL.isoKit.isoT(g, sc);

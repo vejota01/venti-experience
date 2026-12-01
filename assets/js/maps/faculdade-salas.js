@@ -338,12 +338,12 @@
     },
   };
   function cadeiraAulaAvatar(g, e) {
-    const x = e.px + 8, b = e.py + 13;
+    const x = e.px + 8, b = e.py + 13, cor = e.color || '#ed6428', corTopo = e.colorTop || '#ff8751';
     R(g, x - 4, b - 21, 8, 13, '#626c72');
     R(g, x - 3, b - 20, 6, 11, 'rgba(177,185,188,0.82)');
     for (let y = b - 18; y < b - 9; y += 2) R(g, x - 3, y, 6, 1, '#788287');
-    R(g, x - 5, b - 9, 10, 3, '#ed6428');
-    R(g, x - 4, b - 8, 8, 1, '#ff8751');
+    R(g, x - 5, b - 9, 10, 3, cor);
+    R(g, x - 4, b - 8, 8, 1, corTopo);
     R(g, x - 1, b - 6, 2, 5, '#777f83');
     R(g, x - 5, b - 2, 10, 1, '#626a6f');
     for (const dx of [-5, 4]) R(g, x + dx, b - 1, 2, 2, '#282d31');
@@ -1247,6 +1247,103 @@
   }
 
   /* ================================================================== */
+  /* Salas 4, 6 e 8 · salas de aula tradicionais                         */
+  /* ================================================================== */
+  const AULAS = {
+    4: { nome: 'Sala 4 · Aula', id: 'faculdade-sala4-aula', cena: 'sala4Aula',
+      madeira: '#c4aa67', veio: '#a98e50', luz: '#ddc982', sombra: '#7b6538' },
+    6: { nome: 'Sala 6 · Aula', id: 'faculdade-sala6-aula', cena: 'sala6Aula',
+      madeira: '#9b482b', veio: '#74331f', luz: '#b7643f', sombra: '#5d2e20' },
+    8: { nome: 'Sala 8 · Aula', id: 'faculdade-sala8-aula', cena: 'sala8Aula',
+      madeira: '#b18a53', veio: '#8a693e', luz: '#c5a36b', sombra: '#674d31' },
+  };
+  function pintarForroAula(g, W) {
+    R(g, 0, 0, W, 10, '#f2f3f1');
+    for (let x = 0; x < W; x += 16) R(g, x, 0, 1, 10, '#d4d7d5');
+    for (let y = 0; y <= 10; y += 5) R(g, 0, y, W, 1, '#d4d7d5');
+    for (const x of [22, 104, 186]) {
+      R(g, x, 3, 25, 2, '#ffffff');
+      R(g, x + 2, 5, 21, 1, 'rgba(177,185,183,0.65)');
+    }
+  }
+  function pintarFundoAula(g, W, aula) {
+    R(g, 0, 0, W, ALT, '#f0f1ef');
+    pintarForroAula(g, W);
+    sombraParede(g, W, 0.1);
+    const x0 = Math.floor(W * 0.42), y0 = 11, x1 = W - 5, y1 = ALT - 8;
+    R(g, x0 - 2, y0 - 1, x1 - x0 + 4, y1 - y0 + 2, aula.sombra);
+    R(g, x0, y0, x1 - x0, y1 - y0, aula.madeira);
+    for (let x = x0 + 3; x < x1 - 1; x += 4) {
+      R(g, x, y0 + 1, 1, y1 - y0 - 2, x % 8 ? aula.veio : aula.luz);
+      if (x % 3 === 0) R(g, x + 1, y0 + 4, 1, y1 - y0 - 8, 'rgba(250,244,223,0.12)');
+    }
+    R(g, x0, y1 - 2, x1 - x0, 1, aula.sombra);
+    g.beginPath();
+    g.arc(x1 - 15, y0 + 8, 7, 0, Math.PI * 2);
+    g.fillStyle = aula.sombra;
+    g.fill();
+    g.beginPath();
+    g.arc(x1 - 15, y0 + 8, 4, 0, Math.PI * 2);
+    g.fillStyle = '#e7dfc7';
+    g.fill();
+    g.fillStyle = '#52452f';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = 'bold 2.4px Arial, sans-serif';
+    g.fillText('SERRA DOURADA', x1 - 15, y0 + 8, 13);
+    g.textAlign = 'left';
+    g.fillStyle = '#f6f1e4';
+    g.font = 'bold 3px Arial, sans-serif';
+    g.fillText('GRANDES IDEIAS NASCEM AQUI', x0 + 6, y0 + 16, Math.max(12, x1 - x0 - 30));
+    R(g, 0, ALT - 7, W, 7, '#e3e5e2');
+    R(g, 0, ALT - 8, W, 1, '#c6cbc8');
+  }
+  function pintarLadoAula(g, W) {
+    R(g, 0, 0, W, ALT, '#f0f1ef');
+    pintarForroAula(g, W);
+    sombraParede(g, W, 0.1);
+    R(g, 0, ALT - 7, W, 7, '#e3e5e2');
+    R(g, 0, ALT - 8, W, 1, '#c6cbc8');
+  }
+  function desenharCarteiraAula(g, sc, e) {
+    const K = DL.isoKit, x = e.px + 8, y = e.py + 8, z = 17;
+    const metal = { s: '#4d5358', e: '#343a3f', t: '#71787d' };
+    K.isoT(g, sc);
+    for (const [dx, dy] of [[-5, -3], [4, -3], [-5, 3], [4, 3]])
+      K.box(g, x + dx, y + dy, x + dx + 1.4, y + dy + 1.4, 0, z - 2, metal);
+    K.line(g, [x - 5, y + 3, 3], [x + 5, y + 3, 3], '#4a5055');
+    K.line(g, [x - 5, y - 3, 3], [x + 5, y - 3, 3], '#4a5055');
+    K.box(g, x - 7, y - 5, x + 7, y + 5, z - 2, z,
+      { s: '#aeb2b1', e: '#898e8e', t: '#f5f5f1' });
+    K.box(g, x - 7, y - 5, x + 7, y + 5, z, z + 1.5,
+      { s: '#c7c9c7', e: '#b2b5b3', t: '#fffefa' });
+    K.line(g, [x - 5, y - 3, z + 1.6], [x + 5, y - 3, z + 1.6], '#ffffff');
+    return caixaTela(x - 8, y - 6, x + 8, y + 6, 0, z + 2);
+  }
+  function itensAulaTradicional(n, volta) {
+    const aula = AULAS[n], out = [
+      painel('n', T, T, (SC.W - 1) * T, (g, W) => pintarFundoAula(g, W, aula)),
+      painel('o', T, T, (SC.H - 1) * T, pintarLadoAula),
+      { id: 'AULA-' + n + '-MESA-PROF', kind: 'table', tx: 8, ty: 1, tw: 2, th: 1,
+        solid: true, drawIso: desenharMesaProfessor, isoH: 22 },
+    ];
+    let cadeira = 0;
+    for (const y of [3, 5, 7]) for (const x of [3, 5, 7, 11, 13]) {
+      const id = 'AULA-' + n + '-CARTEIRA-' + cadeira++;
+      out.push({ id, kind: 'table', tx: x, ty: y, solid: true, drawIso: desenharCarteiraAula, isoH: 22 });
+      out.push(Object.assign(assento('cadeira-aula', x, y + 1, 'N', 4, 5.5), {
+        id: id + '-CADEIRA', color: '#697177', colorSide: '#535a60', colorTop: '#81888d',
+        drawIso: desenharCadeiraAula,
+      }));
+    }
+    out.push({ id: 'PORTA', kind: 'porta', sala: n, lado: 'l', tx: SC.W - 1, ty: SC.porta, solid: false,
+      drawIso: F.desenharPortaLado,
+      isoRect: [(SC.W - 1) * T, SC.porta * T, (SC.W - 1) * T + 4, (SC.porta + 1) * T],
+      isoH: 36, to: 'faculdade', toSpawn: volta });
+    return out;
+  }
+
+  /* ================================================================== */
   /* Sala 4 · Laboratório dos Microscópios                               */
   /* ================================================================== */
   const S4 = { W: 18, H: 10, porta: 8 };
@@ -2076,6 +2173,7 @@
   }
   function desenharCadeiraAula(g, sc, e) {
     const K = DL.isoKit, direcao = { N: [0, -1], S: [0, 1], L: [1, 0], O: [-1, 0] };
+    const cor = e.color || '#d94d20', corLado = e.colorSide || '#bd3b17', corTopo = e.colorTop || '#fa7132';
     const [fx, fy] = direcao[e.face] || [0, 1], px = e.px + 8 + fx * (e.tuck || 0), py = e.py + 8 + fy * (e.tuck || 0);
     const bx = px - fx * 4, by = py - fy * 4, lx = -fy, ly = fx;
     K.isoT(g, sc);
@@ -2093,7 +2191,7 @@
     K.box(g, px - 1.2, py - 1.2, px + 1.2, py + 1.2, 1, 7,
       { s: '#777e82', e: '#565d61', t: '#9aa1a4' });
     K.box(g, px - 5, py - 4, px + 5, py + 4, 7, 9,
-      { s: '#d94d20', e: '#bd3b17', t: '#fa7132' });
+      { s: cor, e: corLado, t: corTopo });
     const a = [bx - lx * 5, by - ly * 5], b = [bx + lx * 5, by + ly * 5];
     K.poly(g, [[a[0], a[1], 10], [b[0], b[1], 10], [b[0], b[1], 21], [a[0], a[1], 21]],
       'rgba(103,111,116,0.78)', false);
@@ -2501,6 +2599,8 @@
   const tiles5 = [rep('#', S5.W), ...Array(8).fill('#' + rep('7', S5.W - 2) + '#'), rep('#', S5.porta) + 'o' + rep('#', S5.W - S5.porta - 1)];
   const tilesCitologia = [rep('#', SC.W), ...Array.from({ length: SC.H - 2 }, (_, i) =>
     (i + 1 === SC.porta ? 'o' : '#') + rep('8', SC.W - 2) + '#'), rep('#', SC.W)];
+  const tilesAulas = [rep('#', SC.W), ...Array.from({ length: SC.H - 2 }, (_, i) =>
+    '#' + rep('5', SC.W - 2) + (i + 1 === SC.porta ? 'o' : '#')), rep('#', SC.W)];
   const tiles7 = [rep('#', S7.W), ...Array.from({ length: S7.H - 2 }, (_, i) =>
     (i + 1 === S7.porta ? 'o' : '#') + rep('5', S7.W - 2) + '#'), rep('#', S7.W)];
   const tiles9 = [rep('#', S9.W), ...Array.from({ length: S9.H - 2 }, (_, i) =>
@@ -2659,6 +2759,13 @@
     tiles: tilesCitologia, itens: itensCitologia, cor: '#f0c4bd', area: { x: 1, y: 1, w: 16, h: 8 },
     spawn: [2, SC.porta], dir: 'right', porta: [0, SC.porta], voltaMapa: 'faculdade', volta: [15, 11],
     rotuloSaida: 'Voltar ao corredor junto à Sala 5', cena: 'sala3citologia' });
+  for (const n of [4, 6, 8]) {
+    const aula = AULAS[n], volta = { 4: [17, 11], 6: [17, 7], 8: [17, 3] }[n];
+    sala(n, { id: aula.id, nome: aula.nome, tiles: tilesAulas, itens: () => itensAulaTradicional(n, volta),
+      cor: '#f0f1ef', area: { x: 1, y: 1, w: 16, h: 8 }, spawn: [15, SC.porta], dir: 'left',
+      porta: [SC.W - 1, SC.porta], voltaMapa: 'faculdade', volta,
+      rotuloSaida: 'Voltar ao corredor junto à Sala ' + n, cena: aula.cena });
+  }
   sala(7, { tiles: tiles7, itens: itens7, cor: '#f3f4f2', area: { x: 1, y: 1, w: 16, h: 8 },
     spawn: [2, 3], dir: 'left', porta: [1, 3] });
   sala(9, { id: 'faculdade-coordenacao', nome: 'Sala da Coordenação', tiles: tiles9, itens: itensCoordenacao,
