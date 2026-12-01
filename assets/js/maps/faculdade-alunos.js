@@ -653,6 +653,32 @@
         },
       });
     },
+    sala5(game) {
+      const jaleco = (i, body, skin, hair) => Object.assign({}, visual(i), {
+        body, skin, hair, hairStyle: body === 'f' ? 'curly' : 'short', cap: null,
+        shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3',
+        glasses: false, earrings: false,
+      });
+      // Alunos analisando os modelos anatômicos nas bancadas do laboratório.
+      for (const [i, x, y, dir, ritmo, body, skin, hair] of [
+        [110, 2, 2, 'right', 0.34, 'f', '#b97750', '#241713'],
+        [111, 2, 4, 'right', 0.3, 'm', '#d79b6a', '#2a1c16'],
+        [112, 7, 2, 'left', 0.38, 'm', '#70462f', '#15120f'],
+        [113, 7, 6, 'left', 0.28, 'f', '#f0c7a2', '#8a5a32'],
+        [114, 12, 4, 'right', 0.35, 'f', '#a86b42', '#211613'],
+        [115, 12, 6, 'right', 0.31, 'm', '#c68a5c', '#4a2f1d'],
+      ]) {
+        estudar(game, i, x, y, dir, ritmo, { mochila: false, visual: jaleco(i, body, skin, hair) });
+      }
+      // Dois alunos conversando junto à bancada central.
+      grupo(game, 116, [[10.2, 7.4, 'right'], [11.6, 7.4, 'left']]);
+      // Uma estudante circula entre as bancadas e observa os modelos.
+      andante(game, 118, {
+        pts: [[2.5, 7.4], [2.5, 6.8], [7.5, 6.8], [7.5, 7.4], [12.5, 7.4]],
+        a: 'parar', b: 'parar', olhar: 'right', jaleco: true, espera0: 1,
+        look: jaleco(118, 'f', '#f4dece', '#d6b25e'),
+      });
+    },
     sala3citologia(game) {
       professor(game, 2.4, 4.2, 'right', 97);
       let id = 200;
