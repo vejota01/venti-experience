@@ -1099,6 +1099,8 @@
   Object.defineProperty(SP, 'iso', { configurable: true, get() { return true; } });
   SP.render = function () { if (this.drawInstead && this.drawInstead()) return; return renderIso(this); };
   SP.resize = function () {
+    // (Venti) celular/tablet fora dos filmes: escala pela quantidade de mundo visível (camera-mobile.js)
+    if (DL.CamMobile && DL.CamMobile.aplicar(this)) return;
     const r = this.canvas.getBoundingClientRect();
     if (this.o.pixelH) {
       // (Venti) tela interna pequena (uns pixelH pixels de altura), ampliada pelo CSS com pixels nítidos:

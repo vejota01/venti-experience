@@ -273,12 +273,21 @@
       this.player.anim = { kind: 'eat', t: total, total, nextBite: total - 0.35 };
     },
 
+    // camera.lead do mapa (px do mundo), menor quando a vista do celular é estreita (camera-mobile.js)
+    camLead() {
+      const lead = this.map && this.map.camera && this.map.camera.lead;
+      return DL.CamMobile ? DL.CamMobile.lead(this.scene, lead) : lead || [0, 0];
+    },
+    // olhar em volta arrastando a tela (celular): deslocamento em px CSS, volta sozinho ao soltar
+    look: { x: 0, y: 0, drag: false, hold: 0 },
+
     loadMap(id, spawn) {
       const def = DL.MAPS[id];
       if (!def) throw new Error('Mapa não encontrado: ' + id);
       if (this.scene) this.scene.stop();
       if (this.map && this.map.leave) this.map.leave(this); // o mapa que sai arruma a tela dele
       this.locked = false;
+      this.look.x = this.look.y = this.look.hold = 0;
       this.map = def;
       this.world = DL.buildMap(def);
       fx.clear();
@@ -287,7 +296,16 @@
       this.scene = new DL.Scene(canvas, Object.assign({ world: this.world }, def.camera));
       const sp = spawn ? { x: spawn[0] * DL.T + 8, y: spawn[1] * DL.T + 10 } : this.world.spawn;
       this.player = this.scene.addPlayer(DL.LOOKS.player, sp.x, sp.y, def.spawnDir || 'down');
-      this.scene.overlay = (g, sc) => { if (def.overlay) def.overlay(g, sc, this); fx.draw(g, sc, this.locked ? null : this.near); this.drawFade(g, sc); };
+      // (os balões de fala dos NPCs pedidos no overlay do mapa viram HTML nítido: engine/baloes.js)
+      const B = DL.Baloes;
+      if (B) B.limpar();
+      this.scene.overlay = (g, sc) => {
+        if (B) B.inicio();
+        if (def.overlay) def.overlay(g, sc, this);
+        if (B) B.fim(sc, this.player);
+        fx.draw(g, sc, this.locked ? null : this.near);
+        this.drawFade(g, sc);
+      };
       document.title = (def.name ? def.name + ' · ' : '') + 'Venti Experience';
       if (def.enter) def.enter(this);
       this.scene.start((dt) => this.step(dt));
@@ -489,9 +507,31 @@
 
       // a câmera segue o jogador, suave (um pouco acima dos pés)
       // (camera.lead do mapa: desloca o centro da câmera em px do mundo, ex. para mostrar mais de um lado do prédio)
-      const kc = 1 - Math.exp(-dt * 5.5), lead = (this.map.camera && this.map.camera.lead) || [0, 0];
-      sc.cam.x += (p.x - 7 + lead[0] + p.vx * 0.22 - sc.cam.x) * kc;
-      sc.cam.y += (p.y - 12 + 4.9 + lead[1] + p.vy * 0.22 - sc.cam.y) * kc;
+      const lead = this.camLead();
+      if (sc._camMobile) {
+        // (celular/tablet) a câmera pode passar da borda do mapa o tanto que a missão (em cima) e os controles
+        // (embaixo; deitado eles ficam nos cantos) cobrem: o jogador não fica escondido atrás deles na borda
+        if ((sc._padT = (sc._padT || 0) - dt) <= 0) {
+          sc._padT = 0.5;
+          const m = $('mission'), r = m && !m.hidden ? m.getBoundingClientRect() : null; // (fixed: sem offsetParent; escondida = altura 0)
+          sc.o.padTop = r && r.height ? Math.round(r.bottom) : 0;
+          sc.o.padBottom = innerWidth > innerHeight ? 70 : 190;
+        }
+        // (celular/tablet) o "olhar à frente" é suavizado à parte e é menor: virar o joystick não dá tranco
+        const cv = sc._camVel || (sc._camVel = { x: p.vx, y: p.vy }), kv = 1 - Math.exp(-dt * 2.6);
+        cv.x += (p.vx - cv.x) * kv; cv.y += (p.vy - cv.y) * kv;
+        // arrastar a tela olha em volta; ao soltar (ou ao andar) a câmera volta sozinha para o jogador
+        const lk = this.look;
+        if (!lk.drag) { const kd = 1 - Math.exp(-dt * (len > 0.1 ? 4 : lk.hold > 0 ? 0 : 1.6)); lk.hold = Math.max(0, lk.hold - dt); lk.x -= lk.x * kd; lk.y -= lk.y * kd; }
+        const off = sc.screenDelta(-lk.x, -lk.y), kc = 1 - Math.exp(-dt * 4.2);
+        sc.cam.x += (p.x - 7 + lead[0] + cv.x * 0.14 + off.x - sc.cam.x) * kc;
+        sc.cam.y += (p.y - 12 + 4.9 + lead[1] + cv.y * 0.14 + off.y - sc.cam.y) * kc;
+      } else {
+        if (sc._padT !== undefined) { sc._padT = undefined; sc.o.padTop = sc.o.padBottom = 0; } // saiu do celular (ex.: filme): bordas de sempre
+        const kc = 1 - Math.exp(-dt * 5.5);
+        sc.cam.x += (p.x - 7 + lead[0] + p.vx * 0.22 - sc.cam.x) * kc;
+        sc.cam.y += (p.y - 12 + 4.9 + lead[1] + p.vy * 0.22 - sc.cam.y) * kc;
+      }
 
       // portas para outros mapas: quem pisa no tile da porta troca de mapa (com a transição)
       const tx = Math.floor(p.x / DL.T), ty = Math.floor(p.y / DL.T);
@@ -610,6 +650,59 @@
     window.addEventListener('blur', clearInputs);
     window.addEventListener('pagehide', clearInputs);
     document.addEventListener('visibilitychange', () => { if (document.hidden) clearInputs(); });
+  }
+
+  /* ---------- câmera por toque (celular/tablet): na própria tela do jogo ----------
+     1 dedo arrastando: olha em volta (até ~30% da tela), volta sozinho ao soltar ou ao andar
+     2 dedos (pinça): zoom em passos inteiros (os mesmos do + e −); toque duplo: volta ao zoom e à vista normais
+     (o joystick e os botões são outros elementos: não disputam o toque com a tela) */
+  const tela = $('game');
+  if (tela) {
+    const dedos = new Map();
+    let pinca = null, toqueT = 0, toqueXY = null;
+    const podeOlhar = () => game.scene && game.scene._camMobile && !game.locked && !game.fade;
+    const soltaOlhar = () => { game.look.drag = false; game.look.hold = 0.9; };
+    tela.addEventListener('pointerdown', (ev) => {
+      if (ev.pointerType !== 'touch' || !podeOlhar()) return;
+      ev.preventDefault();
+      dedos.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      try { tela.setPointerCapture(ev.pointerId); } catch (_) {}
+      if (dedos.size === 1) {
+        const agora = performance.now();
+        if (agora - toqueT < 300 && toqueXY && Math.hypot(ev.clientX - toqueXY.x, ev.clientY - toqueXY.y) < 40) {
+          if (podeZoom()) DL.zoomPasso(game.scene, 0);
+          game.look.x = game.look.y = 0; toqueT = 0;
+        } else { toqueT = agora; toqueXY = { x: ev.clientX, y: ev.clientY }; }
+        game.look.drag = { x0: ev.clientX - game.look.x, y0: ev.clientY - game.look.y };
+      } else if (dedos.size === 2) {
+        const [a, b] = [...dedos.values()];
+        pinca = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1 };
+        game.look.drag = false;
+      }
+    }, { passive: false });
+    tela.addEventListener('pointermove', (ev) => {
+      if (!dedos.has(ev.pointerId)) return;
+      dedos.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pinca && dedos.size >= 2) {
+        const [a, b] = [...dedos.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1, r = d / pinca.d;
+        // um passo a cada ~22% de abertura/fechamento dos dedos
+        if ((r > 1.22 || r < 1 / 1.22) && podeZoom()) { DL.zoomPasso(game.scene, r > 1 ? 1 : -1); pinca.d = d; }
+      } else if (game.look.drag) {
+        const mx = innerWidth * 0.3, my = innerHeight * 0.3;
+        game.look.x = Math.max(-mx, Math.min(mx, ev.clientX - game.look.drag.x0));
+        game.look.y = Math.max(-my, Math.min(my, ev.clientY - game.look.drag.y0));
+      }
+    });
+    const fim = (ev) => {
+      if (!dedos.delete(ev.pointerId)) return;
+      if (dedos.size < 2) pinca = null;
+      if (dedos.size === 0) soltaOlhar();
+      else if (dedos.size === 1 && !pinca) { const [a] = [...dedos.values()]; game.look.drag = { x0: a.x - game.look.x, y0: a.y - game.look.y }; }
+    };
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) tela.addEventListener(t, fim);
+    const limpa = () => { dedos.clear(); pinca = null; if (game.look.drag) soltaOlhar(); };
+    window.addEventListener('blur', limpa);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) limpa(); });
   }
 
   const mobileClosePanel = $('mobileClosePanel');
