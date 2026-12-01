@@ -934,11 +934,18 @@
     },
 
     overlay(g, sc) {
-      // balões das duas vendedoras: texto nítido em HTML (engine/baloes.js), posição vinda do mundo
-      if (DL.Baloes && st.fase === 'jogo') {
-        const comprando = (loja) => st.clientes.some((k) => k.loja === loja && k.estado === 'comprando');
-        if (st.vendedora && (comprando(1) || st.falaT > 1.8)) DL.Baloes.dizer('rua-vendedora-1', sc, st.vendedora, FALAS_VENDEDORA[st.falaIdx], { alto: 42, prioridade: 1 });
-        if (st.vendedora2 && (comprando(2) || st.falaT2 > 1.8)) DL.Baloes.dizer('rua-vendedora-2', sc, st.vendedora2, FALAS_VENDEDORA_2[st.falaIdx2], { alto: 42, prioridade: 1 });
+      const vb = $('vendorBubble');
+      if (vb) {
+        const comprando = st.clientes.some((k) => k.loja === 1 && k.estado === 'comprando');
+        if (st.vendedora && st.fase === 'jogo' && (comprando || st.falaT > 1.8)) {
+          const pt = sc.worldToScreen(st.vendedora.x, st.vendedora.y, 42);
+          vb.textContent = FALAS_VENDEDORA[st.falaIdx];
+          vb.style.left = Math.round(pt.x) + 'px';
+          vb.style.top = Math.round(pt.y) + 'px';
+          vb.hidden = false;
+        } else {
+          vb.hidden = true;
+        }
       }
       if (st.fase === 'jogo') {
         K.isoT(g, sc);
@@ -967,6 +974,27 @@
           R(g, X - 5, Y - 4, 11, 6, branco); R(g, X - 1, Y + 2, 2, 1, branco);
           for (let i = 0; i < 3; i++) R(g, X - 3 + i * 3, Y - 2, 1, 1, Math.floor(st.t * 3) % 3 >= i ? '#3b4250' : '#b8bec7');
         }
+        // balão de fala da segunda vendedora (Tia Rosa)
+        const comprando2 = st.clientes.some((k) => k.loja === 2 && k.estado === 'comprando');
+        if (st.vendedora2 && (comprando2 || st.falaT2 > 1.8)) {
+          const frase = FALAS_VENDEDORA_2[st.falaIdx2];
+          const X = Math.round(st.vendedora2.x - st.vendedora2.y), Y = Math.round((st.vendedora2.x + st.vendedora2.y) / 2) - 42;
+          const Wb = Math.min(92, Math.max(54, frase.length * 2.5 + 8)), Hb = 11, L0 = X - Wb / 2, T0 = Y - Hb, r = 4;
+          g.beginPath();
+          g.moveTo(L0 + r, T0);
+          g.lineTo(L0 + Wb - r, T0); g.quadraticCurveTo(L0 + Wb, T0, L0 + Wb, T0 + r);
+          g.lineTo(L0 + Wb, T0 + Hb - r); g.quadraticCurveTo(L0 + Wb, T0 + Hb, L0 + Wb - r, T0 + Hb);
+          g.lineTo(L0 + r, T0 + Hb); g.quadraticCurveTo(L0, T0 + Hb, L0, T0 + Hb - r);
+          g.lineTo(L0, T0 + r); g.quadraticCurveTo(L0, T0, L0 + r, T0);
+          g.closePath();
+          g.fillStyle = '#fffdf6'; g.fill();
+          g.strokeStyle = '#29313b'; g.lineWidth = 1; g.stroke();
+          R(g, X - 2, Y, 4, 2, '#fffdf6');
+          g.save();
+          g.fillStyle = '#29313b'; g.font = '4px monospace'; g.textAlign = 'center'; g.textBaseline = 'top';
+          g.fillText(frase, X, T0 + 3);
+          g.restore();
+        }
       }
       g.save();
       g.setTransform(1, 0, 0, 1, 0, 0);
@@ -981,6 +1009,8 @@
       document.body.classList.remove('in-cutscene');
       const lp = $('lanchePanel');
       if (lp) lp.classList.remove('is-open');
+      const vb = $('vendorBubble');
+      if (vb) vb.hidden = true;
       if (missaoAntes != null) { $('mission').querySelector('p').textContent = missaoAntes; $('missionSteps').innerHTML = ''; }
     },
   });

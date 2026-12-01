@@ -1739,7 +1739,6 @@
   // (a cena é nova a cada mapa, então isto não vale para as outras)
   function afastarCamera(sc) {
     sc.resize = function () {
-      if (DL.CamMobile && DL.CamMobile.aplicar(this)) return; // (celular/tablet: camera-mobile.js; desktop segue igual)
       const r = this.canvas.getBoundingClientRect();
       const P = Math.max(2, Math.ceil(r.height / 360));
       const S = P >= 4 && P % 2 === 0 ? 2 : P, k = P / S;
@@ -2007,33 +2006,24 @@
     3: 'Laboratório de engenharia · Espaço de Práticas 3',
     4: 'Laboratório dos Microscópios',
     5: 'Laboratório de Medicina Veterinária',
-    6: 'Sala de aula',
     7: 'Sala de aula',
-    8: 'Sala de aula',
     9: 'Coordenação'
   };
-  const VOLTA = { 1: [14 + SX, 15], 2: [7, 17], 3: [0 + SX, 17], 4: [1, 17], 5: [15, 7], 7: [15, 3], 9: [14, 23] }; // onde o jogador aparece ao sair da sala
-  const VOLTA_CITOLOGIA = [15, 11];
-  const VOLTA_AULAS = { 4: [17, 11], 6: [17, 7], 8: [17, 3] };
+  const VOLTA = { 1: [14 + SX, 15], 2: [7, 17], 3: [0 + SX, 17], 4: [1, 17], 5: [15, 7], 6: [15, 11], 7: [15, 3], 9: [14, 23] }; // onde o jogador aparece ao sair da sala
   const ENTRADA_SALA3 = [8, 7];
   // portas nas paredes dos lados do corredor: lado 'l' = direita de quem sobe (parede baixa, coluna 15),
   // lado 'o' = esquerda (parede alta, coluna 11). Abrem com E (o tile continua sendo parede).
   for (const [n, lado, y] of [[1, 'l', 15], [4, 'l', 11], [6, 'l', 7], [8, 'l', 3], [3, 'o', 11], [5, 'o', 7], [7, 'o', 3]]) {
     const x = lado === 'l' ? 15 : 11, rx = lado === 'l' ? x * T : x * T + T;
-    const aula = [4, 6, 8].indexOf(n) >= 0;
-    const id = n === 3 ? 'PORTA-CITOLOGIA' : aula ? 'PORTA-AULA-' + n : 'PORTA-' + n;
-    add({ id, kind: 'porta', lado, sala: n, tx: x, ty: y, solid: false, drawIso: desenharPortaLado,
+    add({ id: n === 3 ? 'PORTA-CITOLOGIA' : 'PORTA-' + n, kind: 'porta', lado, sala: n, tx: x, ty: y, solid: false, drawIso: desenharPortaLado,
       // (lado 'o': retângulo fino e comprido até passar o fim da parede, para o motor sempre desenhar a
       //  porta DEPOIS da parede — o mesmo truque que o logo usava)
       isoRect: lado === 'l' ? [rx, y * T, rx + 4, y * T + T] : [rx, y * T, rx + 0.5, 17.2 * T],
       isoH: 36,
       to: n === 1 ? 'faculdade-sala1' : n === 5 ? 'faculdade-sala5' :
-        n === 3 ? 'faculdade-sala3-citologia' : n === 4 ? 'faculdade-sala4-aula' :
-          n === 6 ? 'faculdade-sala6-aula' : n === 7 ? 'faculdade-sala7' :
-            n === 8 ? 'faculdade-sala8-aula' : null,
-      toSpawn: n === 3 ? [2, 3] : n === 5 ? [8, 7] : aula ? [15, 3] : n === 7 ? [2, 3] : undefined,
-      dica: n === 3 ? 'Entrar na Sala 3 · aula prática de Citologia Clínica' :
-        aula ? 'Entrar na Sala ' + n + ' · aula' : undefined });
+        n === 3 ? 'faculdade-sala3-citologia' : n === 7 ? 'faculdade-sala7' : null,
+      toSpawn: n === 3 ? [2, 3] : n === 5 ? [8, 7] : n === 7 ? [2, 3] : undefined,
+      dica: n === 3 ? 'Entrar na Sala 3 · aula prática de Citologia Clínica' : undefined });
   }
   // Corredor da Sala 2: o quadro e o bebedouro ficam mais afastados das portas para alongar a passagem.
   naParede({ id: 'QUADRO-GIZ', kind: 'quadro-giz', tx: 7, ty: 17, tw: 5, dica: 'Desenhar no quadro de giz', texto: 'Quadro preto cheio de assinaturas, nomes e desenhos feitos com giz.' });
@@ -2166,7 +2156,7 @@
       prepararSalas(game);
       esconderMissao(true);
       afastarCamera(game.scene);
-      { const L = game.camLead(); game.scene.cam.x += L[0]; game.scene.cam.y += L[1]; } // já começa no lugar (camera.lead; menor no celular), sem deslizar ao entrar
+      game.scene.cam.x += -48; game.scene.cam.y += 48; // já começa no lugar (camera.lead), sem deslizar ao entrar
       // o lado de fora da vidraça vazio e a base fina do prédio (ver ajustarFachada e baseFina)
       game.scene.underlay = (g, sc) => { ajustarFachada(sc); baseFina(g, sc); };
       const w = game.world;
@@ -2194,8 +2184,7 @@
       else if (tx === VOLTA[2][0] && ty === VOLTA[2][1]) game.player.dir = 'down'; // voltou da Sala 2
       else if (tx === VOLTA[3][0] && ty === VOLTA[3][1]) game.player.dir = 'down'; // voltou da Sala 3
       else if (tx === VOLTA[4][0] && ty === VOLTA[4][1]) game.player.dir = 'down'; // voltou da Sala 4
-      else if (tx === VOLTA_CITOLOGIA[0] && ty === VOLTA_CITOLOGIA[1]) game.player.dir = 'left'; // voltou da Sala 3 de Citologia Clínica
-      else if (Object.keys(VOLTA_AULAS).some((n) => tx === VOLTA_AULAS[n][0] && ty === VOLTA_AULAS[n][1])) game.player.dir = 'right';
+      else if (tx === VOLTA[6][0] && ty === VOLTA[6][1]) game.player.dir = 'left'; // voltou da Sala 3 de Citologia Clínica
       else game.toast('Faculdade Serra Dourada · em frente, as mesas; à direita, o logo, a coordenação e o corredor das salas');
       alunos.iniciar(game, 'faculdade');
     },

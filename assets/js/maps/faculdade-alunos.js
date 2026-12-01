@@ -10,9 +10,7 @@
    está sentado já traz o assento (a cadeira/poltrona do mapa sai da lista de desenho e é desenhada junto
    com o aluno), assim os dois nunca brigam na ordem de desenho.
 
-   faculdade.js chama:  DL.FacAlunos.iniciar(game, cena)   no enter() de cada mapa
-                        ('faculdade', 'sala1', 'sala2', 'sala3', 'sala3citologia', 'sala4', 'sala4Aula', 'sala5',
-                         'sala6Aula', 'sala7', 'sala8Aula', 'sala9')
+   faculdade.js chama:  DL.FacAlunos.iniciar(game, cena)   no enter() de cada mapa ('faculdade', 'sala1', 'sala2', 'sala4', 'sala7', 'sala9')
                         DL.FacAlunos.atualizar(game, dt)    no update()
                         DL.FacAlunos.desenharFalas(g, sc)   no overlay()
                         DL.FacAlunos.perto()                quem pode abrir uma porta (para animarPortas) */
@@ -51,11 +49,6 @@
     95: { cargo: 'o professor', fala: 'professor', skin: '#b97750', hair: '#29221d', hairStyle: 'short', shirt: '#285a80', pants: '#41434a', shoes: '#202328', body: 'm', glasses: true, glassesColor: '#dce7ef', badge: '#1f7f96', lanyard: '#1f7f96' },
     96: { cargo: 'a funcionária', fala: 'coordena', skin: '#f5d3b3', hair: '#121014', hairStyle: 'long', shirt: '#858b90', pants: '#1d1f24', shoes: '#1d1f24', body: 'f', glasses: true, glassesColor: '#30343a' },
     97: { cargo: 'o professor de Citologia Clínica', fala: 'professor', skin: '#8f5438', hair: '#1b100b', hairStyle: 'short', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'm', glasses: false, badge: '#1f7f96', lanyard: '#1f7f96' },
-    98: { cargo: 'a professora do laboratório', fala: 'professor', skin: '#8f5438', hair: '#1b100b', hairStyle: 'afro', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'f', glasses: false },
-    99: { cargo: 'o professor da Sala 4', fala: 'professor', skin: '#70462f', hair: '#15120f', hairStyle: 'short', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'm', glasses: true },
-    110: { cargo: 'a professora da Sala 6', fala: 'professor', skin: '#b97750', hair: '#241713', hairStyle: 'curly', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'f', glasses: false },
-    111: { cargo: 'o professor da Sala 8', fala: 'professor', skin: '#c68a5c', hair: '#2a1c16', hairStyle: 'short', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'm', glasses: false },
-    112: { cargo: 'o professor de Anatomia Veterinária', fala: 'professorVeterinaria', skin: '#8f5438', hair: '#1b100b', hairStyle: 'short', shirt: '#354d59', pants: '#515b64', shoes: '#eceff3', body: 'm', glasses: true, jaleco: true },
   };
   function fazVisual(i) {
     if (FUNCIONARIOS[i]) return FUNCIONARIOS[i];
@@ -257,8 +250,7 @@
       // (tuck 0: o aluno já sentou na posição empurrada para a mesa, e a cadeira vem junto com ele)
       const banco = () => DL.drawItem(g, { kind: A.kind, rot: A.rot, color: A.color, variant: A.variant, face: A.face, tuck: 0, px: AX - 8, py: chao - 13, tw: 1, th: 1 }, 0);
       const corpo = () => {
-        const sprite = DL.charFrame(L, dir, pose, fechado);
-        g.drawImage(this.jaleco ? this.comAcessorios(dir, sprite, 0) : sprite, 0, 0);
+        g.drawImage(DL.charFrame(L, dir, pose, fechado), 0, 0);
         if (dir !== 'down') return;
         // de frente: as coxas para a frente e as canelas até o chão
         const P = L.pants, sy = AY - 1;
@@ -282,48 +274,36 @@
   /* O que cada um faz                                                   */
   /* ------------------------------------------------------------------ */
   const FALAS = {
-    bemvindo: ['Boa noite! Seja bem-vindo.'],
+    bemvindo: ['Boa noite, seja bem-vindo.'],
     professor: [
-      'Boa noite!',
-      'Vamos revisar a matéria de hoje.',
-      'Quem não entendeu pode perguntar.',
-    ],
-    // Falas exclusivas do professor da sala 7.
-    professorSala7: [
-      'Boa noite, turma. Peguem as calculadoras científicas, abram os cadernos e deixem a preguiça lá fora.',
-      'Na engenharia, mais ou menos não existe. Ou o cálculo fecha, ou a estrutura cai.',
-      'A disciplina de hoje é sobre circuitos elétricos, então vamos revisar a lei de Ohm.',
-      'Antes de sair jogando fórmula no papel, entendam o problema físico que está acontecendo aqui.',
-      'Hoje vamos sair um pouco da teoria e ver como isso se comporta no canteiro de obras.',
-    ],
-    professorVeterinaria: [
-      'Hoje vamos comparar os esqueletos de cães, gatos e bovinos, começando pelo crânio e pela mandíbula.',
-      'A coluna vertebral sustenta o corpo e protege a medula; observem suas vértebras nos modelos.',
-      'As costelas formam a caixa torácica e protegem órgãos importantes. Compare a disposição entre as espécies.',
-      'O úmero, o rádio e a ulna formam parte do membro anterior; o fêmur liga a pelve ao joelho.',
+      'Pessoal, isso é conteúdo de prova.',
+      'Aurisnei, que fala aqui na frente?',
+      'Bora lá, pessoal,',
+      'Não esqueçam de entregar o trabalho na próxima aula.',
+      "A prova vai ser na próxima semana, estudem bastante.",
     ],
     professorAds: [
       'Hoje vamos conhecer o projeto DataLab!',
-      'No DataLab, vocês gerenciam um datacenter em 2D.',
+      'No DataLab vocês gerenciam um datacenter em 2D.',
       'Racks, switches, cabeamento e monitoramento ao vivo.',
       'Cada incidente pede diagnóstico rápido no terminal.',
       'Acessem datalab.app.br e vejam a arquitetura na tela.',
       'Reparem aqui na projeção como a rede se conecta!',
     ],
     estuda: [
-      'Shhh… prova de lógica amanhã!', 'Estou terminando o trabalho de banco de dados.', 'Estou revisando a matéria; depois a gente conversa.',
-      'Esse exercício de algoritmo está difícil…', 'Você me empresta uma caneta? A minha acabou.', 'Faltam 3 páginas do resumo!',
+      'Shhh… prova de lógica amanhã!', 'Tô terminando o trabalho de banco de dados.', 'Revisando a matéria, depois a gente conversa.',
+      'Esse exercício de algoritmo tá difícil…', 'Me empresta uma caneta? A minha acabou.', 'Faltam 3 páginas do resumo!',
     ],
     conversa: [
-      'E aí! Viu a nota da prova?', 'Bora lanchar depois da aula?', 'O professor passou trabalho em grupo de novo…',
-      'Hoje tem palestra no auditório, sabia?', 'Alguém fez o exercício da semana passada?', 'Semana que vem começa a semana acadêmica!',
+      'E aí! Viu a nota da prova?', 'Bora no lanche depois da aula?', 'O professor passou trabalho em grupo de novo…',
+      'Hoje tem palestra no auditório, sabia?', 'Alguém fez o exercício da semana passada?', 'Semana que vem tem semana acadêmica!',
     ],
-    anda: ['Estou atrasado para a aula!', 'Oi! Vou ali na sala e já volto.', 'Esqueci o caderno na sala…', 'Boa noite! A aula já começou?'],
-    jaleco: ['Estou indo para o laboratório de práticas!', 'A aula prática de hoje pede jaleco e atenção redobrada.', 'Acabei de sair do laboratório; agora vou revisar as anotações.'],
-    notebook: ['Estou levando o notebook para o Lab de ADS!', 'Salvando o código antes da bateria acabar…', 'Bora testar o projeto no VS Code da sala 1!'],
-    celular: ['Só respondendo a uma mensagem da turma…', 'Estou vendo o horário da próxima aula no portal.', 'Espera aí, já guardo o celular para começar a aula!'],
+    anda: ['Tô atrasado pra aula!', 'Oi! Vou ali na sala e já volto.', 'Esqueci o caderno na sala…', 'Bom dia! A aula já começou?'],
+    jaleco: ['Tô indo pro laboratório de práticas!', 'Aula prática hoje pede jaleco e atenção redobrada.', 'Acabei de sair do lab, agora vou revisar as anotações.'],
+    notebook: ['Tô levando o notebook pro Lab de ADS!', 'Salvando o código antes da bateria acabar…', 'Bora testar o projeto no VS Code da sala 1!'],
+    celular: ['Só respondendo uma mensagem da turma…', 'Tô vendo o horário da próxima aula no portal.', 'Peraí, já guardo o celular pra começar a aula!'],
     diretor: ['Bem-vindo à Faculdade Serra Dourada!', 'Qualquer coisa, a minha porta está sempre aberta.', 'Estou passando para ver como estão as turmas hoje.', 'Estudar aqui é dar um passo a mais rumo aos seus sonhos!'],
-    coordena: ['Olá! Precisa de ajuda com a matrícula?', 'Estou fechando o horário do próximo semestre.', 'Qualquer dúvida sobre o curso, é só falar com a coordenação.', 'A reunião com os professores é daqui a pouco.'],
+    coordena: ['Bom dia! Precisa de ajuda com a matrícula?', 'Estou fechando o horário do próximo semestre.', 'Qualquer dúvida do curso, é só falar com a coordenação.', 'A reunião com os professores é daqui a pouco.'],
   };
   const sorteia = (lista) => lista[Math.floor(Math.random() * lista.length)];
 
@@ -337,20 +317,17 @@
     return a;
   }
 
-  function professor(game, x, y, dir, i, ads, falaKey, silencioso) {
+  function professor(game, x, y, dir, i, ads) {
     i = i == null ? 70 : i;
     const look = Object.assign({
       body: 'm', skin: '#e0ac7e', hair: '#1d1612', shirt: ROSA, pants: '#6b4a2f', shoes: '#292929',
       hairStyle: 'short', glasses: true, glassesColor: '#ffffff', earrings: false,
     }, FUNCIONARIOS[i]);
     const a = novo(game.scene, i, x, y, dir || 'down', { mochila: false, visual: look });
-    a.acao = ads ? 'professorAula' : 'professor';
-    a.falaKey = ads ? 'professorAds' : falaKey || 'professor';
-    a.silencioso = !!silencioso;
+    a.acao = ads ? 'professorAds' : 'professor';
+    a.falaKey = ads ? 'professorAds' : 'professor';
     a.localFixo = { x: a.x, y: a.y };
-    a.e = a.silencioso
-      ? { kind: 'fala', ix: null, iy: null, py: null, solid: false }
-      : fala(game.world, 'Falar com o professor', a.falaKey, a.x, a.y);
+    a.e = fala(game.world, 'Falar com o professor', a.falaKey, a.x, a.y);
     return a;
   }
   function bemVindo(game, i, x, y, look) {
@@ -559,15 +536,6 @@
     }
   }
 
-  function aulaTradicional(game, idProfessor) {
-    professor(game, 8.8, 2.3, 'down', idProfessor);
-    let id = 220;
-    for (const y of [3, 5, 7]) for (const x of [3, 5, 7, 11, 13]) {
-      const aluno = estudar(game, id++, x, y + 1, 'up', 0.22 + (id % 4) * 0.04, { mochila: false });
-      if (aluno) aluno.atento = true;
-    }
-  }
-
   /* ------------------------------------------------------------------ */
   /* Onde fica cada um                                                   */
   /* ------------------------------------------------------------------ */
@@ -723,11 +691,8 @@
         }
       }
     },
-    sala4Aula(game) { aulaTradicional(game, 99); },
-    sala6Aula(game) { aulaTradicional(game, 110); },
-    sala8Aula(game) { aulaTradicional(game, 111); },
     sala7(game) {
-      professor(game, 13.4, 4.5, 'left', 95, false, 'professorSala7');
+      professor(game, 13.4, 4.5, 'left', 95);
       estudar(game, 100, 3, 2, 'right', 0.3);
       estudar(game, 101, 4, 4, 'up', 0.24);
       estudar(game, 102, 10, 2, 'right', 0.32);
@@ -801,7 +766,7 @@
           if (a.t <= 0) { a.pausa = !a.pausa; a.t = a.pausa ? rnd(1.2, 3.5) : rnd(2, 6); }
           if (a.atento && a.pausa) a.pose = Math.floor(V.t * 0.7 + a.n) % 3 === 0 ? 'sitL' : 'sitR';
           else a.pose = a.pausa ? 'sitR' : Math.floor((V.t + a.n * 0.37) / a.ritmo) % 2 ? 'sitA' : 'sitB';
-        } else if (a.acao === 'professorAula') {
+        } else if (a.acao === 'professorAds') {
           a.x = a.localFixo.x;
           a.y = a.localFixo.y;
           a.moving = false;
@@ -861,31 +826,31 @@
       if (!a) return;
       const falas = [
         'Já bebeu água no bebedouro do corredor?',
-        'No quadro de giz do corredor dá para desenhar de verdade!',
-        'Alguém deixou um violão ali no lounge; bora tocar!',
-        'O Lab de ADS está com código rodando no VS Code.',
-        'Canaã dos Carajás hoje está com um clima ótimo!',
-        'Foque nos estudos, pois daqui a pouco tem intervalo!',
+        'O quadro de giz do corredor dá pra desenhar de verdade!',
+        'Alguém deixou um violão ali no lounge, bora tocar!',
+        'O Lab de ADS tá com código rodando no VS Code.',
+        'Canaã dos Carajás hoje tá com um clima ótimo!',
+        'Foca nos estudos, daqui a pouco tem intervalo!',
       ];
       // os funcionários falam as frases deles; quem está sentado não vira (a cadeira não gira junto)
-      const f = FUNCIONARIOS[a.n], lista = a.falaKey && FALAS[a.falaKey] ? FALAS[a.falaKey] : f ? FALAS[f.fala] : a.acao === 'bemvindo' ? FALAS.bemvindo : falas;
+      const f = FUNCIONARIOS[a.n], lista = f ? FALAS[f.fala] : a.falaKey && FALAS[a.falaKey] ? FALAS[a.falaKey] : a.acao === 'bemvindo' ? FALAS.bemvindo : falas;
       const msg = lista[Math.floor(Math.random() * lista.length)];
-      if (!a.assento && a.acao !== 'professorAula') a.dir = DL.dirOf(game.player.x - a.x, game.player.y - a.y);
+      if (!a.assento && a.acao !== 'professorAds') a.dir = DL.dirOf(game.player.x - a.x, game.player.y - a.y);
       if (a.acao === 'anda') { a.estado = 'para'; a.t = 2.2; a.moving = false; }
       if (DL.sfx) DL.sfx.blip();
       if (DL.fx) DL.fx.burst(a.x, a.y, 26, 'spark');
-      const nome = f ? f.cargo.replace(/^[ao] /, '') : a.acao === 'professorAula' ? 'professor' : a.acao === 'bemvindo' ? 'recepção' : 'aluno';
+      const nome = f ? f.cargo.replace(/^[ao] /, '') : a.acao === 'professorAds' ? 'professor' : a.acao === 'bemvindo' ? 'recepção' : 'aluno';
       game.toast(nome[0].toUpperCase() + nome.slice(1) + ': “' + msg + '”');
     },
     // como o aluno/funcionário aparece na dica da tecla E
-    rotulo(a) { const f = FUNCIONARIOS[a.n]; return f ? 'Falar com ' + f.cargo : a.acao === 'professorAula' ? 'Falar com o professor' : a.acao === 'bemvindo' ? 'Falar com a recepção' : 'Conversar com aluno'; },
+    rotulo(a) { const f = FUNCIONARIOS[a.n]; return f ? 'Falar com ' + f.cargo : a.acao === 'professorAds' ? 'Falar com o professor' : a.acao === 'bemvindo' ? 'Falar com a recepção' : 'Conversar com aluno'; },
     // o "..." em cima de quem está falando
     desenharFalas(g, sc) {
       if (!V) return;
       const quem = [];
       for (const gr of V.grupos) if (!gr.pausa && gr.membros[gr.fala] && !gr.membros[gr.fala].hidden) quem.push(gr.membros[gr.fala]);
       for (const a of V.alunos) if (a.acao === 'anda' && a.estado === 'para' && !a.emGrupo) quem.push(a);
-      const professores = V.alunos.filter((a) => (a.acao === 'professor' || a.acao === 'professorAula') && !a.silencioso);
+      const professores = V.alunos.filter((a) => a.acao === 'professor' || a.acao === 'professorAds');
       const bemVindos = V.bemVindos || [];
       if (!quem.length && !professores.length && !bemVindos.length) return;
       DL.isoKit.isoT(g, sc);
@@ -895,16 +860,56 @@
         R(g, X - 5, Y - 4, 11, 6, branco); R(g, X - 1, Y + 2, 2, 1, branco);
         for (let k = 0; k < 3; k++) R(g, X - 3 + k * 3, Y - 2, 1, 1, Math.floor(V.t * 3) % 3 >= k ? '#3b4250' : '#b8bec7');
       }
-      // professores e recepção: texto nítido em HTML (engine/baloes.js), posição vinda do mundo
-      if (!DL.Baloes) return;
-      professores.forEach((a, i) => {
+      for (const a of professores) {
         const falasProf = FALAS[a.falaKey || 'professor'];
-        DL.Baloes.dizer('fac-prof-' + i, sc, a, falasProf[Math.floor(V.t / 4.2) % falasProf.length], { alto: 42 });
-      });
+        const frase = falasProf[Math.floor(V.t / 4.2) % falasProf.length];
+        const palavras = frase.split(' '), linhas = [''], limite = 30;
+        for (const palavra of palavras) {
+          const atual = linhas[linhas.length - 1];
+          if ((atual + ' ' + palavra).trim().length > limite) linhas.push(palavra);
+          else linhas[linhas.length - 1] = (atual + ' ' + palavra).trim();
+        }
+        const X = Math.round(IX(a.x, a.y)), Y = Math.round(IY(a.x, a.y, a.z || 0)) - 42;
+        const W = Math.min(88, Math.max(48, Math.max(...linhas.map((l) => l.length)) * 2.6 + 7));
+        const H = linhas.length * 6 + 5, L = X - W / 2, T0 = Y - H, raio = 4;
+        g.beginPath();
+        g.moveTo(L + raio, T0);
+        g.lineTo(L + W - raio, T0); g.quadraticCurveTo(L + W, T0, L + W, T0 + raio);
+        g.lineTo(L + W, T0 + H - raio); g.quadraticCurveTo(L + W, T0 + H, L + W - raio, T0 + H);
+        g.lineTo(L + raio, T0 + H); g.quadraticCurveTo(L, T0 + H, L, T0 + H - raio);
+        g.lineTo(L, T0 + raio); g.quadraticCurveTo(L, T0, L + raio, T0);
+        g.closePath();
+        g.fillStyle = '#fffdf6'; g.fill();
+        g.strokeStyle = '#29313b'; g.lineWidth = 1; g.stroke();
+        R(g, X - 2, Y, 4, 2, '#fffdf6');
+        g.save();
+        g.fillStyle = '#29313b';
+        g.font = '4px monospace';
+        g.textAlign = 'center';
+        g.textBaseline = 'top';
+        linhas.forEach((linha, k) => g.fillText(linha, X, Y - H + 2 + k * 6));
+        g.restore();
+      }
       if (bemVindos.length) {
         const bx = bemVindos.reduce((s, a) => s + a.x, 0) / bemVindos.length;
         const by = bemVindos.reduce((s, a) => s + a.y, 0) / bemVindos.length;
-        DL.Baloes.dizer('fac-bemvindo', sc, { x: bx, y: by }, FALAS.bemvindo[0], { alto: 38, prioridade: 1 });
+        const X = Math.round(IX(bx, by)), Y = Math.round(IY(bx, by)) - 38;
+        const L = X - 38, T0 = Y - 14, W = 76, H = 16, raio = 5;
+        g.beginPath();
+        g.moveTo(L + raio, T0);
+        g.lineTo(L + W - raio, T0); g.quadraticCurveTo(L + W, T0, L + W, T0 + raio);
+        g.lineTo(L + W, T0 + H - raio); g.quadraticCurveTo(L + W, T0 + H, L + W - raio, T0 + H);
+        g.lineTo(L + raio, T0 + H); g.quadraticCurveTo(L, T0 + H, L, T0 + H - raio);
+        g.lineTo(L, T0 + raio); g.quadraticCurveTo(L, T0, L + raio, T0);
+        g.closePath();
+        g.fillStyle = '#fffdf6'; g.fill();
+        g.strokeStyle = '#29313b'; g.lineWidth = 1; g.stroke();
+        R(g, X - 2, Y + 2, 4, 2, '#fffdf6');
+        g.save();
+        g.fillStyle = '#29313b'; g.font = '4px monospace'; g.textAlign = 'center'; g.textBaseline = 'top';
+        g.fillText('Boa noite,', X, T0 + 3);
+        g.fillText('seja bem-vindo', X, T0 + 9);
+        g.restore();
       }
     },
   };

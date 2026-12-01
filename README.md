@@ -33,21 +33,18 @@ fica nítida). O zoom continua igual ao trocar de mapa; fica desligado com paine
    à direita, o saguão com o logo numa parede em diagonal, a coordenação (sala aberta: 2 portas
    ao lado do logo, parede laranja no fundo com uma porta e a mesa redonda dos notebooks),
    a parede verde no fim e o corredor das salas (4 portas de cada lado) — **pronto** (`?mapa=faculdade`)
-   (Sala 1: ADS · as portas 4, 6 e 8 do corredor ao lado abrem salas de aula · Sala 3: engenharia · outra Sala 3: Citologia Clínica, ao lado da Sala 5 · Sala 4: microscópios em outro acesso · Sala 5: Medicina Veterinária · Sala 7: aula)
+   (Sala 1: ADS · Sala 2: saúde · Sala 3: engenharia · Sala 4: microscópios · Sala 5: Medicina Veterinária · a porta ao lado da Sala 5 abre outra Sala 3, de Citologia Clínica · Salas 6 e 8: fechadas · Sala 7: aula)
    A porta da coordenação, junto à mesa dos computadores, abre um escritório alongado com três mesas em fileira, plaquinhas cinzas, notebooks e computadores de mesa, quatro cadeiras interativas por mesa (E para sentar), mesa de reunião com cadeiras, sofá e poltronas interativas com mesa de centro, painel de madeira ripada e parede azul decorativa, TVs, armários ao longo da parede do fundo até o lado direito, plantas nos cantos, uma cafeteira interativa e o diretor e uma funcionária circulando; os computadores abrem o portal NAV Aluno dentro do jogo, com opção para abrir em nova aba.
    Alunos (bots) pela faculdade, nos laboratórios e nas salas de aula: estudando nas mesas, conversando em grupinhos (em pé e sentados);
    a nova Sala 3 de Citologia Clínica, ao lado da Sala 5 no outro corredor, tem bancadas compridas, banquetas interativas,
    projeção temática, um professor e alunos assistindo à aula. A Sala 7 tem oito alunos, um professor novo dando aula e desafios interativos de Cálculo, Álgebra Linear,
    Estatística e Física; em cada atividade, o aluno pode rascunhar e conferir a resposta ou pedir o cálculo automático.
-   As salas 4, 6 e 8 no corredor da Sala de ADS seguem as referências: fileiras de carteiras individuais com cadeiras cinzas,
-   paredes claras, forro quadriculado e um painel de madeira com a identidade da faculdade; cada sala tem professor e alunos,
-   e as cadeiras podem ser usadas para sentar.
    No Laboratório de Engenharia, centrífuga, provetas, micropipetas, analisador, autoclave, balança e suporte de tubos
    têm interações educativas com ilustrações pixel-art dos equipamentos; leituras e resultados são simulados e a
    autoclave não inicia um ciclo real.
    O Laboratório de Medicina Veterinária tem três bancadas altas com os modelos centralizados, banquetas interativas,
-   esqueletos e ossos de animais, modelos taxidermizados, alunos de jaleco branco e um professor de Anatomia Veterinária;
-   E abre uma ilustração anatômica com os nomes e as funções dos ossos identificados ou informações do animal empalhado.
+   esqueletos e ossos de animais e modelos taxidermizados; E abre uma ilustração anatômica com os nomes e as funções
+   dos ossos identificados ou informações do animal empalhado.
    Sentado nas banquetas próximas às bancadas, o jogador também pode usar E nos equipamentos sem precisar se levantar,
    comportamento que vale para os demais laboratórios.
    E perto deles = falar com o aluno ou professor.
@@ -103,7 +100,7 @@ fica nítida). O zoom continua igual ao trocar de mapa; fica desligado com paine
 | `assets/js/maps/abertura.js` | Parte 1: a viagem — plano de lado com camadas em paralaxe, a curva na rotatória e o plano em perspectiva até a faculdade. |
 | `assets/js/maps/faculdade-alunos.js` | Os alunos (bots) da faculdade: quem estuda, conversa e anda; mochila, caderno e livro. Carregado antes de `faculdade.js`. |
 | `assets/js/maps/faculdade.js` | Parte 2: a faculdade por dentro (mesas, saguão com o logo, coordenação, corredor). |
-| `assets/js/maps/faculdade-salas.js` + `assets/css/atividade.css` + `assets/css/microscope.css` | Parte 2: laboratórios, Sala 3 anexa no outro corredor (Citologia Clínica), salas de aula 4, 6 e 8, Sala 7 (aula com quatro desafios interativos) e escritório da coordenação. Carregado depois de `faculdade.js`. |
+| `assets/js/maps/faculdade-salas.js` + `assets/css/atividade.css` + `assets/css/microscope.css` | Parte 2: salas 1 a 5, Sala 3 anexa no outro corredor (Citologia Clínica), interações educativas dos laboratórios, Sala 7 (aula com quatro desafios interativos) e escritório da coordenação com postos de trabalho. Carregado depois de `faculdade.js`. |
 | `assets/js/maps/rua.js` | Parte 3: a rua da Serra Dourada e do DataLab (isométrica, noite): prédios e chão pintados uma vez, carro parado, pedestres, as portas da faculdade e do DataLab. |
 | `assets/js/engine/moveis.js` | Móveis de escritório copiados do DataLab original (mesa com monitores, cadeira, estante, bebedouro, café, quadro branco, tapete, luminária, vaso), o tapete estilo Claude e o rack escuro com LED ciano. |
 | `assets/js/maps/datalab-arte.js` | Parte 4: as peças desenhadas da sala (meia-parede, janelinha, porta verde, quadros, relógio, tomadas, sofá, calha dos racks, luz fria e quente, tapetes de tecido). |

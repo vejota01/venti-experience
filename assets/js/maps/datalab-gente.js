@@ -15,7 +15,8 @@
                       e.func (o item "Falar com ...") em useLabel / use */
 (function () {
   'use strict';
-  const DL = window.DL, T = DL.T;
+  const DL = window.DL, T = DL.T, R = DL.R;
+  const IX = (x, y) => x - y, IY = (x, y, z) => (x + y) / 2 - (z || 0);
   const rnd = (a, b) => a + Math.random() * (b - a);
   const sorteia = (l) => l[Math.floor(Math.random() * l.length)];
 
@@ -28,9 +29,9 @@
       look: { body: 'f', skin: '#7d4a2b', hair: '#121014', hairStyle: 'curly', shirt: '#6f8f7c', vest: '#56715f', pants: '#3a4a6a', shoes: '#c4553c', earrings: true } },
   ];
   const FRASES = [
-    'Quem derrubou o DNS?', 'O ping está em 12 ms, tranquilo.', 'Lembre-se do backup!', 'Café é o melhor firewall.',
-    'Já deu git pull?', 'Funciona na minha máquina…', 'O switch está todo verde!', 'Reiniciou? Então espere.',
-    'Deploy na sexta? Nem pensar!', 'É sempre o DNS.', 'Uptime de 99,9%!', 'Commitou a senha de novo?',
+    'Quem derrubou o DNS?', 'Ping tá 12 ms, tranquilo', 'Lembra do backup!', 'Café é o melhor firewall',
+    'Já deu git pull?', 'Funciona na minha máquina…', 'O switch tá todo verde', 'Reiniciou? Então espera.',
+    'Deploy na sexta? Nem pensar', 'É sempre o DNS.', 'Uptime de 99,9%!', 'Commitou a senha de novo?',
   ];
   // onde cada coisa acontece (tiles livres; o funcionário fica no tile e olha para o lado dado)
   const CAFE = [1, 2, 'up'];
@@ -231,6 +232,32 @@
     G.balao = { a, texto, t: dur || 3 };
     G.calado = rnd(5, 10);
   }
+  function quebra(texto, limite) {
+    const linhas = [''];
+    for (const p of texto.split(' ')) {
+      const at = linhas[linhas.length - 1];
+      if ((at + ' ' + p).trim().length > limite) linhas.push(p); else linhas[linhas.length - 1] = (at + ' ' + p).trim();
+    }
+    return linhas;
+  }
+  function balao(g, X, Y, texto) {
+    const linhas = quebra(texto, 26), W = Math.max(...linhas.map((l) => l.length)) * 2.5 + 8, H = linhas.length * 6 + 4;
+    const L = Math.round(X - W / 2), T0 = Math.round(Y - H), r = 3;
+    g.beginPath();
+    g.moveTo(L + r, T0); g.lineTo(L + W - r, T0); g.quadraticCurveTo(L + W, T0, L + W, T0 + r);
+    g.lineTo(L + W, T0 + H - r); g.quadraticCurveTo(L + W, T0 + H, L + W - r, T0 + H);
+    g.lineTo(X + 2, T0 + H); g.lineTo(X, T0 + H + 2); g.lineTo(X - 2, T0 + H);
+    g.lineTo(L + r, T0 + H); g.quadraticCurveTo(L, T0 + H, L, T0 + H - r);
+    g.lineTo(L, T0 + r); g.quadraticCurveTo(L, T0, L + r, T0);
+    g.closePath();
+    g.fillStyle = 'rgba(255,253,246,0.96)'; g.fill();
+    g.strokeStyle = '#29313b'; g.lineWidth = 0.5; g.stroke();
+    g.save();
+    g.fillStyle = '#29313b'; g.font = '4px monospace'; g.textAlign = 'center'; g.textBaseline = 'top';
+    linhas.forEach((l, k) => g.fillText(l, X, T0 + 2 + k * 6));
+    g.restore();
+  }
+
   /* ------------------------------------------------------------------ */
   /* Dicas da missão (E perto de um funcionário)                         */
   /* ------------------------------------------------------------------ */
@@ -285,11 +312,11 @@
       if (DL.sfx && DL.sfx.blip) DL.sfx.blip();
       game.toast(a.nome + ': “' + texto + '”');
     },
-    // o balão de quem fala: texto nítido em HTML (engine/baloes.js), posição vinda do mundo
     desenhar(g, sc) {
-      if (!G || !G.balao || !DL.Baloes) return;
+      if (!G || !G.balao) return;
       const a = G.balao.a;
-      DL.Baloes.dizer('datalab-fala', sc, a, G.balao.texto, { alto: a.estado === 'senta' ? 32 : 40 });
+      DL.isoKit.isoT(g, sc);
+      balao(g, Math.round(IX(a.x, a.y)), Math.round(IY(a.x, a.y, a.z || 0)) - (a.estado === 'senta' ? 32 : 40), G.balao.texto);
     },
   };
 })();
