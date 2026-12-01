@@ -296,7 +296,16 @@
       this.scene = new DL.Scene(canvas, Object.assign({ world: this.world }, def.camera));
       const sp = spawn ? { x: spawn[0] * DL.T + 8, y: spawn[1] * DL.T + 10 } : this.world.spawn;
       this.player = this.scene.addPlayer(DL.LOOKS.player, sp.x, sp.y, def.spawnDir || 'down');
-      this.scene.overlay = (g, sc) => { if (def.overlay) def.overlay(g, sc, this); fx.draw(g, sc, this.locked ? null : this.near); this.drawFade(g, sc); };
+      // (os balões de fala dos NPCs pedidos no overlay do mapa viram HTML nítido: engine/baloes.js)
+      const B = DL.Baloes;
+      if (B) B.limpar();
+      this.scene.overlay = (g, sc) => {
+        if (B) B.inicio();
+        if (def.overlay) def.overlay(g, sc, this);
+        if (B) B.fim(sc, this.player);
+        fx.draw(g, sc, this.locked ? null : this.near);
+        this.drawFade(g, sc);
+      };
       document.title = (def.name ? def.name + ' · ' : '') + 'Venti Experience';
       if (def.enter) def.enter(this);
       this.scene.start((dt) => this.step(dt));

@@ -274,36 +274,36 @@
   /* O que cada um faz                                                   */
   /* ------------------------------------------------------------------ */
   const FALAS = {
-    bemvindo: ['Boa noite, seja bem-vindo.'],
+    bemvindo: ['Boa noite! Seja bem-vindo.'],
     professor: [
       'Pessoal, isso é conteúdo de prova.',
-      'Aurisnei, que fala aqui na frente?',
-      'Bora lá, pessoal,',
+      'Aurisnei, quer falar aqui na frente?',
+      'Bora lá, pessoal!',
       'Não esqueçam de entregar o trabalho na próxima aula.',
-      "A prova vai ser na próxima semana, estudem bastante.",
+      'A prova vai ser na próxima semana. Estudem bastante!',
     ],
     professorAds: [
       'Hoje vamos conhecer o projeto DataLab!',
-      'No DataLab vocês gerenciam um datacenter em 2D.',
+      'No DataLab, vocês gerenciam um datacenter em 2D.',
       'Racks, switches, cabeamento e monitoramento ao vivo.',
       'Cada incidente pede diagnóstico rápido no terminal.',
       'Acessem datalab.app.br e vejam a arquitetura na tela.',
       'Reparem aqui na projeção como a rede se conecta!',
     ],
     estuda: [
-      'Shhh… prova de lógica amanhã!', 'Tô terminando o trabalho de banco de dados.', 'Revisando a matéria, depois a gente conversa.',
-      'Esse exercício de algoritmo tá difícil…', 'Me empresta uma caneta? A minha acabou.', 'Faltam 3 páginas do resumo!',
+      'Shhh… prova de lógica amanhã!', 'Estou terminando o trabalho de banco de dados.', 'Estou revisando a matéria; depois a gente conversa.',
+      'Esse exercício de algoritmo está difícil…', 'Você me empresta uma caneta? A minha acabou.', 'Faltam 3 páginas do resumo!',
     ],
     conversa: [
-      'E aí! Viu a nota da prova?', 'Bora no lanche depois da aula?', 'O professor passou trabalho em grupo de novo…',
-      'Hoje tem palestra no auditório, sabia?', 'Alguém fez o exercício da semana passada?', 'Semana que vem tem semana acadêmica!',
+      'E aí! Viu a nota da prova?', 'Bora lanchar depois da aula?', 'O professor passou trabalho em grupo de novo…',
+      'Hoje tem palestra no auditório, sabia?', 'Alguém fez o exercício da semana passada?', 'Semana que vem começa a semana acadêmica!',
     ],
-    anda: ['Tô atrasado pra aula!', 'Oi! Vou ali na sala e já volto.', 'Esqueci o caderno na sala…', 'Bom dia! A aula já começou?'],
-    jaleco: ['Tô indo pro laboratório de práticas!', 'Aula prática hoje pede jaleco e atenção redobrada.', 'Acabei de sair do lab, agora vou revisar as anotações.'],
-    notebook: ['Tô levando o notebook pro Lab de ADS!', 'Salvando o código antes da bateria acabar…', 'Bora testar o projeto no VS Code da sala 1!'],
-    celular: ['Só respondendo uma mensagem da turma…', 'Tô vendo o horário da próxima aula no portal.', 'Peraí, já guardo o celular pra começar a aula!'],
+    anda: ['Estou atrasado para a aula!', 'Oi! Vou ali na sala e já volto.', 'Esqueci o caderno na sala…', 'Boa noite! A aula já começou?'],
+    jaleco: ['Estou indo para o laboratório de práticas!', 'A aula prática de hoje pede jaleco e atenção redobrada.', 'Acabei de sair do laboratório; agora vou revisar as anotações.'],
+    notebook: ['Estou levando o notebook para o Lab de ADS!', 'Salvando o código antes da bateria acabar…', 'Bora testar o projeto no VS Code da sala 1!'],
+    celular: ['Só respondendo a uma mensagem da turma…', 'Estou vendo o horário da próxima aula no portal.', 'Espera aí, já guardo o celular para começar a aula!'],
     diretor: ['Bem-vindo à Faculdade Serra Dourada!', 'Qualquer coisa, a minha porta está sempre aberta.', 'Estou passando para ver como estão as turmas hoje.', 'Estudar aqui é dar um passo a mais rumo aos seus sonhos!'],
-    coordena: ['Bom dia! Precisa de ajuda com a matrícula?', 'Estou fechando o horário do próximo semestre.', 'Qualquer dúvida do curso, é só falar com a coordenação.', 'A reunião com os professores é daqui a pouco.'],
+    coordena: ['Olá! Precisa de ajuda com a matrícula?', 'Estou fechando o horário do próximo semestre.', 'Qualquer dúvida sobre o curso, é só falar com a coordenação.', 'A reunião com os professores é daqui a pouco.'],
   };
   const sorteia = (lista) => lista[Math.floor(Math.random() * lista.length)];
 
@@ -800,11 +800,11 @@
       if (!a) return;
       const falas = [
         'Já bebeu água no bebedouro do corredor?',
-        'O quadro de giz do corredor dá pra desenhar de verdade!',
-        'Alguém deixou um violão ali no lounge, bora tocar!',
-        'O Lab de ADS tá com código rodando no VS Code.',
-        'Canaã dos Carajás hoje tá com um clima ótimo!',
-        'Foca nos estudos, daqui a pouco tem intervalo!',
+        'No quadro de giz do corredor dá para desenhar de verdade!',
+        'Alguém deixou um violão ali no lounge; bora tocar!',
+        'O Lab de ADS está com código rodando no VS Code.',
+        'Canaã dos Carajás hoje está com um clima ótimo!',
+        'Foque nos estudos, pois daqui a pouco tem intervalo!',
       ];
       // os funcionários falam as frases deles; quem está sentado não vira (a cadeira não gira junto)
       const f = FUNCIONARIOS[a.n], lista = f ? FALAS[f.fala] : a.falaKey && FALAS[a.falaKey] ? FALAS[a.falaKey] : a.acao === 'bemvindo' ? FALAS.bemvindo : falas;
@@ -834,56 +834,16 @@
         R(g, X - 5, Y - 4, 11, 6, branco); R(g, X - 1, Y + 2, 2, 1, branco);
         for (let k = 0; k < 3; k++) R(g, X - 3 + k * 3, Y - 2, 1, 1, Math.floor(V.t * 3) % 3 >= k ? '#3b4250' : '#b8bec7');
       }
-      for (const a of professores) {
+      // professores e recepção: texto nítido em HTML (engine/baloes.js), posição vinda do mundo
+      if (!DL.Baloes) return;
+      professores.forEach((a, i) => {
         const falasProf = FALAS[a.falaKey || 'professor'];
-        const frase = falasProf[Math.floor(V.t / 4.2) % falasProf.length];
-        const palavras = frase.split(' '), linhas = [''], limite = 30;
-        for (const palavra of palavras) {
-          const atual = linhas[linhas.length - 1];
-          if ((atual + ' ' + palavra).trim().length > limite) linhas.push(palavra);
-          else linhas[linhas.length - 1] = (atual + ' ' + palavra).trim();
-        }
-        const X = Math.round(IX(a.x, a.y)), Y = Math.round(IY(a.x, a.y, a.z || 0)) - 42;
-        const W = Math.min(88, Math.max(48, Math.max(...linhas.map((l) => l.length)) * 2.6 + 7));
-        const H = linhas.length * 6 + 5, L = X - W / 2, T0 = Y - H, raio = 4;
-        g.beginPath();
-        g.moveTo(L + raio, T0);
-        g.lineTo(L + W - raio, T0); g.quadraticCurveTo(L + W, T0, L + W, T0 + raio);
-        g.lineTo(L + W, T0 + H - raio); g.quadraticCurveTo(L + W, T0 + H, L + W - raio, T0 + H);
-        g.lineTo(L + raio, T0 + H); g.quadraticCurveTo(L, T0 + H, L, T0 + H - raio);
-        g.lineTo(L, T0 + raio); g.quadraticCurveTo(L, T0, L + raio, T0);
-        g.closePath();
-        g.fillStyle = '#fffdf6'; g.fill();
-        g.strokeStyle = '#29313b'; g.lineWidth = 1; g.stroke();
-        R(g, X - 2, Y, 4, 2, '#fffdf6');
-        g.save();
-        g.fillStyle = '#29313b';
-        g.font = '4px monospace';
-        g.textAlign = 'center';
-        g.textBaseline = 'top';
-        linhas.forEach((linha, k) => g.fillText(linha, X, Y - H + 2 + k * 6));
-        g.restore();
-      }
+        DL.Baloes.dizer('fac-prof-' + i, sc, a, falasProf[Math.floor(V.t / 4.2) % falasProf.length], { alto: 42 });
+      });
       if (bemVindos.length) {
         const bx = bemVindos.reduce((s, a) => s + a.x, 0) / bemVindos.length;
         const by = bemVindos.reduce((s, a) => s + a.y, 0) / bemVindos.length;
-        const X = Math.round(IX(bx, by)), Y = Math.round(IY(bx, by)) - 38;
-        const L = X - 38, T0 = Y - 14, W = 76, H = 16, raio = 5;
-        g.beginPath();
-        g.moveTo(L + raio, T0);
-        g.lineTo(L + W - raio, T0); g.quadraticCurveTo(L + W, T0, L + W, T0 + raio);
-        g.lineTo(L + W, T0 + H - raio); g.quadraticCurveTo(L + W, T0 + H, L + W - raio, T0 + H);
-        g.lineTo(L + raio, T0 + H); g.quadraticCurveTo(L, T0 + H, L, T0 + H - raio);
-        g.lineTo(L, T0 + raio); g.quadraticCurveTo(L, T0, L + raio, T0);
-        g.closePath();
-        g.fillStyle = '#fffdf6'; g.fill();
-        g.strokeStyle = '#29313b'; g.lineWidth = 1; g.stroke();
-        R(g, X - 2, Y + 2, 4, 2, '#fffdf6');
-        g.save();
-        g.fillStyle = '#29313b'; g.font = '4px monospace'; g.textAlign = 'center'; g.textBaseline = 'top';
-        g.fillText('Boa noite,', X, T0 + 3);
-        g.fillText('seja bem-vindo', X, T0 + 9);
-        g.restore();
+        DL.Baloes.dizer('fac-bemvindo', sc, { x: bx, y: by }, FALAS.bemvindo[0], { alto: 38, prioridade: 1 });
       }
     },
   };
