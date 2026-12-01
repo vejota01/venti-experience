@@ -277,6 +277,7 @@
   const FALAS = {
     bemvindo: ['Boa noite, seja bem-vindo.'],
     professor: [
+<<<<<<< Updated upstream
        'boa noite',
        'vamos revisar a matéria de hoje',
        'quem não entendeu, pode perguntar',
@@ -287,6 +288,13 @@
        'Na engenharia, mais ou menos não existe. Ou o cálculo fecha, ou a estrutura cai.',
        'Antes de sair jogando fórmula no papel, entendam o problema físico que está acontecendo aqui.',
        'Hoje vamos sair um pouco da teoria e ver como isso se comporta no canteiro de obras.',
+=======
+      'Bom dia, turma. Peguem as calculadoras científicas, abram os cadernos e deixem a preguiça lá fora..',
+      'Na engenharia, mais ou menos não existe. Ou o cálculo fecha, ou a estrutura cai.',
+      'A disciplina de hoje é sobre circuitos elétricos, então vamos revisar a lei de Ohm.',
+      'Hoje vamos sair um pouco da teoria e ver como isso se comporta no canteiro de obras.',
+      'Antes de sair jogando fórmula no papel, entendam o problema físico que está acontecendo aqui',
+>>>>>>> Stashed changes
     ],
     professorAds: [
       'Hoje vamos conhecer o projeto DataLab!',
@@ -323,7 +331,11 @@
     return a;
   }
 
+<<<<<<< Updated upstream
   function professor(game, x, y, dir, i, ads, falaKey) {
+=======
+  function professor(game, x, y, dir, i, ads, silencioso) {
+>>>>>>> Stashed changes
     i = i == null ? 70 : i;
     const look = Object.assign({
       body: 'm', skin: '#e0ac7e', hair: '#1d1612', shirt: ROSA, pants: '#6b4a2f', shoes: '#292929',
@@ -331,9 +343,16 @@
     }, FUNCIONARIOS[i]);
     const a = novo(game.scene, i, x, y, dir || 'down', { mochila: false, visual: look });
     a.acao = ads ? 'professorAds' : 'professor';
+<<<<<<< Updated upstream
     a.falaKey = ads ? 'professorAds' : falaKey || 'professor';
+=======
+    a.falaKey = ads ? 'professorAds' : 'professor';
+    a.silencioso = !!silencioso;
+>>>>>>> Stashed changes
     a.localFixo = { x: a.x, y: a.y };
-    a.e = fala(game.world, 'Falar com o professor', a.falaKey, a.x, a.y);
+    a.e = a.silencioso
+      ? { kind: 'fala', ix: null, iy: null, py: null, solid: false }
+      : fala(game.world, 'Falar com o professor', a.falaKey, a.x, a.y);
     return a;
   }
   function bemVindo(game, i, x, y, look) {
@@ -672,7 +691,11 @@
       }
     },
     sala7(game) {
+<<<<<<< Updated upstream
       professor(game, 13.4, 4.5, 'left', 95, false, 'professorSala7');
+=======
+      professor(game, 13.4, 4.5, 'left', 95, false, true);
+>>>>>>> Stashed changes
       estudar(game, 100, 3, 2, 'right', 0.3);
       estudar(game, 101, 4, 4, 'up', 0.24);
       estudar(game, 102, 10, 2, 'right', 0.32);
@@ -830,7 +853,7 @@
       const quem = [];
       for (const gr of V.grupos) if (!gr.pausa && gr.membros[gr.fala] && !gr.membros[gr.fala].hidden) quem.push(gr.membros[gr.fala]);
       for (const a of V.alunos) if (a.acao === 'anda' && a.estado === 'para' && !a.emGrupo) quem.push(a);
-      const professores = V.alunos.filter((a) => a.acao === 'professor' || a.acao === 'professorAds');
+      const professores = V.alunos.filter((a) => (a.acao === 'professor' || a.acao === 'professorAds') && !a.silencioso);
       const bemVindos = V.bemVindos || [];
       if (!quem.length && !professores.length && !bemVindos.length) return;
       DL.isoKit.isoT(g, sc);
