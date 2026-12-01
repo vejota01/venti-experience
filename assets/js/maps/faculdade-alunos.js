@@ -49,6 +49,7 @@
     95: { cargo: 'o professor', fala: 'professor', skin: '#b97750', hair: '#29221d', hairStyle: 'short', shirt: '#285a80', pants: '#41434a', shoes: '#202328', body: 'm', glasses: true, glassesColor: '#dce7ef', badge: '#1f7f96', lanyard: '#1f7f96' },
     96: { cargo: 'a funcionária', fala: 'coordena', skin: '#f5d3b3', hair: '#121014', hairStyle: 'long', shirt: '#858b90', pants: '#1d1f24', shoes: '#1d1f24', body: 'f', glasses: true, glassesColor: '#30343a' },
     97: { cargo: 'o professor de Citologia Clínica', fala: 'professor', skin: '#8f5438', hair: '#1b100b', hairStyle: 'short', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'm', glasses: false, badge: '#1f7f96', lanyard: '#1f7f96' },
+    98: { cargo: 'a professora do laboratório', fala: 'professor', skin: '#8f5438', hair: '#1b100b', hairStyle: 'afro', shirt: '#f5f6f2', pants: '#515b64', shoes: '#eceff3', body: 'f', glasses: false },
   };
   function fazVisual(i) {
     if (FUNCIONARIOS[i]) return FUNCIONARIOS[i];
@@ -276,11 +277,16 @@
   const FALAS = {
     bemvindo: ['Boa noite, seja bem-vindo.'],
     professor: [
-      'Pessoal, isso é conteúdo de prova.',
-      'Aurisnei, que fala aqui na frente?',
-      'Bora lá, pessoal,',
-      'Não esqueçam de entregar o trabalho na próxima aula.',
-      "A prova vai ser na próxima semana, estudem bastante.",
+       'boa noite',
+       'vamos revisar a matéria de hoje',
+       'quem não entendeu, pode perguntar',
+    ],
+    // Fala exclusiva do professor da sala 7.
+    professorSala7: [
+       'Boa noite, turma. Peguem as calculadoras científicas, abram os cadernos e deixem a preguiça lá fora.',
+       'Na engenharia, mais ou menos não existe. Ou o cálculo fecha, ou a estrutura cai.',
+       'Antes de sair jogando fórmula no papel, entendam o problema físico que está acontecendo aqui.',
+       'Hoje vamos sair um pouco da teoria e ver como isso se comporta no canteiro de obras.',
     ],
     professorAds: [
       'Hoje vamos conhecer o projeto DataLab!',
@@ -317,7 +323,7 @@
     return a;
   }
 
-  function professor(game, x, y, dir, i, ads) {
+  function professor(game, x, y, dir, i, ads, falaKey) {
     i = i == null ? 70 : i;
     const look = Object.assign({
       body: 'm', skin: '#e0ac7e', hair: '#1d1612', shirt: ROSA, pants: '#6b4a2f', shoes: '#292929',
@@ -325,7 +331,7 @@
     }, FUNCIONARIOS[i]);
     const a = novo(game.scene, i, x, y, dir || 'down', { mochila: false, visual: look });
     a.acao = ads ? 'professorAds' : 'professor';
-    a.falaKey = ads ? 'professorAds' : 'professor';
+    a.falaKey = ads ? 'professorAds' : falaKey || 'professor';
     a.localFixo = { x: a.x, y: a.y };
     a.e = fala(game.world, 'Falar com o professor', a.falaKey, a.x, a.y);
     return a;
@@ -666,7 +672,7 @@
       }
     },
     sala7(game) {
-      professor(game, 13.4, 4.5, 'left', 95);
+      professor(game, 13.4, 4.5, 'left', 95, false, 'professorSala7');
       estudar(game, 100, 3, 2, 'right', 0.3);
       estudar(game, 101, 4, 4, 'up', 0.24);
       estudar(game, 102, 10, 2, 'right', 0.32);
@@ -807,7 +813,7 @@
         'Foca nos estudos, daqui a pouco tem intervalo!',
       ];
       // os funcionários falam as frases deles; quem está sentado não vira (a cadeira não gira junto)
-      const f = FUNCIONARIOS[a.n], lista = f ? FALAS[f.fala] : a.falaKey && FALAS[a.falaKey] ? FALAS[a.falaKey] : a.acao === 'bemvindo' ? FALAS.bemvindo : falas;
+      const f = FUNCIONARIOS[a.n], lista = a.falaKey && FALAS[a.falaKey] ? FALAS[a.falaKey] : f ? FALAS[f.fala] : a.acao === 'bemvindo' ? FALAS.bemvindo : falas;
       const msg = lista[Math.floor(Math.random() * lista.length)];
       if (!a.assento && a.acao !== 'professorAds') a.dir = DL.dirOf(game.player.x - a.x, game.player.y - a.y);
       if (a.acao === 'anda') { a.estado = 'para'; a.t = 2.2; a.moving = false; }
