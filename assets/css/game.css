@@ -44,6 +44,8 @@ kbd { display: inline-block; padding: 1px 6px; border: 1px solid #3a414c; border
 .menu-on .game-qr, .in-cutscene .game-qr, .map-fade .game-qr,
 body:has(.panel.is-open) .game-qr, body:has(.loading:not([hidden])) .game-qr { opacity: 0; visibility: hidden; transition-duration: 0.12s; }
 @media (prefers-reduced-motion: reduce) { .game-qr { transition: none; } }
+/* QR só no desktop: no celular/tablet (tela estreita ou toque como ponteiro principal) ele não aparece */
+@media (max-width: 640px), (pointer: coarse) { .game-qr { display: none; } }
 
 /* dica "E · ..." e mensagens */
 .hint, .toast { position: fixed; left: 50%; transform: translateX(-50%) translateY(6px); padding: 7px 12px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); opacity: 0; pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease; white-space: nowrap; max-width: calc(100vw - 32px); }
@@ -242,9 +244,6 @@ body:has(.panel.is-open) .game-qr, body:has(.loading:not([hidden])) .game-qr { o
 
 @media (max-width: 640px), (pointer: coarse), (any-pointer: coarse) {
   .keys { display: none; }
-  .game-qr { top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); padding: 5px 5px 4px; gap: 3px; }
-  .game-qr img { width: 72px; height: 72px; }
-  .game-qr span { font-size: 9px; }
   .mission { top: calc(8px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); width: min(320px, calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right))); max-height: 27vh; max-height: 27dvh; overflow-y: auto; padding: 10px 12px; }
   .mission p, .mission li { font-size: 12px; }
   .done { top: auto; bottom: calc(120px + env(safe-area-inset-bottom)); max-width: calc(100vw - 24px); }
@@ -360,9 +359,3 @@ canvas.is-pixel { image-rendering: pixelated; }
 .debug-ref { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0.38; pointer-events: none; z-index: 30; }
 .debug-ref[hidden] { display: none; }
 .debug-tip { position: fixed; left: 50%; bottom: 4px; transform: translateX(-50%); z-index: 31; padding: 3px 8px; background: rgba(0, 0, 0, 0.75); color: #ffe14a; font: 11px monospace; pointer-events: none; }
-
-/* QR no celular em pé: a missão ocupa a largura de cima, então o QR desce para a direita, acima de Interagir/Comer/zoom */
-@media (max-width: 560px) {
-  .game-qr { top: auto; bottom: calc(184px + env(safe-area-inset-bottom)); right: max(12px, env(safe-area-inset-right)); }
-  .game-qr img { width: 74px; height: 74px; }
-}

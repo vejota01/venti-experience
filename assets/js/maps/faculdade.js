@@ -1739,6 +1739,7 @@
   // (a cena é nova a cada mapa, então isto não vale para as outras)
   function afastarCamera(sc) {
     sc.resize = function () {
+      if (DL.CamMobile && DL.CamMobile.aplicar(this)) return; // (celular/tablet: camera-mobile.js; desktop segue igual)
       const r = this.canvas.getBoundingClientRect();
       const P = Math.max(2, Math.ceil(r.height / 360));
       const S = P >= 4 && P % 2 === 0 ? 2 : P, k = P / S;
@@ -2156,7 +2157,7 @@
       prepararSalas(game);
       esconderMissao(true);
       afastarCamera(game.scene);
-      game.scene.cam.x += -48; game.scene.cam.y += 48; // já começa no lugar (camera.lead), sem deslizar ao entrar
+      { const L = game.camLead(); game.scene.cam.x += L[0]; game.scene.cam.y += L[1]; } // já começa no lugar (camera.lead; menor no celular), sem deslizar ao entrar
       // o lado de fora da vidraça vazio e a base fina do prédio (ver ajustarFachada e baseFina)
       game.scene.underlay = (g, sc) => { ajustarFachada(sc); baseFina(g, sc); };
       const w = game.world;
